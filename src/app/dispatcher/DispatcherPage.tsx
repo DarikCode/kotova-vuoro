@@ -17,7 +17,7 @@ import { appStore } from "@/app/appStore";
 import type { Cleaner } from "@/lib/types";
 
 export function DispatcherPage() {
-  const { data, past } = useAppState();
+  const { data, canUndo } = useAppState();
   const board = useMemo(() => buildBoard(data), [data]);
   const [sickFor, setSickFor] = useState<Cleaner | null>(null);
   // null = panel closed; { visitId: null } = open on the "all covered" state.
@@ -32,7 +32,7 @@ export function DispatcherPage() {
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
         <div className="space-y-5">
-          <Toolbar data={data} counts={board.counts} canUndo={past.length > 0} />
+          <Toolbar data={data} counts={board.counts} canUndo={canUndo} />
           <TryGuide />
           <UncoveredLane visits={board.uncovered} hadAbsences={data.absences.length > 0} onFind={openCover} />
           {wide ? (

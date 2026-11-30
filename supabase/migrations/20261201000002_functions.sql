@@ -185,13 +185,15 @@ security definer
 set search_path = ''
 as $$
 begin
-  delete from public.outbox;
-  delete from public.activity_log;
-  delete from public.absences;
+  -- Explicit "where true": Supabase's safeupdate guard rejects unfiltered
+  -- DELETE/UPDATE coming through the API.
+  delete from public.outbox where true;
+  delete from public.activity_log where true;
+  delete from public.absences where true;
 
   -- Free every slot first so restoring row by row can't hit the
   -- no_double_booking constraint halfway through.
-  update public.visits set cleaner_id = null, status = 'uncovered';
+  update public.visits set cleaner_id = null, status = 'uncovered' where true;
 
   update public.visits v set
     start_min = s.start_min,
@@ -455,7 +457,7 @@ security definer
 set search_path = ''
 as $$
   select private.restore_state((select state from private.seed_state));
-  delete from private.snapshots;
+  delete from private.snapshots where true;
 $$;
 
 create or replace function public.reset_demo()

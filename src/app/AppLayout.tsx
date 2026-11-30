@@ -1,7 +1,9 @@
-import { Languages, RotateCcw } from "lucide-react";
+import { Languages, LogOut, RotateCcw } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { appStore, useAppState } from "@/app/appStore";
-import { ToastHost } from "@/components/Toast";
+import { SessionGate } from "@/app/Gate";
+import { isStaff, signOut, useSession } from "@/app/session";
+import { showToast, ToastHost } from "@/components/Toast";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n } from "@/i18n/useI18n";
 import { cn } from "@/lib/utils";
@@ -9,15 +11,19 @@ import { cn } from "@/lib/utils";
 export function AppLayout() {
   const { t, lang, toggleLang } = useI18n();
   const { persisted } = useAppState();
+  const session = useSession();
+  const staff = isStaff(session);
+  const signedIn = session.status === "signedIn" ? session.profile : null;
 
+  // Local mode shows every view; signed in, each role sees only its own.
   const nav = [
-    { to: "/tyonjohto", label: t("nav.dispatcher") },
-    { to: "/siivooja", label: t("nav.cleaner") },
-    { to: "/esihenkilo", label: t("nav.supervisor") },
-  ];
+    ...(staff ? [{ to: "/tyonjohto", label: t("nav.dispatcher") }] : []),
+    ...(session.status === "local" || signedIn?.role === "cleaner" ? [{ to: "/siivooja", label: t("nav.cleaner") }] : []),
+    ...(session.status === "local" || signedIn?.role === "supervisor" ? [{ to: "/esihenkilo", label: t("nav.supervisor") }] : []),
+  ].filter(() => session.status === "local" || signedIn !== null);
 
   const reset = () => {
-    if (window.confirm(t("action.resetConfirm"))) appStore.reset();
+    if (window.confirm(t("action.resetConfirm"))) void appStore.reset().then(() => showToast(t("action.resetDone")));
   };
 
   return (
@@ -63,6 +69,16 @@ export function AppLayout() {
               {/* Visible text is the accessible name; it is in the other language. */}
               <span lang={lang === "fi" ? "en" : "fi"}>{t("lang.switch")}</span>
             </button>
+            {signedIn && (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md border border-white/25 bg-transparent px-3 text-sm font-medium text-white hover:bg-white/10"
+              >
+                <LogOut aria-hidden="true" className="size-4" />
+                {t("auth.signOut")}
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -74,12 +90,20 @@ export function AppLayout() {
       )}
 
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
-        <Outlet />
+        {signedIn && (
+          <p className="m-0 mb-4 text-sm text-muted">
+            {t("auth.signedInAs", { name: signedIn.displayName, role: t(`role.${signedIn.role}`) })}
+          </p>
+        )}
+        <SessionGate>
+          <Outlet />
+        </SessionGate>
       </main>
 
       <footer className="border-t bg-surface">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm text-muted">
           <span>{t("footer.disclaimer")}</span>
+          {staff && (session.status === "local" || signedIn) && (
           <button
             type="button"
             onClick={reset}
@@ -88,6 +112,7 @@ export function AppLayout() {
             <RotateCcw aria-hidden="true" className="size-4" />
             {t("action.reset")}
           </button>
+          )}
         </div>
       </footer>
       <ToastHost />

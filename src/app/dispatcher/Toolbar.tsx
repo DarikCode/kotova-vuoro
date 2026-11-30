@@ -27,7 +27,7 @@ export function Toolbar({ data, counts, canUndo }: { data: DemoData; counts: Sum
   const { t, lang } = useI18n();
   const other = counts.moved + counts.escalated;
 
-  const undo = () => showToast(appStore.undo() ? t("action.undone") : t("action.nothingToUndo"));
+  const undo = async () => showToast((await appStore.undo()) ? t("action.undone") : t("action.nothingToUndo"));
 
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -49,7 +49,7 @@ export function Toolbar({ data, counts, canUndo }: { data: DemoData; counts: Sum
           <Counter label={t("status.planned")} value={counts.planned} tone="bg-planned-soft text-brand" />
           {other > 0 && <Counter label={t("board.others")} value={other} tone="bg-surface-2 text-muted" />}
         </div>
-        <Button variant="outline" onClick={undo} disabled={!canUndo} className="min-h-11">
+        <Button variant="outline" onClick={() => void undo()} disabled={!canUndo} className="min-h-11">
           <Undo2 aria-hidden="true" />
           {t("action.undo")}
         </Button>

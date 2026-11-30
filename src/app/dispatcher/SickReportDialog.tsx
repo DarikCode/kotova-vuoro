@@ -12,7 +12,6 @@ import { showToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { describeError } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
-import { reportSick } from "@/lib/logic";
 import type { Cleaner } from "@/lib/types";
 
 /** Confirms a sick report. Shows how many visits it will affect before anything changes. */
@@ -40,9 +39,9 @@ export function SickReportDialog({
     onClose();
   };
 
-  const confirm = () => {
+  const confirm = async () => {
     if (!cleaner) return;
-    const result = appStore.run((d) => reportSick(d, cleaner.id, reason));
+    const result = await appStore.dispatch({ type: "reportSick", cleanerId: cleaner.id, reason });
     if (result.ok) {
       showToast(t("sick.done", { name: cleaner.name, count: affected }), { undo: true });
       close();
@@ -71,7 +70,7 @@ export function SickReportDialog({
             id={reasonId}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && confirm()}
+            onKeyDown={(e) => e.key === "Enter" && void confirm()}
             placeholder={t("sick.reasonPlaceholder")}
             maxLength={200}
             className="block min-h-11 w-full rounded-md border bg-bg px-3 text-base text-text placeholder:text-muted"
@@ -81,7 +80,7 @@ export function SickReportDialog({
           <Button variant="outline" onClick={close} className="min-h-11">
             {t("sick.cancel")}
           </Button>
-          <Button variant="destructive" onClick={confirm} className="min-h-11">
+          <Button variant="destructive" onClick={() => void confirm()} className="min-h-11">
             {t("sick.confirm")}
           </Button>
         </DialogFooter>

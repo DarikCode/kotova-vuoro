@@ -60,6 +60,8 @@ export const en: Record<MessageKey, string> = {
   "error.OUTSIDE_WORKDAY": "The time is outside the working day (07–20).",
   "error.IN_THE_PAST": "That time has already passed.",
   "error.ALREADY_STARTED": "The visit has already started.",
+  "error.FORBIDDEN": "You are not allowed to do this.",
+  "error.NETWORK": "Couldn't reach the server. Check your connection and try again.",
   "error.storage": "This browser blocks saving – changes last only while this tab is open.",
 
   "log.sick": "{cleaner} reported sick",
@@ -178,4 +180,26 @@ export const en: Record<MessageKey, string> = {
   "guide.step3": "See the message drafts in the Outbox. Undo and Reset demo bring everything back.",
   "guide.dismiss": "Hide guide",
   "guide.show": "Show guide",
+
+  "role.dispatcher": "Dispatcher",
+  "role.supervisor": "Supervisor",
+  "role.cleaner": "Cleaner",
+
+  "login.title": "Sign in to the demo",
+  "login.lead": "Pick a demo account. All names and data are fictional.",
+  "login.as": "Sign in: {name}",
+  "login.manual": "Or sign in with email",
+  "login.email": "Email",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.failed": "Sign-in failed. Check the email and password.",
+  "login.passwordHint": "Password for all demo accounts: {password}",
+  "login.tip": "Tip: open a private window or another browser and sign in as Aino there – you'll see changes in both.",
+
+  "auth.signOut": "Sign out",
+  "auth.signedInAs": "{name}, {role}",
+
+  "app.loading": "Loading…",
+  "app.loadError": "Loading data from the server failed.",
+  "app.retry": "Try again",
 };

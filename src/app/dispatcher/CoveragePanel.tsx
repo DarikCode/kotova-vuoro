@@ -18,12 +18,8 @@ import { describeViolation } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { visitView } from "@/lib/board";
 import {
-  assignVisit,
-  escalateVisit,
   getCleaner,
-  moveToAnotherDay,
   rankCandidates,
-  shiftVisit,
   suggestTimeShifts,
   uncoveredVisits,
   type Candidate,
@@ -73,16 +69,16 @@ export function CoveragePanel({
     onVisitChange(remaining[Math.min(Math.max(index, 0), remaining.length - 1)]?.id ?? null);
   };
 
-  const withNewState = (ok: boolean) => {
-    if (ok) advance(appStore.getState().data);
+  const thenAdvance = async (ok: Promise<boolean>) => {
+    if (await ok) advance(appStore.getState().data);
   };
 
   const approve = (c: Candidate, overrideReason?: string) => {
     if (!visit) return;
     const name = getCleaner(data, c.cleanerId).name;
-    withNewState(
+    void thenAdvance(
       run(
-        (d) => assignVisit(d, visit.id, c.cleanerId, { lang, ...(overrideReason ? { overrideReason } : {}) }),
+        { type: "assign", visitId: visit.id, cleanerId: c.cleanerId, lang, ...(overrideReason ? { overrideReason } : {}) },
         t(overrideReason ? "toast.overridden" : "toast.assigned", { visit: label, cleaner: name }),
       ),
     );
@@ -90,11 +86,12 @@ export function CoveragePanel({
 
   // Shifting keeps the visit uncovered (at a new time), so the panel stays on it.
   const shift = (startMin: number) =>
-    visit && run((d) => shiftVisit(d, visit.id, startMin, { lang }), t("toast.shifted", { visit: label, time: formatTime(startMin) }));
+    visit &&
+    void run({ type: "shift", visitId: visit.id, startMin, lang }, t("toast.shifted", { visit: label, time: formatTime(startMin) }));
   const moveDay = () =>
-    visit && withNewState(run((d) => moveToAnotherDay(d, visit.id, { lang }), t("toast.movedDay", { visit: label })));
+    visit && void thenAdvance(run({ type: "moveDay", visitId: visit.id, lang }, t("toast.movedDay", { visit: label })));
   const escalate = () =>
-    visit && withNewState(run((d) => escalateVisit(d, visit.id), t("toast.escalated", { visit: label })));
+    visit && void thenAdvance(run({ type: "escalate", visitId: visit.id }, t("toast.escalated", { visit: label })));
 
   return (
     <>

@@ -58,6 +58,8 @@ export const fi = {
   "error.OUTSIDE_WORKDAY": "Aika on työpäivän (07–20) ulkopuolella.",
   "error.IN_THE_PAST": "Aika on jo mennyt.",
   "error.ALREADY_STARTED": "Käynti on jo alkanut.",
+  "error.FORBIDDEN": "Sinulla ei ole oikeutta tähän toimintoon.",
+  "error.NETWORK": "Yhteys palvelimeen ei toiminut. Tarkista verkko ja yritä uudelleen.",
   "error.storage": "Selain ei salli tallennusta – muutokset säilyvät vain tämän välilehden ajan.",
 
   "log.sick": "{cleaner} ilmoitettiin sairaaksi",
@@ -176,6 +178,28 @@ export const fi = {
   "guide.step3": "Katso viestiluonnokset Lähtevät-listalta. Kumoa ja Nollaa demo palauttavat tilanteen.",
   "guide.dismiss": "Piilota ohje",
   "guide.show": "Näytä ohje",
+
+  "role.dispatcher": "Työnjohtaja",
+  "role.supervisor": "Esihenkilö",
+  "role.cleaner": "Siivooja",
+
+  "login.title": "Kirjaudu demoon",
+  "login.lead": "Valitse demotunnus. Kaikki nimet ja tiedot ovat keksittyjä.",
+  "login.as": "Kirjaudu: {name}",
+  "login.manual": "Tai kirjaudu sähköpostilla",
+  "login.email": "Sähköposti",
+  "login.password": "Salasana",
+  "login.submit": "Kirjaudu",
+  "login.failed": "Kirjautuminen epäonnistui. Tarkista sähköposti ja salasana.",
+  "login.passwordHint": "Kaikkien demotunnusten salasana: {password}",
+  "login.tip": "Vinkki: avaa yksityinen ikkuna tai toinen selain ja kirjaudu siellä Ainona – näet muutokset molemmissa.",
+
+  "auth.signOut": "Kirjaudu ulos",
+  "auth.signedInAs": "{name}, {role}",
+
+  "app.loading": "Ladataan…",
+  "app.loadError": "Tietojen lataus palvelimelta epäonnistui.",
+  "app.retry": "Yritä uudelleen",
 } as const;
 
 export type MessageKey = keyof typeof fi;

@@ -16,7 +16,7 @@ const CONTAINER = "supabase_db_kotova-vuorodemo";
 
 function dbRunning(): boolean {
   try {
-    return execFileSync("docker", ["inspect", "-f", "{{.State.Running}}", CONTAINER], { encoding: "utf8" }).trim() === "true";
+    return execFileSync("docker", ["inspect", "-f", "{{.State.Status}}", CONTAINER], { encoding: "utf8" }).trim() === "running";
   } catch {
     return false;
   }
@@ -37,7 +37,9 @@ from public.visits v cross join public.cleaners c
 order by v.id, c.id;`;
 
 function sqlResults(setup = ""): Map<string, string> {
-  const out = psql(`${setup}\n${PAIRS_SQL}`)
+  // Start from the seed inside this (rolled-back) transaction, so other test
+  // files using the same local database can't change what we compare.
+  const out = psql(`select private.reset_to_seed();\n${setup}\n${PAIRS_SQL}`)
     .split("\n")
     .filter((l) => l.includes("|"));
   return new Map(out.map((l) => { const [v, c, codes] = l.split("|"); return [`${v}|${c}`, codes ?? ""]; }));

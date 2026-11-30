@@ -320,7 +320,11 @@ export type ActionError =
   | { code: "OVERRIDE_REASON_REQUIRED"; violations: Violation[] }
   | { code: "OUTSIDE_WORKDAY" }
   | { code: "IN_THE_PAST" }
-  | { code: "ALREADY_STARTED" };
+  | { code: "ALREADY_STARTED" }
+  /** Server mode: the signed-in role may not do this. */
+  | { code: "FORBIDDEN" }
+  /** Server mode: the request did not get through (offline, server error). */
+  | { code: "NETWORK" };
 
 export type ActionResult = { ok: true; data: DemoData } | { ok: false; error: ActionError };
 

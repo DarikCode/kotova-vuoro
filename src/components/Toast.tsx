@@ -69,9 +69,9 @@ export function ToastHost() {
             {toast.undo && (
               <button
                 type="button"
-                onClick={() => {
-                  appStore.undo();
-                  showToast(t("action.undone"));
+                onClick={async () => {
+                  dismiss(toast.id);
+                  if (await appStore.undo()) showToast(t("action.undone"));
                 }}
                 className="min-h-9 cursor-pointer rounded-md bg-white/15 px-3 font-semibold text-inherit hover:bg-white/25"
               >

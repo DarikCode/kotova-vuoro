@@ -17,7 +17,12 @@ export default defineConfig({
       provider: "v8",
       include: ["src/lib/**", "src/i18n/index.ts"],
       // Copied in by the Animate UI registry; React-only helper, not app logic.
-      exclude: ["src/lib/get-strict-context.tsx"],
+      exclude: [
+        "src/lib/get-strict-context.tsx",
+        // Environment glue only (reads settings / creates the client).
+        "src/lib/config.ts",
+        "src/lib/remote/client.ts",
+      ],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },
   },

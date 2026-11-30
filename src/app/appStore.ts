@@ -1,9 +1,12 @@
 import { useSyncExternalStore } from "react";
-import { createStore, type StoreState } from "@/lib/store";
+import { createRemoteStore } from "@/lib/remote/remoteStore";
+import { supabase } from "@/lib/remote/client";
+import { createStore, type Store, type StoreState } from "@/lib/store";
 import { localStorageAdapter } from "@/lib/storage/local";
 
-/** The single demo store for this browser tab (local mode). */
-export const appStore = createStore(localStorageAdapter());
+/** Supabase store when configured, otherwise the local (browser storage) store. */
+export const remoteStore = supabase ? createRemoteStore(supabase) : null;
+export const appStore: Store = remoteStore ?? createStore(localStorageAdapter());
 
 export function useAppState(): StoreState {
   return useSyncExternalStore(appStore.subscribe, appStore.getState, appStore.getState);
