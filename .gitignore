@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+# tool output kept out of git
+design-ref/
+graphify-out/
+strix_runs/
+test-results/
+playwright-report/
+supabase/.temp/

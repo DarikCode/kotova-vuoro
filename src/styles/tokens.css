@@ -1,0 +1,78 @@
+/*
+ * Vuorokone design tokens.
+ * Brand colours and fonts are taken from kotova.fi (Elementor global colours,
+ * checked 30 Nov 2026). Only colour and type values are reused: no logo,
+ * images or text. --danger and --warning are added because the site has no
+ * alarm colours. All text/background pairs below meet WCAG AA.
+ */
+:root {
+  --brand: #000c54;      /* kotova.fi --e-global-color-primary */
+  --brand-2: #213f80;    /* kotova.fi --e-global-color-c4e09d9 */
+  --brand-fg: #ffffff;
+  --chrome: #000c54;     /* top bar, navy in both themes */
+  --chrome-fg: #ffffff;
+  --accent: #61ce70;     /* kotova.fi --e-global-color-accent */
+  --accent-strong: #1f7a2e; /* darker green for text on white (AA) */
+  --bg: #ffffff;
+  --surface: #f7fafd;
+  --surface-2: #eef2f8;
+  --line: #d8dce6;
+  --text: #141b38;
+  --muted: #54595f;      /* kotova.fi --e-global-color-secondary */
+  --danger: #c62828;
+  --danger-soft: #fdecec;
+  --warning: #8a5000;
+  --warning-soft: #fff4e0;
+  --success-soft: #e8f8ea;
+  --planned-soft: #e6e9f5;
+  --radius: 0.5rem;
+  color-scheme: light;
+}
+
+/* Navy-based dark theme for early-morning dispatching. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --brand: #8fa2ff;
+    --brand-2: #b4c1ff;
+    --brand-fg: #050a2e;
+    --chrome: #0b1446;
+    --chrome-fg: #ffffff;
+    --accent: #61ce70;
+    --accent-strong: #7ee08b;
+    --bg: #070b24;
+    --surface: #0e1435;
+    --surface-2: #161e47;
+    --line: #27305c;
+    --text: #e8ebf7;
+    --muted: #a3a9c2;
+    --danger: #ff7b7b;
+    --danger-soft: #3a1420;
+    --warning: #ffb547;
+    --warning-soft: #3a2a10;
+    --success-soft: #12331d;
+    --planned-soft: #1b2452;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --brand: #8fa2ff;
+  --brand-2: #b4c1ff;
+  --brand-fg: #050a2e;
+  --chrome: #0b1446;
+  --chrome-fg: #ffffff;
+  --accent: #61ce70;
+  --accent-strong: #7ee08b;
+  --bg: #070b24;
+  --surface: #0e1435;
+  --surface-2: #161e47;
+  --line: #27305c;
+  --text: #e8ebf7;
+  --muted: #a3a9c2;
+  --danger: #ff7b7b;
+  --danger-soft: #3a1420;
+  --warning: #ffb547;
+  --warning-soft: #3a2a10;
+  --success-soft: #12331d;
+  --planned-soft: #1b2452;
+  color-scheme: dark;
+}
