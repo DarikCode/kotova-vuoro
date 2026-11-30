@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildBoard, timelinePosition, TIMELINE_END_MIN, TIMELINE_START_MIN } from "@/lib/board";
+import { buildBoard, timelinePosition, TIMELINE_END_MIN, TIMELINE_START_MIN, visitView } from "@/lib/board";
 import { assignVisit, moveToAnotherDay, reportSick } from "@/lib/logic";
 import { createDemoData } from "@/lib/seed";
 import { parseTime } from "@/lib/time";
@@ -69,5 +69,18 @@ describe("buildBoard", () => {
     const board = buildBoard(d);
     expect(board.moved.map((v) => v.visit.id)).toEqual(["v-02"]);
     expect(board.uncovered.map((v) => v.visit.id)).not.toContain("v-02");
+  });
+});
+
+describe("visitView edge cases", () => {
+  it("fails loudly on a visit whose customer does not exist", () => {
+    const d = createDemoData();
+    expect(() => visitView(d, { ...d.visits[0]!, customerId: "k-missing" })).toThrow("unknown customer k-missing");
+  });
+
+  it("falls back to the district id when the district has no name", () => {
+    const d = createDemoData();
+    d.districts = [];
+    expect(visitView(d, d.visits[0]!).districtName).toBe("kallio");
   });
 });
