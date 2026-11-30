@@ -16,6 +16,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/lib/**", "src/i18n/index.ts"],
+      // Copied in by the Animate UI registry; React-only helper, not app logic.
+      exclude: ["src/lib/get-strict-context.tsx"],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },
   },

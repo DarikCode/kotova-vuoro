@@ -117,6 +117,15 @@ describe("store", () => {
   });
 });
 
+describe("memory storage", () => {
+  it("can start with data and returns independent copies", () => {
+    const storage = memoryStorage(createDemoData());
+    const a = storage.load()!;
+    a.visits = [];
+    expect(storage.load()!.visits).toHaveLength(16);
+  });
+});
+
 describe("localStorage adapter", () => {
   it("round-trips the data under a versioned key", () => {
     const ls = fakeLocalStorage();
