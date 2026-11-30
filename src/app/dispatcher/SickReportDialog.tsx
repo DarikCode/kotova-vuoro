@@ -16,7 +16,16 @@ import { reportSick } from "@/lib/logic";
 import type { Cleaner } from "@/lib/types";
 
 /** Confirms a sick report. Shows how many visits it will affect before anything changes. */
-export function SickReportDialog({ cleaner, onClose }: { cleaner: Cleaner | null; onClose: () => void }) {
+export function SickReportDialog({
+  cleaner,
+  onClose,
+  onReported,
+}: {
+  cleaner: Cleaner | null;
+  onClose: () => void;
+  /** Called after a successful report, e.g. to open the coverage panel. */
+  onReported?: () => void;
+}) {
   const { t } = useI18n();
   const { data } = useAppState();
   const [reason, setReason] = useState("");
@@ -36,6 +45,9 @@ export function SickReportDialog({ cleaner, onClose }: { cleaner: Cleaner | null
     const result = appStore.run((d) => reportSick(d, cleaner.id, reason));
     if (result.ok) {
       showToast(t("sick.done", { name: cleaner.name, count: affected }), { undo: true });
+      close();
+      if (affected > 0) onReported?.();
+      return;
     } else {
       showToast(describeError(t, data, result.error), { tone: "error" });
     }
@@ -44,7 +56,7 @@ export function SickReportDialog({ cleaner, onClose }: { cleaner: Cleaner | null
 
   return (
     <Dialog open={cleaner !== null} onOpenChange={(open) => !open && close()}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" closeLabel={t("common.close")}>
         <DialogHeader>
           <DialogTitle>{cleaner ? t("sick.title", { name: cleaner.name }) : ""}</DialogTitle>
           <DialogDescription>

@@ -154,6 +154,8 @@ export interface Candidate {
   travelMin: number;
   /** Where the cleaner comes from: their previous visit, or home. */
   fromDistrict: DistrictId;
+  /** True when there is no earlier visit today, so the cleaner starts from home. */
+  fromHome: boolean;
   knowsCustomer: boolean;
   isPreferred: boolean;
   /** Weekly minutes left after this visit (negative = over the limit). */
@@ -170,12 +172,16 @@ export interface Ranking {
   excluded: Candidate[];
 }
 
-/** The district a cleaner travels from: the last visit that ends before this one, else home. */
-export function originDistrict(data: DemoData, cleaner: Cleaner, visit: VisitLike): DistrictId {
-  const before = otherVisits(data, cleaner.id, visit.id)
+/** The cleaner's last visit that ends before this one, if any. */
+function previousVisit(data: DemoData, cleaner: Cleaner, visit: VisitLike): Visit | undefined {
+  return otherVisits(data, cleaner.id, visit.id)
     .filter((o) => visitEnd(o) <= visit.startMin)
     .sort((a, b) => visitEnd(b) - visitEnd(a))[0];
-  return before?.district ?? cleaner.homeDistrict;
+}
+
+/** The district a cleaner travels from: the last visit that ends before this one, else home. */
+export function originDistrict(data: DemoData, cleaner: Cleaner, visit: VisitLike): DistrictId {
+  return previousVisit(data, cleaner, visit)?.district ?? cleaner.homeDistrict;
 }
 
 export function scoreCandidate(
@@ -184,7 +190,8 @@ export function scoreCandidate(
   cleaner: Cleaner,
 ): Omit<Candidate, "violations"> {
   const customer = getCustomer(data, visit.customerId);
-  const fromDistrict = originDistrict(data, cleaner, visit);
+  const previous = previousVisit(data, cleaner, visit);
+  const fromDistrict = previous?.district ?? cleaner.homeDistrict;
   const travelMin = travelMinutes(data.travel, fromDistrict, visit.district);
   const knowsCustomer = cleaner.knownCustomerIds.includes(customer.id);
   const isPreferred = customer.preferredCleanerId === cleaner.id;
@@ -202,6 +209,7 @@ export function scoreCandidate(
     breakdown,
     travelMin,
     fromDistrict,
+    fromHome: previous === undefined,
     knowsCustomer,
     isPreferred,
     remainingWeeklyMin: remaining,

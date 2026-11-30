@@ -193,6 +193,7 @@ describe("rankCandidates", () => {
     const mikko = r.eligible[0]!;
     expect(mikko.knowsCustomer).toBe(true);
     expect(mikko.fromDistrict).toBe("pasila");
+    expect(mikko.fromHome).toBe(true);
     expect(mikko.travelMin).toBe(12);
   });
 
@@ -266,6 +267,7 @@ describe("rankCandidates", () => {
     // Mikko is in Kallio until 16:00 (v-06), then goes to Töölö for v-04.
     const mikko = rankCandidates(d, getVisit(d, "v-04")).eligible.find((c) => c.cleanerId === "c-mikko")!;
     expect(mikko.fromDistrict).toBe("kallio");
+    expect(mikko.fromHome).toBe(false);
     expect(mikko.travelMin).toBe(18);
   });
 });
@@ -391,7 +393,7 @@ describe("shiftVisit, moveToAnotherDay, escalateVisit (no-candidate options)", (
   it("shift: moves the visit, keeps it uncovered and drafts a customer notice", () => {
     const d = ok(shiftVisit(ainoSick(), "v-02", parseTime("12:30")));
     expect(getVisit(d, "v-02")).toMatchObject({ startMin: parseTime("12:30"), status: "uncovered" });
-    expect(d.outbox[0]).toMatchObject({ kind: "customer", visitId: "v-02", recipientName: "Muuttosiivous Rantanen" });
+    expect(d.outbox[0]).toMatchObject({ kind: "customer", visitId: "v-02", recipientName: "Tapio Rantanen" });
     expect(d.outbox[0]!.body).toContain("10:30 → klo 12:30–15:30");
   });
 

@@ -110,6 +110,50 @@ export const fi = {
   "visit.override": "Poikkeus: {reason}",
 
   "toast.close": "Sulje ilmoitus",
+
+  "common.cancel": "Peruuta",
+  "common.close": "Sulje",
+
+  "lane.find": "Etsi sijainen",
+
+  "cover.title": "Etsi sijainen",
+  "cover.progress": "Käynti {n}/{total}",
+  "cover.prev": "Edellinen käynti",
+  "cover.next": "Seuraava käynti",
+  "cover.recommended": "Suositellut",
+  "cover.needsOverride": "Vaatii poikkeusluvan",
+  "cover.whyNot": "Miksi eivät muut? ({count})",
+  "cover.scoreLabel": "Sopivuus {score}/100",
+  "cover.approve": "Hyväksy",
+  "cover.approveAria": "Hyväksy {name}",
+  "cover.useOverride": "Poikkeusluvalla…",
+  "cover.useOverrideAria": "Hyväksy {name} poikkeusluvalla",
+  "cover.travelFrom": "{min} min matka ({from})",
+  "cover.noneTitle": "Kukaan ei voi ottaa käyntiä tähän aikaan",
+  "cover.noneBody": "Valitse jokin vaihtoehdoista. Asiakkaalle luodaan viestiluonnos automaattisesti.",
+  "cover.shiftTitle": "Siirrä aikaa",
+  "cover.shiftSlot": "Klo {time}",
+  "cover.shiftWho": "sopii: {names}",
+  "cover.shiftNone": "Tälle päivälle ei löydy aikaa, joka sopisi jollekulle.",
+  "cover.moveDay": "Siirrä toiselle päivälle",
+  "cover.moveDayHint": "Käynti poistuu tämän päivän listalta.",
+  "cover.escalate": "Eskaloi esihenkilölle",
+  "cover.escalateHint": "Esihenkilö päättää jatkosta.",
+  "cover.allDone": "Kaikki käynnit on katettu",
+  "cover.allDoneBody": "Tekstiviesti- ja asiakasviestiluonnokset on tallennettu Lähtevät-listalle.",
+
+  "override.title": "Poikkeuslupa: {name}",
+  "override.body": "Tämä valinta rikkoo säännön:",
+  "override.reason": "Perustelu (pakollinen)",
+  "override.placeholder": "esim. Asiakas toivoo tuttua siivoojaa, siivooja suostui",
+  "override.help": "Vähintään 5 merkkiä. Perustelu tallentuu lokiin ja näkyy esihenkilölle.",
+  "override.confirm": "Hyväksy poikkeusluvalla",
+
+  "toast.assigned": "{visit} → {cleaner}. Tekstiviestiluonnos luotu.",
+  "toast.overridden": "{visit} → {cleaner} poikkeusluvalla. Esihenkilö näkee perustelun.",
+  "toast.shifted": "{visit} siirretty klo {time}. Asiakasviesti luotu.",
+  "toast.movedDay": "{visit} siirretty toiselle päivälle. Asiakasviesti luotu.",
+  "toast.escalated": "{visit} eskaloitu esihenkilölle.",
 } as const;
 
 export type MessageKey = keyof typeof fi;

@@ -1,11 +1,20 @@
-import { AlertCircle, CheckCircle2 } from "lucide-react";
+import { AlertCircle, CheckCircle2, Search } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSkillText } from "@/app/dispatcher/SkillList";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/useI18n";
 import type { VisitView } from "@/lib/board";
 
 /** Visits nobody has right now. Always at the top so nothing is forgotten. */
-export function UncoveredLane({ visits, hadAbsences }: { visits: VisitView[]; hadAbsences: boolean }) {
+export function UncoveredLane({
+  visits,
+  hadAbsences,
+  onFind,
+}: {
+  visits: VisitView[];
+  hadAbsences: boolean;
+  onFind: (visitId: string) => void;
+}) {
   const { t } = useI18n();
   const skillText = useSkillText();
 
@@ -32,7 +41,7 @@ export function UncoveredLane({ visits, hadAbsences }: { visits: VisitView[]; ha
               key={visit.id}
               layoutId={visit.id}
               transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              className="rounded-md border border-danger/40 bg-bg p-3"
+              className="flex flex-col rounded-md border border-danger/40 bg-bg p-3"
             >
               <div className="text-sm font-bold tabular-nums text-danger">{timeRange}</div>
               <div className="truncate font-semibold">{customer.name}</div>
@@ -42,6 +51,15 @@ export function UncoveredLane({ visits, hadAbsences }: { visits: VisitView[]; ha
               {originalCleanerName && (
                 <div className="mt-1 text-xs text-muted">{t("board.previously", { name: originalCleanerName })}</div>
               )}
+              <Button
+                size="sm"
+                onClick={() => onFind(visit.id)}
+                aria-label={`${t("lane.find")}: ${timeRange} ${customer.name}`}
+                className="mt-3 min-h-11 self-start"
+              >
+                <Search aria-hidden="true" />
+                {t("lane.find")}
+              </Button>
             </motion.li>
           ))}
         </AnimatePresence>

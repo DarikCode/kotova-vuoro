@@ -105,7 +105,7 @@ describe("explanations", () => {
     if (!s.ok) throw new Error("setup");
     const t = translator("fi");
     expect(s.data.log.map((e) => describeLog(t, s.data, e))).toEqual([
-      "12:30 Muuttosiivous Rantanen siirrettiin 10:30 → 12:30",
+      "12:30 Tapio Rantanen siirrettiin 10:30 → 12:30",
       "07:45 Perhe Aaltonen → Mikko Salonen",
       "Aino Lehtinen ilmoitettiin sairaaksi",
     ]);

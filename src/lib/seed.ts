@@ -137,13 +137,13 @@ function customer(n: number, name: string, district: DistrictId, addressHint: st
 
 const CUSTOMERS: Customer[] = [
   customer(1, "Perhe Aaltonen", "kallio", "Kerrostalo, B-rappu"),
-  customer(2, "Muuttosiivous Rantanen", "itakeskus", "Rivitalo, pääty"),
+  customer(2, "Tapio Rantanen", "itakeskus", "Rivitalo, pääty, muutto"),
   customer(3, "Perhe Hiltunen", "toolo", "Kerrostalo, 4. krs, koira", "c-aino"),
   customer(4, "Marjatta Kivelä", "toolo", "Kerrostalo, hissi"),
   customer(5, "Perhe Rautio", "pasila", "Kerrostalo, A-rappu"),
   customer(6, "Antti Peltola", "kallio", "Yksiö, pihan puolella"),
   customer(7, "Perhe Suominen", "toolo", "Kerrostalo, kissa"),
-  customer(8, "Muuttosiivous Lindqvist", "herttoniemi", "Kerrostalo, 2. krs"),
+  customer(8, "Liisa Lindqvist", "herttoniemi", "Kerrostalo, 2. krs, muutto"),
   customer(9, "Perhe Halonen", "itakeskus", "Paritalo"),
   customer(10, "Kaisa Ström", "lauttasaari", "Kerrostalo, merinäköala"),
   customer(11, "Perhe Nurmi", "kamppi", "Kerrostalo, C-rappu"),
