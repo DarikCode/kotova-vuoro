@@ -1,15 +1,8 @@
+import { useI18n } from "@/i18n/useI18n";
+import type { VisitStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export type VisitStatus = "planned" | "covered" | "uncovered" | "warning" | "moved" | "escalated";
-
-const LABELS_FI: Record<VisitStatus, string> = {
-  planned: "Suunniteltu",
-  covered: "Katettu",
-  uncovered: "Kattamatta",
-  warning: "Varoitus",
-  moved: "Siirretty",
-  escalated: "Eskaloitu",
-};
+export type { VisitStatus };
 
 const STYLES: Record<VisitStatus, string> = {
   planned: "bg-planned-soft text-brand",
@@ -22,6 +15,7 @@ const STYLES: Record<VisitStatus, string> = {
 
 /** Status is always shown as text + colour, never colour alone. */
 export function StatusChip({ status, label }: { status: VisitStatus; label?: string }) {
+  const { t } = useI18n();
   return (
     <span
       className={cn(
@@ -30,7 +24,7 @@ export function StatusChip({ status, label }: { status: VisitStatus; label?: str
       )}
     >
       <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
-      {label ?? LABELS_FI[status]}
+      {label ?? t(`status.${status}`)}
     </span>
   );
 }
