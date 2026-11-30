@@ -154,6 +154,28 @@ export const fi = {
   "toast.shifted": "{visit} siirretty klo {time}. Asiakasviesti luotu.",
   "toast.movedDay": "{visit} siirretty toiselle päivälle. Asiakasviesti luotu.",
   "toast.escalated": "{visit} eskaloitu esihenkilölle.",
+
+  "outbox.title": "Lähtevät",
+  "outbox.subtitle": "Luonnoksia – demossa mitään ei lähetetä.",
+  "outbox.empty": "Ei viestiluonnoksia vielä. Ne syntyvät, kun hyväksyt sijaisen tai siirrät käynnin.",
+  "outbox.sms": "Tekstiviesti siivoojalle",
+  "outbox.customer": "Viesti asiakkaalle",
+  "outbox.draft": "Luonnos – ei lähetetty",
+  "outbox.copy": "Kopioi",
+  "outbox.copyAria": "Kopioi viesti vastaanottajalle {name}",
+  "outbox.copied": "Viesti kopioitu leikepöydälle",
+  "outbox.copyFailed": "Kopiointi ei onnistunut. Valitse teksti ja kopioi se käsin.",
+
+  "activity.title": "Tapahtumaloki",
+  "activity.empty": "Ei tapahtumia vielä.",
+  "activity.latest": "Uusin ensin",
+
+  "guide.title": "Kokeile näin",
+  "guide.step1": "Avaa Aino Lehtisen valikko ⋮ ja valitse ”Ilmoita sairauspoissaolo”.",
+  "guide.step2": "Valitse sijaiset avautuvasta paneelista. Kokeile myös poikkeuslupaa (Leena) ja muuttosiivouksen ”Siirrä aikaa”.",
+  "guide.step3": "Katso viestiluonnokset Lähtevät-listalta. Kumoa ja Nollaa demo palauttavat tilanteen.",
+  "guide.dismiss": "Piilota ohje",
+  "guide.show": "Näytä ohje",
 } as const;
 
 export type MessageKey = keyof typeof fi;

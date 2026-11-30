@@ -156,4 +156,26 @@ export const en: Record<MessageKey, string> = {
   "toast.shifted": "{visit} moved to {time}. Customer message created.",
   "toast.movedDay": "{visit} moved to another day. Customer message created.",
   "toast.escalated": "{visit} escalated to the supervisor.",
+
+  "outbox.title": "Outbox",
+  "outbox.subtitle": "Drafts – nothing is sent in the demo.",
+  "outbox.empty": "No message drafts yet. They appear when you approve a replacement or move a visit.",
+  "outbox.sms": "SMS to cleaner",
+  "outbox.customer": "Message to customer",
+  "outbox.draft": "Draft – not sent",
+  "outbox.copy": "Copy",
+  "outbox.copyAria": "Copy the message to {name}",
+  "outbox.copied": "Message copied to the clipboard",
+  "outbox.copyFailed": "Copying failed. Select the text and copy it by hand.",
+
+  "activity.title": "Activity log",
+  "activity.empty": "Nothing has happened yet.",
+  "activity.latest": "Newest first",
+
+  "guide.title": "Try it like this",
+  "guide.step1": "Open Aino Lehtinen's ⋮ menu and choose “Report sick”.",
+  "guide.step2": "Pick replacements in the panel that opens. Also try an override (Leena) and “Move the time” for the move-out cleaning.",
+  "guide.step3": "See the message drafts in the Outbox. Undo and Reset demo bring everything back.",
+  "guide.dismiss": "Hide guide",
+  "guide.show": "Show guide",
 };

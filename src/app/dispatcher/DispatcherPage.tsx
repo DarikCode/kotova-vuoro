@@ -1,10 +1,13 @@
 import { LayoutGroup, MotionConfig } from "motion/react";
 import { useMemo, useState } from "react";
 import { useAppState } from "@/app/appStore";
+import { ActivityLog } from "@/app/dispatcher/ActivityLog";
 import { CleanerCards } from "@/app/dispatcher/CleanerCards";
 import { CoveragePanel } from "@/app/dispatcher/CoveragePanel";
 import { SickReportDialog } from "@/app/dispatcher/SickReportDialog";
+import { Outbox } from "@/app/dispatcher/Outbox";
 import { Timeline } from "@/app/dispatcher/Timeline";
+import { TryGuide } from "@/app/dispatcher/TryGuide";
 import { Toolbar } from "@/app/dispatcher/Toolbar";
 import { UncoveredLane } from "@/app/dispatcher/UncoveredLane";
 import { useMediaQuery } from "@/hooks/use-media-query";
@@ -30,12 +33,17 @@ export function DispatcherPage() {
       <LayoutGroup>
         <div className="space-y-5">
           <Toolbar data={data} counts={board.counts} canUndo={past.length > 0} />
+          <TryGuide />
           <UncoveredLane visits={board.uncovered} hadAbsences={data.absences.length > 0} onFind={openCover} />
           {wide ? (
             <Timeline board={board} onReportSick={setSickFor} />
           ) : (
             <CleanerCards board={board} onReportSick={setSickFor} />
           )}
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Outbox drafts={data.outbox} />
+            <ActivityLog data={data} />
+          </div>
         </div>
       </LayoutGroup>
       <SickReportDialog
