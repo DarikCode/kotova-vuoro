@@ -75,6 +75,39 @@ export interface Absence {
   atMin: number;
 }
 
+export type Lang = "fi" | "en";
+
+export type LogType =
+  | "sick"
+  | "sick_duplicate"
+  | "assign"
+  | "assign_override"
+  | "shift"
+  | "move_day"
+  | "escalate"
+  | "started_flagged";
+
+export interface LogEntry {
+  id: string;
+  atMin: number;
+  type: LogType;
+  visitId?: string;
+  cleanerId?: string;
+  /** Free text from the dispatcher (override reason, escalation note). */
+  text?: string;
+}
+
+/** A message that would be sent. Demo only: it is stored, never sent. */
+export interface Draft {
+  id: string;
+  kind: "sms" | "customer";
+  visitId: string;
+  recipientName: string;
+  phone: string;
+  body: string;
+  atMin: number;
+}
+
 export interface DemoData {
   /** ISO date of the fixed demo day. */
   date: string;
@@ -86,4 +119,6 @@ export interface DemoData {
   customers: Customer[];
   visits: Visit[];
   absences: Absence[];
+  log: LogEntry[];
+  outbox: Draft[];
 }

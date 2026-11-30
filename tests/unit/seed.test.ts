@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createDemoData, DISTRICTS, WORKDAY_END_MIN, WORKDAY_START_MIN } from "@/lib/seed";
-import { conflictsWithTravel, parseTime, visitEnd } from "@/lib/time";
+import { checkRules } from "@/lib/logic";
+import { parseTime, visitEnd } from "@/lib/time";
 import type { DemoData, Visit } from "@/lib/types";
 
 const data = createDemoData();
@@ -13,19 +14,9 @@ const visitsOf = (d: DemoData, cleanerId: string) => d.visits.filter((v) => v.cl
 const minutesToday = (d: DemoData, cleanerId: string) =>
   visitsOf(d, cleanerId).reduce((sum, v) => sum + v.durationMin, 0);
 
-/**
- * Minimal rule check used only to prove the seed sets up each scenario.
- * The real rule engine (step 3) is tested separately.
- */
+/** Rule codes that block giving `visit` to `cleanerId` (real rule engine). */
 function blockers(d: DemoData, visit: Visit, cleanerId: string): string[] {
-  const c = byId(d.cleaners, cleanerId);
-  const out: string[] = [];
-  if (d.absences.some((a) => a.cleanerId === cleanerId)) out.push("ABSENT");
-  if (!visit.requiredSkills.every((s) => c.skills.includes(s))) out.push("SKILL");
-  if (visitsOf(d, cleanerId).some((o) => o.id !== visit.id && conflictsWithTravel(d.travel, o, visit))) out.push("OVERLAP");
-  if (c.workedThisWeekMin + minutesToday(d, cleanerId) + visit.durationMin > c.weeklyMaxMin) out.push("WEEKLY_LIMIT");
-  if (visit.startMin - c.prevShiftEndMin < 11 * 60) out.push("DAILY_REST");
-  return out;
+  return checkRules(d, visit, cleanerId).violations.map((v) => v.code);
 }
 
 /** Cleaners (other than the visit's own) who pass every rule. */

@@ -213,5 +213,7 @@ export function createDemoData(): DemoData {
     customers: CUSTOMERS,
     visits: VISITS,
     absences: [],
+    log: [],
+    outbox: [],
   });
 }
