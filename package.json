@@ -2,7 +2,7 @@
   "name": "kotova-vuorodemo",
   "private": true,
   "version": "0.1.0",
-  "description": "Vuorokone – siivousyrityksen vuorojen kattamisen demo (fiktiivinen data)",
+  "description": "Vuorokone \u2013 siivousyrityksen vuorojen kattamisen demo (fiktiivinen data)",
   "type": "module",
   "license": "MIT",
   "engines": {
@@ -15,7 +15,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "gen:seed-sql": "UPDATE_SEED_SQL=1 vitest run tests/unit/seed-sql.test.ts",
+    "test:db": "supabase test db",
+    "db:start": "supabase start"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "5.3.0",
