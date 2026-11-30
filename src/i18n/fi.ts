@@ -75,6 +75,41 @@ export const fi = {
   "action.reset": "Nollaa demo",
   "action.resetConfirm": "Palautetaanko demo alkutilaan? Kaikki muutokset poistuvat.",
   "action.resetDone": "Demo palautettiin alkutilaan",
+
+  "board.title": "Työnjohto",
+  "board.subtitle": "{date} · tilanne klo {time}",
+  "board.countsLabel": "Päivän tilanne",
+  "board.timeline": "Päivän aikajana",
+  "board.cleaner": "Siivooja",
+  "board.uncoveredTitle": "Kattamatta",
+  "board.uncoveredEmpty": "Kaikki päivän käynnit on katettu.",
+  "board.previously": "Ennen: {name}",
+  "board.movedTitle": "Siirretty toiselle päivälle",
+  "board.others": "Muut",
+
+  "row.sick": "Sairas",
+  "row.today": "{amount} tänään",
+  "row.weekLeft": "{amount} viikkoa jäljellä",
+  "row.weekOver": "{amount} yli viikkorajan",
+  "row.noVisits": "Ei käyntejä",
+  "row.menu": "Toiminnot: {name}",
+  "row.reportSick": "Ilmoita sairauspoissaolo",
+  "row.alreadySick": "Merkitty sairaaksi",
+
+  "sick.title": "Ilmoitetaanko {name} sairaaksi?",
+  "sick.body": "{count} tämän päivän käyntiä siirtyy kattamatta-listalle. Voit kumota tämän.",
+  "sick.bodyNone": "Hänellä ei ole enää käyntejä tänään. Merkintä näkyy lokissa.",
+  "sick.reason": "Lisätieto (vapaaehtoinen)",
+  "sick.reasonPlaceholder": "esim. kuume, ilmoitti klo 6.40",
+  "sick.confirm": "Ilmoita sairaaksi",
+  "sick.cancel": "Peruuta",
+  "sick.done": "{name} merkitty sairaaksi – {count} käyntiä kattamatta",
+
+  "visit.aria": "{time}, {customer}, {district}, {status}",
+  "visit.skills": "Taidot: {skills}",
+  "visit.override": "Poikkeus: {reason}",
+
+  "toast.close": "Sulje ilmoitus",
 } as const;
 
 export type MessageKey = keyof typeof fi;

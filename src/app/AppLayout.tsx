@@ -1,6 +1,7 @@
 import { Languages, RotateCcw } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { appStore, useAppState } from "@/app/appStore";
+import { ToastHost } from "@/components/Toast";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n } from "@/i18n/useI18n";
 import { cn } from "@/lib/utils";
@@ -89,6 +90,7 @@ export function AppLayout() {
           </button>
         </div>
       </footer>
+      <ToastHost />
     </div>
   );
 }
