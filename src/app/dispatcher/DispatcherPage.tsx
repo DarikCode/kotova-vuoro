@@ -93,7 +93,9 @@ export function DispatcherPage() {
         data={data}
         open={cover !== null}
         visitId={cover?.visitId ?? null}
-        onVisitChange={openCover}
+        // Only while open: an action finishing after the dispatcher closed
+        // the panel must not pop it open again on the next visit.
+        onVisitChange={(visitId) => setCover((c) => (c ? { visitId } : c))}
         onClose={() => setCover(null)}
       />
     </MotionConfig>

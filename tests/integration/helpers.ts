@@ -5,8 +5,9 @@ import { connectLive, type LiveConnection, type LiveStatus } from "@/lib/remote/
 import { createRemoteStore, type RemoteStore } from "@/lib/remote/remoteStore";
 
 export const URL = "http://127.0.0.1:54321";
-// Supabase's fixed key for local development (not a secret).
-export const KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
+// The local stack's key (not a secret). CI passes the one `supabase status` reports.
+export const KEY =
+  process.env.SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
 
 export const reachable = await fetch(`${URL}/auth/v1/health`, { headers: { apikey: KEY } })
   .then((r) => r.ok)

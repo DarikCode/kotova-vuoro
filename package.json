@@ -19,7 +19,8 @@
     "gen:seed-sql": "UPDATE_SEED_SQL=1 vitest run tests/unit/seed-sql.test.ts",
     "test:db": "supabase test db",
     "db:start": "supabase start",
-    "test:integration": "vitest run --config vitest.integration.config.ts"
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@fontsource-variable/nunito-sans": "5.3.0",
@@ -38,6 +39,7 @@
     "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",

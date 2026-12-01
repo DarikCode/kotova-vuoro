@@ -13,3 +13,4 @@ strix_runs/
 test-results/
 playwright-report/
 supabase/.temp/
+dist-e2e/
