@@ -21,7 +21,8 @@ export function LiveBadge({ className }: { className?: string }) {
     <span
       role="status"
       title={t("live.hint")}
-      className={cn("inline-flex items-center gap-1.5 text-xs font-semibold", TONE[status], className)}
+      // Fixed width: "Yhdistetään…" turning into "Live" must not re-wrap the line.
+      className={cn("inline-flex min-w-[6.5rem] items-center gap-1.5 text-xs font-semibold", TONE[status], className)}
     >
       <span aria-hidden="true" className="relative flex size-2">
         <span className={cn("relative inline-flex size-2 rounded-full", status === "live" ? "bg-ok" : "bg-current")} />

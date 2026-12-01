@@ -55,11 +55,13 @@ export function Toolbar({
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
       <div className="min-w-0">
-        <h1 className="m-0 font-display text-[28px] leading-9 font-extrabold tracking-[-0.01em] text-brand">{t("board.title")}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="m-0 font-display text-[28px] leading-9 font-extrabold tracking-[-0.01em] text-brand">{t("board.title")}</h1>
+          {guide}
+        </div>
         <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
           <span className="tabular">{t("board.subtitle", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}</span>
           <LiveBadge />
-          {guide && <span className="ml-1">{guide}</span>}
         </p>
       </div>
       <div className="flex w-full flex-wrap items-center justify-end gap-3 sm:w-auto">

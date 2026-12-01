@@ -36,7 +36,8 @@ export function DispatcherPage() {
   const guide = useGuide();
 
   // Toasts centre on the board, not under the docked panel.
-  const panelDocked = cover !== null && wide;
+  const docks = useMediaQuery("(min-width: 1280px)");
+  const panelDocked = cover !== null && docks;
   useEffect(() => {
     document.documentElement.style.setProperty("--panel-offset", panelDocked ? "31rem" : "0px");
     return () => {
@@ -75,7 +76,7 @@ export function DispatcherPage() {
       <LayoutGroup>
         {/* With the panel open on a wide screen the board makes room for it
             instead of hiding behind it: the schedule stays visible. */}
-        <div className={cn("space-y-4 transition-[padding] duration-300 ease-out", cover !== null && wide && "lg:pr-[31rem]")}>
+        <div className={cn("space-y-4 transition-[padding] duration-300 ease-out", panelDocked && "pr-[31rem]")}>
           <Toolbar
             data={data}
             counts={board.counts}

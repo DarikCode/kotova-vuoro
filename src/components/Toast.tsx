@@ -1,5 +1,4 @@
 import { X } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useSyncExternalStore } from "react";
 import { appStore } from "@/app/appStore";
 import { useI18n } from "@/i18n/useI18n";
@@ -50,18 +49,14 @@ export function ToastHost() {
     <div
       role={toast?.tone === "error" ? "alert" : "status"}
       aria-live={toast?.tone === "error" ? "assertive" : "polite"}
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 lg:pr-[calc(1rem+var(--panel-offset,0px))]"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 xl:pr-[calc(1rem+var(--panel-offset,0px))]"
     >
-      <AnimatePresence>
-        {toast && (
-          <motion.div
+      {toast && (
+          // CSS entrance (tw-animate-css): keeps the motion library out of the first load.
+          <div
             key={toast.id}
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 8 }}
-            transition={{ duration: 0.18 }}
             className={cn(
-              "pointer-events-auto flex max-w-lg items-center gap-3 rounded-lg px-4 py-3 text-sm shadow-lg",
+              "pointer-events-auto flex max-w-lg animate-in items-center gap-3 rounded-lg px-4 py-3 text-sm shadow-lg duration-200 fade-in slide-in-from-bottom-3",
               toast.tone === "error" ? "bg-danger text-white" : "bg-chrome text-chrome-fg",
             )}
           >
@@ -86,9 +81,8 @@ export function ToastHost() {
             >
               <X aria-hidden="true" className="size-4" />
             </button>
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
     </div>
   );
 }

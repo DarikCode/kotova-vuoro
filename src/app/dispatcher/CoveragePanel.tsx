@@ -52,7 +52,7 @@ export function CoveragePanel({
   const skillText = useSkillText();
   const run = useRunAction();
   const [overrideFor, setOverrideFor] = useState<Candidate | null>(null);
-  const docked = useMediaQuery("(min-width: 1024px)");
+  const docked = useMediaQuery("(min-width: 1280px)");
 
   const queue = uncoveredVisits(data);
   const index = queue.findIndex((v) => v.id === visitId);

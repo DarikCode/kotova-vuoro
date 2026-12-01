@@ -4,7 +4,7 @@ import type { MessageKey } from "@/i18n/fi";
 export const en: Record<MessageKey, string> = {
   "app.name": "Vuorokone",
   "nav.label": "Main menu",
-  "nav.home": "Vuorokone, home",
+  "nav.home": "home",
   "nav.dispatcher": "Dispatcher",
   "nav.cleaner": "Cleaner",
   "nav.supervisor": "Supervisor",
@@ -152,6 +152,7 @@ export const en: Record<MessageKey, string> = {
 
   "common.cancel": "Cancel",
   "common.close": "Close",
+  "common.loading": "Loading…",
 
   "lane.find": "Find replacement",
   "lane.offered": "Offered to {count} cleaners · {time}",
@@ -243,6 +244,7 @@ export const en: Record<MessageKey, string> = {
   "login.title": "Sign in to the demo",
   "login.lead": "Pick a demo account. All names and data are fictional.",
   "login.as": "Sign in: {name}",
+  "login.prefix": "Sign in:",
   "login.manual": "Or sign in with email",
   "login.email": "Email",
   "login.password": "Password",

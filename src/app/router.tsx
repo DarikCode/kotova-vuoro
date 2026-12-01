@@ -1,11 +1,15 @@
+import { lazy } from "react";
 import { createHashRouter } from "react-router";
 import { AppLayout } from "@/app/AppLayout";
 import { HomePage } from "@/app/HomePage";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
-import { DispatcherPage } from "@/app/dispatcher/DispatcherPage";
-import { CleanerPage } from "@/app/cleaner/CleanerPage";
 import { CleanerOnly, RoleHome, StaffOnly, SupervisorOnly } from "@/app/Gate";
-import { SupervisorPage } from "@/app/supervisor/SupervisorPage";
+
+// Each role's screen is its own chunk: the login page and a cleaner's phone
+// never download the dispatcher board (AppLayout wraps them in Suspense).
+const DispatcherPage = lazy(() => import("@/app/dispatcher/DispatcherPage").then((m) => ({ default: m.DispatcherPage })));
+const CleanerPage = lazy(() => import("@/app/cleaner/CleanerPage").then((m) => ({ default: m.CleanerPage })));
+const SupervisorPage = lazy(() => import("@/app/supervisor/SupervisorPage").then((m) => ({ default: m.SupervisorPage })));
 
 /*
  * Hash routing (#/tyonjohto) so deep links work on GitHub Pages,

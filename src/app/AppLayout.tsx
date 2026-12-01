@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { Languages, LogOut, RotateCcw } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { appStore, useAppState } from "@/app/appStore";
@@ -40,8 +41,9 @@ export function AppLayout() {
       </a>
       <header className="sticky top-0 z-40 bg-chrome text-chrome-fg">
         <div className="mx-auto flex h-14 max-w-[100rem] items-center gap-2 px-3 sm:gap-6 sm:px-6">
-          <NavLink to="/" className="shrink-0 py-1 text-white no-underline" aria-label={t("nav.home")}>
+          <NavLink to="/" className="shrink-0 py-1 text-white no-underline">
             <Wordmark />
+            <span className="sr-only">, {t("nav.home")}</span>
           </NavLink>
           <nav aria-label={t("nav.label")} className="hidden self-stretch sm:flex">
             <ul className="m-0 flex list-none gap-1 p-0">
@@ -129,12 +131,15 @@ export function AppLayout() {
         </div>
       )}
 
-      <main id="main" className="mx-auto w-full max-w-[100rem] flex-1 px-3 py-5 sm:px-6 sm:py-6">
+      {/* At least one screen tall, so the footer never sits on screen while a page loads (no layout shift). */}
+      <main id="main" className="mx-auto min-h-[calc(100dvh-3.5rem)] w-full max-w-[100rem] flex-1 px-3 py-5 sm:px-6 sm:py-6">
         {signedIn && (
           <p className="sr-only">{t("auth.signedInAs", { name: signedIn.displayName, role: t(`role.${signedIn.role}`) })}</p>
         )}
         <SessionGate>
-          <Outlet />
+          <Suspense fallback={<p role="status" className="m-0 text-sm text-muted">{t("common.loading")}</p>}>
+            <Outlet />
+          </Suspense>
         </SessionGate>
       </main>
 

@@ -2,7 +2,7 @@
 export const fi = {
   "app.name": "Vuorokone",
   "nav.label": "Päävalikko",
-  "nav.home": "Vuorokone, etusivu",
+  "nav.home": "etusivu",
   "nav.dispatcher": "Työnjohto",
   "nav.cleaner": "Siivooja",
   "nav.supervisor": "Esihenkilö",
@@ -150,6 +150,7 @@ export const fi = {
 
   "common.cancel": "Peruuta",
   "common.close": "Sulje",
+  "common.loading": "Ladataan…",
 
   "lane.find": "Etsi sijainen",
   "lane.offered": "Tarjottu {count} siivoojalle · {time}",
@@ -241,6 +242,7 @@ export const fi = {
   "login.title": "Kirjaudu demoon",
   "login.lead": "Valitse demotunnus. Kaikki nimet ja tiedot ovat keksittyjä.",
   "login.as": "Kirjaudu: {name}",
+  "login.prefix": "Kirjaudu:",
   "login.manual": "Tai kirjaudu sähköpostilla",
   "login.email": "Sähköposti",
   "login.password": "Salasana",

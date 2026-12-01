@@ -105,7 +105,6 @@ export function GapBlock({ view, variant, onFind }: { view: VisitView; variant: 
     <button
       type="button"
       onClick={() => onFind(visit.id)}
-      aria-label={t("board.gapAria", { time: timeRange, customer: customer.name })}
       className={cn(
         "cursor-pointer overflow-hidden border border-dashed border-danger/70 bg-bg text-left text-danger transition-colors hover:bg-danger-soft",
         variant === "timeline"
@@ -121,6 +120,7 @@ export function GapBlock({ view, variant, onFind }: { view: VisitView; variant: 
           </span>
         )}
         <span className="min-w-0 leading-tight">
+          <span className="sr-only">{t("status.uncovered")}: </span>
           <span className="block text-[11px] font-bold whitespace-nowrap tabular-nums">
             {variant === "timeline" ? (
               <>
@@ -132,6 +132,7 @@ export function GapBlock({ view, variant, onFind }: { view: VisitView; variant: 
             )}
           </span>
           <span className="block truncate text-[11px] text-text">{customer.name}</span>
+          <span className="sr-only"> – {t("lane.find")}</span>
         </span>
       </span>
       {variant === "card" && <span className="shrink-0 text-xs font-semibold">{t("status.uncovered")}</span>}

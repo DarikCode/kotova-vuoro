@@ -94,7 +94,7 @@ test("no candidate: shifting the time, moving the day and escalating all work", 
 
   // 2. Undo, then move it to another day instead.
   await undoButton(page).click();
-  await expect(page.getByRole("listitem").filter({ hasText: /^10:30–/ }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Etsi sijainen: 10:30–/ })).toBeVisible();
   await uncoveredFind(page, "10:30");
   await panel.getByRole("button", { name: /^Siirrä toiselle päivälle/ }).click();
   await expect(panel.getByText(/^10:30–/)).toBeHidden();

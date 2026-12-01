@@ -37,9 +37,17 @@ export function Timeline({
         <div className="flex items-center px-4 font-medium">
           {t("board.cleaner")} <span className="ml-1.5 tabular text-muted/80">{board.rows.length}</span>
         </div>
-        <div className="relative h-11" aria-hidden="true">
-          {board.hours.slice(0, -1).map((m) => (
-            <span key={m} className="absolute top-0 flex h-full items-center pl-2 text-[11px] font-medium tracking-[0.02em] tabular" style={{ left: pct(m) }}>
+        <div className="@container relative h-11" aria-hidden="true">
+          {board.hours.slice(0, -1).map((m, i) => (
+            <span
+              key={m}
+              // Narrow grid: every second hour, and none at the clipped right edge.
+              className={cn(
+                "absolute top-0 h-full items-center pl-2 text-[11px] font-medium tracking-[0.02em] tabular",
+                i % 2 === 1 || i === board.hours.length - 2 ? "hidden @[52rem]:flex" : "flex",
+              )}
+              style={{ left: pct(m) }}
+            >
               {formatTime(m)}
             </span>
           ))}

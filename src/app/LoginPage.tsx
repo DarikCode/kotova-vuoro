@@ -38,12 +38,14 @@ export function LoginPage() {
               type="button"
               disabled={busy !== null}
               onClick={() => void login(a.email, DEMO_PASSWORD)}
-              aria-label={t("login.as", { name: a.name })}
               className="group flex min-h-16 w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-text transition-colors hover:bg-surface disabled:cursor-wait disabled:opacity-60"
             >
               <Avatar id={a.email} name={a.name} />
               <span className="min-w-0 flex-1">
-                <span className="block font-display text-[15px] font-bold">{a.name}</span>
+                <span className="block font-display text-[15px] font-bold">
+                  <span className="sr-only">{t("login.prefix")} </span>
+                  {a.name}
+                </span>
                 <span className="block text-sm text-muted">{t(`role.${a.role}`)}</span>
               </span>
               <ChevronRight aria-hidden="true" className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
