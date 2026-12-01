@@ -1,7 +1,9 @@
 import { Archive, ChevronLeft, Clock, KeyRound, MapPin, Pencil, Plus, RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router";
+import { SiteAgreements } from "@/app/pages/customers/agreements";
 import { CustomerFields, EMPTY_SITE, finishDraft, SiteFields, toDraft, validateCustomer, windowText } from "@/app/pages/customers/forms";
+import { useMembers } from "@/app/data";
 import { useReadySession } from "@/app/session";
 import {
   useArchiveCustomer,
@@ -15,6 +17,7 @@ import {
   type CustomerInput,
   type Site,
 } from "@/app/setupData";
+import { useCustomerAgreements } from "@/app/visits";
 import { showToast } from "@/components/Toast";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +41,9 @@ export function CustomerPage() {
   const archiveSite = useArchiveSite(companyId, customerId);
   const areaName = useMemo(() => new Map((areas.data ?? []).map((a) => [a.id, a.name])), [areas.data]);
   const skillName = useMemo(() => new Map((skills.data ?? []).map((k) => [k.id, k.name])), [skills.data]);
+  const agreements = useCustomerAgreements(customerId);
+  const members = useMembers(companyId);
+  const memberName = useMemo(() => new Map((members.data ?? []).map((m) => [m.userId, m.displayName])), [members.data]);
   const [editing, setEditing] = useState(false);
   const [siteSheet, setSiteSheet] = useState<Site | "new" | null>(null);
   const [confirmArchive, setConfirmArchive] = useState(false);
@@ -164,6 +170,14 @@ export function CustomerPage() {
                   </Chip>
                 ))}
               </div>
+            ) : null}
+            {!site.archivedAt ? (
+              <SiteAgreements
+                site={site}
+                agreements={(agreements.data ?? []).filter((a) => a.siteId === site.id)}
+                editable={planner && !archived}
+                cleanerName={(id) => memberName.get(id) ?? null}
+              />
             ) : null}
             {planner && site.archivedAt && !archived ? (
               <div className="pl-12">

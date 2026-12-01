@@ -142,3 +142,30 @@ insert into public.site_skills (company_id, site_id, skill_id) values
   ('10000000-0000-4000-a000-000000000001', '60000000-0000-4000-a000-000000000014', '40000000-0000-4000-a000-000000000004'),
   ('10000000-0000-4000-a000-000000000001', '60000000-0000-4000-a000-000000000014', '40000000-0000-4000-a000-000000000001'),
   ('10000000-0000-4000-a000-000000000001', '60000000-0000-4000-a000-000000000015', '40000000-0000-4000-a000-000000000003');
+
+-- Service agreements (fictional), starting this week, and their visits for
+-- the next four weeks. Times are local (Europe/Helsinki).
+insert into public.agreements (company_id, site_id, kind, interval_weeks, weekdays, nth, weekday, start_min, duration_min, starts_on)
+select '10000000-0000-4000-a000-000000000001', ('60000000-0000-4000-a000-0000000000' || lpad(n::text, 2, '0'))::uuid,
+       kind, every, days::smallint[], nth, wd, start_min, s.default_duration_min, date_trunc('week', current_date)::date
+from (values
+  (1, 'weekly', 1, '{2}', null, null, 480),
+  (2, 'weekly', 2, '{1}', null, null, 540),
+  (3, 'weekly', 1, '{4}', null, null, 600),
+  (4, 'weekly', 1, '{1,4}', null, null, 450),
+  (5, 'weekly', 2, '{3}', null, null, 720),
+  (6, 'weekly', 1, '{5}', null, null, 480),
+  (7, 'weekly', 1, '{2}', null, null, 780),
+  (8, 'monthly', 1, '{}', 1, 3, 540),
+  (9, 'weekly', 1, '{3}', null, null, 510),
+  (10, 'weekly', 4, '{1}', null, null, 600),
+  (11, 'weekly', 1, '{1,3,5}', null, null, 420),
+  (12, 'weekly', 2, '{4}', null, null, 480),
+  (13, 'weekly', 1, '{2}', null, null, 660),
+  (14, 'monthly', 1, '{}', -1, 5, 540),
+  (15, 'weekly', 1, '{5}', null, null, 750),
+  (16, 'weekly', 2, '{2}', null, null, 600)
+) as v(n, kind, every, days, nth, wd, start_min)
+join public.sites s on s.id = ('60000000-0000-4000-a000-0000000000' || lpad(n::text, 2, '0'))::uuid;
+
+select private.generate_visits('10000000-0000-4000-a000-000000000001', date_trunc('week', current_date)::date, date_trunc('week', current_date)::date + 27);

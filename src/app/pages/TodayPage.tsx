@@ -4,10 +4,12 @@ import { Link } from "react-router";
 import { useMembers } from "@/app/data";
 import { useReadySession } from "@/app/session";
 import { useAreas, useCustomers, useSkills } from "@/app/setupData";
+import { useWeekVisits } from "@/app/visits";
 import { Chip } from "@/components/ui/badge";
 import { Group, LargeTitle, SectionHeader } from "@/components/ui/card";
 import { useI18n } from "@/i18n/useI18n";
 import { formatClock, formatDayLong, isoWeek, localDate } from "@/lib/datetime";
+import { mondayOf } from "@/lib/recurrence";
 import { cn } from "@/lib/utils";
 
 interface Step {
@@ -35,6 +37,8 @@ export function TodayPage() {
   const now = new Date();
   const today = localDate(now, company.timeZone);
   const people = members.data?.length ?? 0;
+  const week = useWeekVisits(company.id, mondayOf(today));
+  const weekCount = (week.data ?? []).filter((v) => v.status === "planned").length;
 
   const steps: Step[] = [
     {
@@ -65,7 +69,13 @@ export function TodayPage() {
       done: activeCustomers > 0,
       to: "/customers",
     },
-    { icon: CalendarDays, title: t("today.stepSchedule"), detail: null, done: false, to: null, phase: 1 },
+    {
+      icon: CalendarDays,
+      title: t("today.stepSchedule"),
+      detail: week.data ? t("today.stepScheduleDone", { count: weekCount }) : null,
+      done: weekCount > 0,
+      to: "/week",
+    },
   ];
 
   return (

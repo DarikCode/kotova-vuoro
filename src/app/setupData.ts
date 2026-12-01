@@ -81,14 +81,14 @@ export interface CustomerListItem extends Customer {
   sites: { id: string; address: string; areaId: string | null; archivedAt: string | null }[];
 }
 
-async function run<T>(promise: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
+export async function run<T>(promise: PromiseLike<{ data: T; error: unknown }>): Promise<T> {
   const { data, error } = await promise;
   if (error) throw error;
   return data;
 }
 
 /** For inserts that return the new row: a missing row is an error. */
-async function runOne<T>(promise: PromiseLike<{ data: T; error: unknown }>): Promise<NonNullable<T>> {
+export async function runOne<T>(promise: PromiseLike<{ data: T; error: unknown }>): Promise<NonNullable<T>> {
   const data = await run(promise);
   if (data === null || data === undefined) throw new Error("not_found");
   return data;
@@ -137,7 +137,7 @@ export function useTravelTimes(companyId: string) {
   });
 }
 
-function useInvalidate(...keys: (readonly unknown[])[]) {
+export function useInvalidate(...keys: (readonly unknown[])[]) {
   const qc = useQueryClient();
   return () => Promise.all(keys.map((queryKey) => qc.invalidateQueries({ queryKey })));
 }
@@ -229,8 +229,8 @@ export function useSaveWorkerProfile(companyId: string, userId: string) {
 
 // ---------------------------------------------------------------- customers & sites
 
-type Row = Record<string, unknown>;
-const str = (v: unknown) => (v as string | null) ?? null;
+export type Row = Record<string, unknown>;
+export const str = (v: unknown) => (v as string | null) ?? null;
 
 function toCustomer(r: Row): Customer {
   return {

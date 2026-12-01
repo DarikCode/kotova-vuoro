@@ -122,3 +122,29 @@ export function formatDateTime(instant: Date, timeZone: string, lang: Lang): str
   const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
   return `${d} ${month} ${y}, ${clock}`;
 }
+
+/** "ti 8.12." / "Tue 8 Dec" */
+export function formatDayShort(dateIso: string, lang: Lang): string {
+  const [y, m, d] = parseDate(dateIso);
+  const date = new Date(Date.UTC(y, m - 1, d, 12));
+  if (lang === "fi") {
+    const wd = new Intl.DateTimeFormat("fi-FI", { timeZone: "UTC", weekday: "short" }).format(date);
+    return `${wd} ${d}.${m}.`;
+  }
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" }).format(date).replace(",", "");
+}
+
+/** "1.12.2026" / "1 Dec 2026" */
+export function formatDate(dateIso: string, lang: Lang): string {
+  const [y, m, d] = parseDate(dateIso);
+  if (lang === "fi") return `${d}.${m}.${y}`;
+  const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+  return `${d} ${month} ${y}`;
+}
+
+/** ISO weekday (1 = Monday) as "ma"/"maanantai" or "Mon"/"Monday". */
+export function weekdayName(weekday: number, lang: Lang, width: "short" | "long"): string {
+  // 30 November 2026 is a Monday.
+  const date = new Date(Date.UTC(2026, 10, 29 + weekday, 12));
+  return new Intl.DateTimeFormat(lang === "fi" ? "fi-FI" : "en-GB", { timeZone: "UTC", weekday: width }).format(date);
+}
