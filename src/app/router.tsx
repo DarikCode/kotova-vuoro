@@ -1,7 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AuthCallbackPage } from "@/app/pages/AuthCallbackPage";
 import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
-import { WeekPage } from "@/app/pages/WeekPage";
+import { WeekPage } from "@/app/pages/week/WeekPage";
 import { LoginPage } from "@/app/pages/LoginPage";
 import { MyTodayPage } from "@/app/pages/MyTodayPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";

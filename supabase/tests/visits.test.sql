@@ -1,7 +1,7 @@
 -- Database tests for agreements and generated visits (pgTAP). Run: npm run test:db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(30);
+select plan(31);
 
 \set co '71000000-0000-4000-a000-000000000001'
 \set other '71000000-0000-4000-a000-000000000002'
@@ -120,7 +120,8 @@ select is((select count(*) from public.visits where agreement_id = :'daily' and 
 reset role;
 
 select is((select count(*) from public.activity_log where company_id = :'co' and kind = 'visits.generated')::int, 1, 'creating visits is logged');
-update public.visits set published_at = now() where agreement_id = :'sunday' and occurrence_on = '2027-03-21';
+update public.visits set published_at = now(), published_cleaner_id = cleaner_id, published_starts_at = starts_at, published_ends_at = ends_at, published_status = status
+where agreement_id = :'sunday' and occurrence_on = '2027-03-21';
 
 select pg_temp.login(:'sup');
 set local role authenticated;
@@ -131,7 +132,8 @@ reset role;
 
 select pg_temp.login(:'clean');
 set local role authenticated;
-select is((select count(*) from public.visits)::int, 1, 'a cleaner sees only their own published visits');
+select is((select count(*) from public.visits)::int, 0, 'a cleaner cannot read the visits table');
+select is((select count(*) from public.my_visits(:'co', '2027-03-01', '2027-04-30'))::int, 1, 'but sees their own published visits');
 reset role;
 
 select pg_temp.login(:'stranger');

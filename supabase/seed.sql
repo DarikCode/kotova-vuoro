@@ -1,6 +1,6 @@
 -- Local development seed (runs on `supabase db reset`, never in production).
 --
--- One company, three open invitations and fictional setup data. Sign in at http://localhost:5174
+-- One company, three open invitations, six fictional cleaners and setup data. Sign in at http://localhost:5174
 -- with one of these addresses; the sign-in link arrives in the local test
 -- inbox at http://127.0.0.1:55324 (nothing is really sent).
 --
@@ -167,5 +167,43 @@ from (values
   (16, 'weekly', 2, '{2}', null, null, 600)
 ) as v(n, kind, every, days, nth, wd, start_min)
 join public.sites s on s.id = ('60000000-0000-4000-a000-0000000000' || lpad(n::text, 2, '0'))::uuid;
+
+-- Six fictional cleaners who already have accounts, so the week board has
+-- people to plan with. They can sign in like anyone else (for example
+-- mirja@vuorokone.example) to see their published visits on the phone.
+create temporary table seed_cleaners (n int, name text, email text, home int, weekly int, skills int[]) on commit drop;
+insert into seed_cleaners values
+  (1, 'Mirja Virtanen', 'mirja@vuorokone.example', 1, 2250, '{1,4}'),
+  (2, 'Jussi Korhonen', 'jussi@vuorokone.example', 8, 2250, '{2,3}'),
+  (3, 'Leena Mäkinen', 'leena@vuorokone.example', 3, 1500, '{1,4,5}'),
+  (4, 'Sanna Heikkinen', 'sanna@vuorokone.example', 4, 2250, '{3}'),
+  (5, 'Timo Laine', 'timo@vuorokone.example', 5, 2250, '{1,2,3}'),
+  (6, 'Hanna Koskinen', 'hanna@vuorokone.example', 6, 1500, '{4,5}');
+
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+select '00000000-0000-0000-0000-000000000000', ('20000000-0000-4000-a000-00000000000' || n)::uuid, 'authenticated', 'authenticated',
+       email, now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', name), '', '', '', '', now(), now()
+from seed_cleaners;
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), ('20000000-0000-4000-a000-00000000000' || n)::uuid, ('20000000-0000-4000-a000-00000000000' || n),
+       'email', jsonb_build_object('sub', '20000000-0000-4000-a000-00000000000' || n, 'email', email, 'email_verified', true), now(), now(), now()
+from seed_cleaners;
+insert into public.profiles (id, email, display_name)
+select ('20000000-0000-4000-a000-00000000000' || n)::uuid, email, name from seed_cleaners;
+insert into public.memberships (company_id, user_id, roles)
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid, '{cleaner}' from seed_cleaners;
+insert into public.worker_profiles (company_id, user_id, home_area_id, weekly_max_min, employment_start)
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid,
+       ('30000000-0000-4000-a000-00000000000' || home)::uuid, weekly, '2025-01-01'
+from seed_cleaners;
+insert into public.worker_skills (company_id, user_id, skill_id)
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid, ('40000000-0000-4000-a000-00000000000' || k)::uuid
+from seed_cleaners, unnest(skills) k;
+
+-- Some customers always have the same cleaner.
+update public.agreements a set default_cleaner_id = ('20000000-0000-4000-a000-00000000000' || v.cleaner)::uuid
+from (values (1, 1), (3, 3), (6, 1), (8, 5), (11, 2), (13, 4)) as v(site, cleaner)
+where a.site_id = ('60000000-0000-4000-a000-0000000000' || lpad(v.site::text, 2, '0'))::uuid;
 
 select private.generate_visits('10000000-0000-4000-a000-000000000001', date_trunc('week', current_date)::date, date_trunc('week', current_date)::date + 27);

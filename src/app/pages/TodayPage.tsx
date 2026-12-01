@@ -4,7 +4,7 @@ import { Link } from "react-router";
 import { useMembers } from "@/app/data";
 import { useReadySession } from "@/app/session";
 import { useAreas, useCustomers, useSkills } from "@/app/setupData";
-import { useWeekVisits } from "@/app/visits";
+import { inWeek, useWeekVisits } from "@/app/visits";
 import { Chip } from "@/components/ui/badge";
 import { Group, LargeTitle, SectionHeader } from "@/components/ui/card";
 import { useI18n } from "@/i18n/useI18n";
@@ -38,7 +38,7 @@ export function TodayPage() {
   const today = localDate(now, company.timeZone);
   const people = members.data?.length ?? 0;
   const week = useWeekVisits(company.id, mondayOf(today));
-  const weekCount = (week.data ?? []).filter((v) => v.status === "planned").length;
+  const weekCount = inWeek(week.data ?? [], mondayOf(today)).filter((v) => v.status === "planned").length;
 
   const steps: Step[] = [
     {
