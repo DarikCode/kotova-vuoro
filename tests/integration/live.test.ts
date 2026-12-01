@@ -4,46 +4,13 @@
  * screens must update by themselves.
  * Skipped when the local API isn't reachable (e.g. in CI).
  */
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildCleanerDay } from "@/lib/cleanerDay";
-import { DEMO_PASSWORD } from "@/lib/demoAccounts";
 import { summary } from "@/lib/logic";
-import { connectLive, type LiveConnection, type LiveStatus } from "@/lib/remote/live";
-import { createRemoteStore, type RemoteStore } from "@/lib/remote/remoteStore";
-
-const URL = "http://127.0.0.1:54321";
-// Supabase's fixed key for local development (not a secret).
-const KEY = "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
-
-const reachable = await fetch(`${URL}/auth/v1/health`, { headers: { apikey: KEY } })
-  .then((r) => r.ok)
-  .catch(() => false);
-
-async function clientFor(email: string): Promise<SupabaseClient> {
-  const c = createClient(URL, KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { error } = await c.auth.signInWithPassword({ email, password: DEMO_PASSWORD });
-  if (error) throw error;
-  return c;
-}
-
-async function until(check: () => boolean, what: string, ms = 8000): Promise<void> {
-  const end = Date.now() + ms;
-  while (!check()) {
-    if (Date.now() > end) throw new Error(`timed out waiting for: ${what}`);
-    await new Promise((r) => setTimeout(r, 50));
-  }
-}
-
-/** A signed-in screen: a store kept up to date by Realtime, like the app. */
-async function openScreen(client: SupabaseClient): Promise<{ store: RemoteStore; live: LiveConnection; status: () => LiveStatus }> {
-  const store = createRemoteStore(client);
-  await store.load();
-  let status: LiveStatus = "off";
-  const live = connectLive(client, { onChange: () => void store.load(), onStatus: (s) => (status = s) });
-  await until(() => status === "live", "realtime subscription");
-  return { store, live, status: () => status };
-}
+import type { LiveConnection } from "@/lib/remote/live";
+import { createRemoteStore } from "@/lib/remote/remoteStore";
+import { clientFor, openScreen, reachable, until } from "./helpers";
 
 describe.skipIf(!reachable)("live updates (local Supabase + Realtime)", () => {
   let dispatcherClient: SupabaseClient;

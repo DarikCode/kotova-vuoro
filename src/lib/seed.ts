@@ -216,5 +216,6 @@ export function createDemoData(): DemoData {
     log: [],
     outbox: [],
     checkIns: [],
+    offers: [],
   });
 }

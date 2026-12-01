@@ -4,6 +4,10 @@ create extension if not exists pgtap with schema extensions;
 select plan(37);
 
 -- Demo users (see migration 0004)
+-- Start from the demo's starting day (inside this rolled-back transaction),
+-- whatever state the local database was left in.
+select private.reset_to_seed();
+
 \set dispatcher '00000000-0000-4000-a000-000000000001'
 \set supervisor '00000000-0000-4000-a000-000000000002'
 \set aino '00000000-0000-4000-a000-000000000003'

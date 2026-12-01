@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { appStore } from "@/app/appStore";
 import { CandidateCard } from "@/app/dispatcher/CandidateCard";
 import { NoCandidateOptions } from "@/app/dispatcher/NoCandidateOptions";
+import { OfferBox } from "@/app/dispatcher/OfferBox";
 import { OverrideDialog } from "@/app/dispatcher/OverrideDialog";
 import { useSkillText } from "@/app/dispatcher/SkillList";
 import { useRunAction } from "@/app/dispatcher/useRunAction";
@@ -19,6 +20,7 @@ import { useI18n } from "@/i18n/useI18n";
 import { visitView } from "@/lib/board";
 import {
   getCleaner,
+  isOfferOpen,
   rankCandidates,
   suggestTimeShifts,
   uncoveredVisits,
@@ -67,6 +69,16 @@ export function CoveragePanel({
   const advance = (after: DemoData = data) => {
     const remaining = uncoveredVisits(after);
     onVisitChange(remaining[Math.min(Math.max(index, 0), remaining.length - 1)]?.id ?? null);
+  };
+
+  /** After sending offers the visit stays uncovered: go to the next one nobody has been asked about. */
+  const advanceAfterOffer = () => {
+    const after = appStore.getState().data;
+    const now = Date.now();
+    const waiting = (id: string) => after.offers.some((o) => o.visitId === id && isOfferOpen(o, now));
+    const remaining = uncoveredVisits(after);
+    const next = [...remaining.slice(index + 1), ...remaining.slice(0, index)].find((v) => !waiting(v.id));
+    if (next) onVisitChange(next.id);
   };
 
   const thenAdvance = async (ok: Promise<boolean>) => {
@@ -171,6 +183,14 @@ export function CoveragePanel({
               <>
                 {ranking.eligible.length > 0 ? (
                   <section aria-labelledby="rec-title">
+                    <div className="mb-3">
+                      <OfferBox
+                        data={data}
+                        visitId={visit.id}
+                        eligible={ranking.eligible}
+                        onOffered={advanceAfterOffer}
+                      />
+                    </div>
                     <h3 id="rec-title" className="m-0 mb-2 text-sm font-bold uppercase tracking-wide text-muted">
                       {t("cover.recommended")}
                     </h3>

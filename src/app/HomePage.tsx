@@ -8,7 +8,7 @@ import { useI18n } from "@/i18n/useI18n";
 import { formatTime } from "@/lib/time";
 import type { VisitStatus } from "@/lib/types";
 
-const STATUSES: VisitStatus[] = ["planned", "covered", "uncovered", "warning", "moved", "escalated"];
+const STATUSES: VisitStatus[] = ["planned", "covered", "uncovered", "warning", "moved", "escalated", "external", "cancelled"];
 
 export function HomePage() {
   const { t, lang } = useI18n();

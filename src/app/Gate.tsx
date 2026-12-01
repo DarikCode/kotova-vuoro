@@ -49,10 +49,21 @@ export function StaffOnly({ children }: { children: ReactNode }) {
   return <Navigate to="/siivooja" replace />;
 }
 
-/** The cleaner app: cleaners, or anyone in local mode (with a picker). Staff go to the board. */
+/** The cleaner app: cleaners, or anyone in local mode (with a picker). Staff go to their own start page. */
 export function CleanerOnly({ children }: { children: ReactNode }) {
   const session = useSession();
-  if (session.status === "signedIn" && session.profile.role !== "cleaner") return <Navigate to="/tyonjohto" replace />;
+  if (session.status === "signedIn" && session.profile.role !== "cleaner") {
+    return <Navigate to={HOME_BY_ROLE[session.profile.role]} replace />;
+  }
+  return <>{children}</>;
+}
+
+/** Supervisor decisions: the supervisor (or anyone in local mode). Others go to their own start page. */
+export function SupervisorOnly({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.status === "signedIn" && session.profile.role !== "supervisor") {
+    return <Navigate to={HOME_BY_ROLE[session.profile.role]} replace />;
+  }
   return <>{children}</>;
 }
 

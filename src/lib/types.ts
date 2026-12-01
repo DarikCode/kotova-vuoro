@@ -16,7 +16,17 @@ export type DistrictId =
 
 export type Skill = "basic" | "windows" | "moveout" | "deep" | "pets";
 
-export type VisitStatus = "planned" | "covered" | "uncovered" | "warning" | "moved" | "escalated";
+export type VisitStatus =
+  | "planned"
+  | "covered"
+  | "uncovered"
+  | "warning"
+  | "moved"
+  | "escalated"
+  /** Escalation outcome: an outside substitute does the visit. */
+  | "external"
+  /** Escalation outcome: cancelled, the customer is told. */
+  | "cancelled";
 
 export interface District {
   id: DistrictId;
@@ -66,6 +76,8 @@ export interface Visit {
   /** Who had the visit before it was reassigned. */
   originalCleanerId?: string;
   overrideReason?: string;
+  /** The supervisor approved the override (or the flagged visit). */
+  overrideApproved?: boolean;
   note?: string;
 }
 
@@ -87,7 +99,16 @@ export type LogType =
   | "escalate"
   | "started_flagged"
   | "check_in"
-  | "check_out";
+  | "check_out"
+  | "offer"
+  | "offer_accepted"
+  | "offer_declined"
+  | "offer_expired"
+  | "offers_withdrawn"
+  | "override_approved"
+  | "override_rejected"
+  | "external"
+  | "cancelled";
 
 /** A cleaner's arrival at (and departure from) one of her visits. */
 export interface CheckIn {
@@ -105,6 +126,20 @@ export interface LogEntry {
   cleanerId?: string;
   /** Free text from the dispatcher (override reason, escalation note). */
   text?: string;
+  /** Real time it happened (server mode only; the demo clock stands still). */
+  createdAt?: string;
+}
+
+export type OfferStatus = "open" | "accepted" | "declined" | "expired" | "filled" | "withdrawn";
+
+/** An uncovered visit offered to one cleaner. The first to accept gets it. */
+export interface Offer {
+  id: string;
+  visitId: string;
+  cleanerId: string;
+  status: OfferStatus;
+  /** Real time (ISO) when it expires: 15 min after it was sent. */
+  expiresAt: string;
 }
 
 /** A message that would be sent. Demo only: it is stored, never sent. */
@@ -132,4 +167,5 @@ export interface DemoData {
   log: LogEntry[];
   outbox: Draft[];
   checkIns: CheckIn[];
+  offers: Offer[];
 }

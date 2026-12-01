@@ -48,16 +48,17 @@ export function createRemoteStore(client: SupabaseClient): RemoteStore {
       client.from("customer_contacts").select("*"),
       client.from("visits").select("*"),
       client.from("absences").select("*"),
-      client.from("activity_log").select("id, at_min, type, visit_id, cleaner_id, text"),
+      client.from("activity_log").select("id, at_min, type, visit_id, cleaner_id, text, created_at"),
       client.from("outbox").select("id, kind, visit_id, recipient_name, phone, body, at_min"),
       client.from("check_ins").select("visit_id, cleaner_id, out_at"),
+      client.from("offers").select("id, visit_id, cleaner_id, status, expires_at"),
     ]);
     const failed = all.find((r) => r.error);
     if (failed?.error) throw failed.error;
-    const [meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns] =
+    const [meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns, offers] =
       all.map((r) => r.data);
     return {
-      meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns,
+      meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns, offers,
     } as unknown as Rows;
   }
 

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  acceptOffer,
+  approveOverride,
   assignVisit,
+  createOffers,
+  rejectOverride,
+  resolveEscalation,
   checkRules,
   cleanerSmsText,
   customerNoticeText,
@@ -443,7 +448,7 @@ describe("full day scenarios", () => {
     d = ok(assignVisit(d, "v-03", "c-leena", { overrideReason: "Tuttu asiakas, Leena suostui ylitöihin" }));
     d = ok(assignVisit(d, "v-04", "c-sanna"));
 
-    expect(summary(d)).toEqual({ planned: 12, covered: 3, uncovered: 0, warning: 1, moved: 0, escalated: 0 });
+    expect(summary(d)).toEqual({ planned: 12, covered: 3, uncovered: 0, warning: 1, moved: 0, escalated: 0, external: 0, cancelled: 0 });
     expect(d.outbox.filter((m) => m.kind === "sms")).toHaveLength(4);
     expect(d.outbox.filter((m) => m.kind === "customer")).toHaveLength(1);
   });
@@ -487,6 +492,11 @@ describe("full day scenarios", () => {
           shiftVisit(d, visit.id, d.nowMin + 30 * rand(20)),
           moveToAnotherDay(d, visit.id),
           escalateVisit(d, visit.id),
+          createOffers(d, visit.id, [cleaner.id], { nowMs: 0 }),
+          d.offers.length > 0 ? acceptOffer(d, d.offers[rand(d.offers.length)]!.id, cleaner.id, 1) : reportSick(d, cleaner.id),
+          approveOverride(d, visit.id),
+          rejectOverride(d, visit.id),
+          resolveEscalation(d, visit.id, rand(2) ? "external" : "cancelled"),
         ];
         const r = results[rand(results.length)]!;
         if (r.ok) {

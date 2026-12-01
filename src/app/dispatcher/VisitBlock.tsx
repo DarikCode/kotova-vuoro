@@ -12,6 +12,8 @@ const TONE: Record<string, string> = {
   uncovered: "border-danger/50 bg-danger-soft text-danger",
   escalated: "border-warning/50 bg-warning-soft text-warning",
   moved: "border-line bg-surface-2 text-muted",
+  external: "border-line bg-surface-2 text-muted",
+  cancelled: "border-line bg-surface-2 text-muted",
 };
 
 /**

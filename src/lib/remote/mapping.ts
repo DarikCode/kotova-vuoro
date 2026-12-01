@@ -12,6 +12,8 @@ import type {
   Draft,
   LogEntry,
   LogType,
+  Offer,
+  OfferStatus,
   Skill,
   TravelMatrix,
   Visit,
@@ -46,12 +48,22 @@ export interface Rows {
     status: string;
     original_cleaner_id: string | null;
     override_reason: string | null;
+    override_approved_by?: string | null;
     note: string | null;
   }[];
   absences: { cleaner_id: string; reason: string | null; at_min: number }[];
-  log: { id: number; at_min: number; type: string; visit_id: string | null; cleaner_id: string | null; text: string | null }[];
+  log: {
+    id: number;
+    at_min: number;
+    type: string;
+    visit_id: string | null;
+    cleaner_id: string | null;
+    text: string | null;
+    created_at?: string | null;
+  }[];
   outbox: { id: number; kind: string; visit_id: string; recipient_name: string; phone: string; body: string; at_min: number }[];
   checkIns: { visit_id: string; cleaner_id: string; out_at: string | null }[];
+  offers: { id: number; visit_id: string; cleaner_id: string; status: string; expires_at: string }[];
 }
 
 const opt = <K extends string, V>(key: K, value: V | null | undefined) =>
@@ -106,6 +118,7 @@ export function rowsToDemoData(r: Rows): DemoData {
           status: v.status as VisitStatus,
           ...opt("originalCleanerId", v.original_cleaner_id),
           ...opt("overrideReason", v.override_reason),
+          ...(v.override_approved_by ? { overrideApproved: true } : {}),
           ...opt("note", v.note),
         }),
       )
@@ -122,6 +135,7 @@ export function rowsToDemoData(r: Rows): DemoData {
           ...opt("visitId", l.visit_id),
           ...opt("cleanerId", l.cleaner_id),
           ...opt("text", l.text),
+          ...opt("createdAt", l.created_at),
         }),
       ),
     outbox: [...r.outbox]
@@ -140,12 +154,27 @@ export function rowsToDemoData(r: Rows): DemoData {
     checkIns: r.checkIns
       .map((c) => ({ visitId: c.visit_id, cleanerId: c.cleaner_id, checkedOut: c.out_at !== null }))
       .sort((a, b) => a.visitId.localeCompare(b.visitId)),
+    offers: [...r.offers]
+      .sort((a, b) => a.id - b.id)
+      .map(
+        (o): Offer => ({
+          id: `o-${o.id}`,
+          visitId: o.visit_id,
+          cleanerId: o.cleaner_id,
+          status: o.status as OfferStatus,
+          // Normalised, so the same instant always compares equal.
+          expiresAt: new Date(o.expires_at).toISOString(),
+        }),
+      ),
   };
 }
 
+/** "o-42" -> 42 (the database id). */
+export const offerDbId = (id: string): number => Number(id.replace(/^o-/, ""));
+
 export interface RpcCall {
   fn: string;
-  args: Record<string, string | number | null>;
+  args: Record<string, string | number | string[] | null>;
 }
 
 /**
@@ -182,6 +211,35 @@ export function commandToRpc(cmd: Command, after: DemoData): RpcCall {
       return { fn: "check_in", args: { p_visit_id: cmd.visitId } };
     case "checkOut":
       return { fn: "check_out", args: { p_visit_id: cmd.visitId } };
+    case "offer": {
+      // One SMS per cleaner, in the same order as the ids.
+      const names = cmd.cleanerIds.map((id) => after.cleaners.find((c) => c.id === id)?.name);
+      const bodies = names.map(
+        (name) => after.outbox.find((d) => d.visitId === cmd.visitId && d.kind === "sms" && d.recipientName === name)?.body ?? "",
+      );
+      return { fn: "create_offers", args: { p_visit_id: cmd.visitId, p_cleaner_ids: cmd.cleanerIds, p_sms_bodies: bodies } };
+    }
+    case "acceptOffer":
+      return { fn: "accept_offer", args: { p_offer_id: offerDbId(cmd.offerId) } };
+    case "declineOffer":
+      return { fn: "decline_offer", args: { p_offer_id: offerDbId(cmd.offerId) } };
+    case "withdrawOffers":
+      return { fn: "withdraw_offers", args: { p_visit_id: cmd.visitId } };
+    case "expireOffers":
+      return { fn: "expire_offers", args: {} };
+    case "approveOverride":
+      return { fn: "approve_override", args: { p_visit_id: cmd.visitId } };
+    case "rejectOverride":
+      return { fn: "reject_override", args: { p_visit_id: cmd.visitId, p_sms_body: newestDraft(cmd.visitId) } };
+    case "resolveEscalation":
+      return {
+        fn: "resolve_escalation",
+        args: {
+          p_visit_id: cmd.visitId,
+          p_outcome: cmd.outcome,
+          p_customer_body: cmd.outcome === "cancelled" ? newestDraft(cmd.visitId) : null,
+        },
+      };
   }
 }
 
@@ -197,6 +255,12 @@ const KNOWN: ActionError["code"][] = [
   "ALREADY_CHECKED_IN",
   "OTHER_VISIT_OPEN",
   "NOT_CHECKED_IN",
+  "OFFERS_OPEN",
+  "OFFER_EXPIRED",
+  "ALREADY_FILLED",
+  "OFFER_CLOSED",
+  "NO_OPEN_OFFERS",
+  "BAD_REQUEST",
 ];
 
 /** Server error message (a code raised by the SQL functions) -> code, or null if unknown. */

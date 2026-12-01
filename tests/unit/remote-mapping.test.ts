@@ -25,19 +25,20 @@ function toRows(d: DemoData): Rows {
     visits: d.visits.map((v) => ({
       id: v.id, customer_id: v.customerId, district: v.district, start_min: v.startMin, duration_min: v.durationMin,
       required_skills: v.requiredSkills, cleaner_id: v.cleanerId, status: v.status, original_cleaner_id: v.originalCleanerId ?? null,
-      override_reason: v.overrideReason ?? null, note: v.note ?? null,
+      override_reason: v.overrideReason ?? null, override_approved_by: v.overrideApproved ? "00000000-0000-4000-a000-000000000002" : null, note: v.note ?? null,
     })),
     absences: d.absences.map((a) => ({ cleaner_id: a.cleanerId, reason: a.reason ?? null, at_min: a.atMin })),
-    log: d.log.map((l, i) => ({ id: d.log.length - i, at_min: l.atMin, type: l.type, visit_id: l.visitId ?? null, cleaner_id: l.cleanerId ?? null, text: l.text ?? null })),
+    log: d.log.map((l, i) => ({ id: d.log.length - i, at_min: l.atMin, type: l.type, visit_id: l.visitId ?? null, cleaner_id: l.cleanerId ?? null, text: l.text ?? null, created_at: l.createdAt ?? null })),
     outbox: d.outbox.map((o, i) => ({ id: d.outbox.length - i, kind: o.kind, visit_id: o.visitId, recipient_name: o.recipientName, phone: o.phone, body: o.body, at_min: o.atMin })),
     checkIns: d.checkIns.map((c) => ({ visit_id: c.visitId, cleaner_id: c.cleanerId, out_at: c.checkedOut ? "2026-12-01T09:40:00Z" : null })),
+    offers: d.offers.map((o) => ({ id: Number(o.id.slice(2)), visit_id: o.visitId, cleaner_id: o.cleanerId, status: o.status, expires_at: o.expiresAt })),
   };
 }
 
 const TABLE: Record<string, keyof Rows> = {
   demo_meta: "meta", districts: "districts", travel_times: "travel", cleaners: "cleaners", cleaner_contacts: "cleanerContacts",
   customers: "customers", customer_contacts: "customerContacts", visits: "visits", absences: "absences", activity_log: "log", outbox: "outbox",
-  check_ins: "checkIns",
+  check_ins: "checkIns", offers: "offers",
 };
 
 /** Minimal stand-in for the Supabase client: serves rows, scripted RPC answers. */

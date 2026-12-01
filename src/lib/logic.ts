@@ -15,6 +15,7 @@ import type {
   Draft,
   Lang,
   LogEntry,
+  Offer,
   Skill,
   Visit,
   VisitStatus,
@@ -38,6 +39,12 @@ export const MIN_OVERRIDE_REASON_LENGTH = 5;
 
 /** Granularity of suggested new start times. */
 export const SHIFT_STEP_MIN = 30;
+
+/** An offer is open this long (real time) before it expires. */
+export const OFFER_MINUTES = 15;
+
+/** "Tarjoa 3 parhaalle": at most this many cleaners per offer round. */
+export const MAX_OFFERS = 3;
 
 // ---------------------------------------------------------------------------
 // Rules
@@ -299,14 +306,38 @@ export function cleanerSmsText(data: DemoData, visit: Visit, cleaner: Cleaner, l
     : `Hi ${firstName}! A visit has been added for you today at ${timeRange(visit)}: ${customer.name}, ${where}. Please confirm in the app. – Dispatch`;
 }
 
+/** SMS offering an extra visit to a cleaner. */
+export function offerSmsText(data: DemoData, visit: Visit, cleaner: Cleaner, lang: Lang): string {
+  const customer = getCustomer(data, visit.customerId);
+  const firstName = cleaner.name.split(" ")[0];
+  const where = `${districtName(data, visit.district)}, ${customer.addressHint}`;
+  return lang === "fi"
+    ? `Hei ${firstName}! Tarjolla lisäkäynti tänään klo ${timeRange(visit)}: ${customer.name}, ${where}. Vastaa sovelluksessa ${OFFER_MINUTES} min kuluessa – ensimmäinen vastaaja saa käynnin. T. Työnjohto`
+    : `Hi ${firstName}! An extra visit is available today at ${timeRange(visit)}: ${customer.name}, ${where}. Answer in the app within ${OFFER_MINUTES} min – the first to accept gets it. – Dispatch`;
+}
+
+/** SMS when the supervisor takes a visit off a cleaner (override rejected). */
+export function visitRemovedSmsText(data: DemoData, visit: Visit, cleaner: Cleaner, lang: Lang): string {
+  const customer = getCustomer(data, visit.customerId);
+  const firstName = cleaner.name.split(" ")[0];
+  return lang === "fi"
+    ? `Hei ${firstName}! Käynti tänään klo ${timeRange(visit)} (${customer.name}) ei kuulu enää sinulle. Työnjohto etsii sille toisen tekijän. Kiitos joustavuudesta! T. Esihenkilö`
+    : `Hi ${firstName}! The visit today at ${timeRange(visit)} (${customer.name}) is no longer yours. Dispatch will find someone else for it. Thanks for being flexible! – Supervisor`;
+}
+
 /** Notice to the customer when the time or day of their visit changes. */
 export function customerNoticeText(
   data: DemoData,
   visit: Visit,
-  change: { kind: "time"; oldStartMin: number } | { kind: "day" },
+  change: { kind: "time"; oldStartMin: number } | { kind: "day" } | { kind: "cancelled" },
   lang: Lang,
 ): string {
   const customer = getCustomer(data, visit.customerId);
+  if (change.kind === "cancelled") {
+    return lang === "fi"
+      ? `Hei ${customer.name}! Joudumme valitettavasti perumaan tämänpäiväisen siivouksenne klo ${timeRange(visit)} sairastumisen vuoksi. Otamme yhteyttä uuden ajan sopimiseksi, eikä perutusta käynnistä laskuteta. Pahoittelemme.`
+      : `Hello ${customer.name}! Unfortunately we have to cancel today's cleaning at ${timeRange(visit)} due to illness. We will contact you to agree on a new time, and the cancelled visit is not charged. We apologise.`;
+  }
   if (change.kind === "time") {
     return lang === "fi"
       ? `Hei ${customer.name}! Tämänpäiväinen siivouksenne siirtyy klo ${formatTime(change.oldStartMin)} → klo ${timeRange(visit)}. Jos aika ei sovi, vastaa tähän viestiin. Pahoittelemme muutosta.`
@@ -336,6 +367,16 @@ export type ActionError =
   | { code: "OTHER_VISIT_OPEN" }
   /** Check-out: there is no open check-in for this visit. */
   | { code: "NOT_CHECKED_IN" }
+  /** Offer: this visit already has offers waiting for an answer. */
+  | { code: "OFFERS_OPEN" }
+  | { code: "OFFER_EXPIRED" }
+  /** Offer: someone else took the visit first ("Vuoro on jo täytetty"). */
+  | { code: "ALREADY_FILLED" }
+  /** Offer: declined or withdrawn earlier. */
+  | { code: "OFFER_CLOSED" }
+  | { code: "NO_OPEN_OFFERS" }
+  /** Malformed request (e.g. offering to 0 or more than 3 cleaners). */
+  | { code: "BAD_REQUEST" }
   /** Server mode: the signed-in role may not do this. */
   | { code: "FORBIDDEN" }
   /** Server mode: the request did not get through (offline, server error). */
@@ -345,6 +386,8 @@ export type ActionResult = { ok: true; data: DemoData } | { ok: false; error: Ac
 
 export interface ActionOptions {
   lang?: Lang;
+  /** Real time (ms) for offer expiry. Defaults to Date.now(); tests pass a fixed value. */
+  nowMs?: number;
 }
 
 class ActionFailure extends Error {
@@ -377,6 +420,17 @@ function addDraft(data: DemoData, draft: Omit<Draft, "id" | "atMin">): void {
   data.outbox.unshift({ id: `d-${data.outbox.length + 1}`, atMin: data.nowMin, ...draft });
 }
 
+/**
+ * Closes a visit's open offers when it is handled some other way: "filled"
+ * if it now has a cleaner, otherwise "withdrawn". (The database does the
+ * same with a trigger on visits.)
+ */
+function closeOpenOffers(d: DemoData, visit: Visit): void {
+  for (const o of d.offers) {
+    if (o.visitId === visit.id && o.status === "open") o.status = visit.cleanerId ? "filled" : "withdrawn";
+  }
+}
+
 /** Statuses a dispatcher may (re)assign. Covered visits must be freed first. */
 const ASSIGNABLE: VisitStatus[] = ["uncovered", "escalated"];
 
@@ -396,6 +450,7 @@ export function reportSick(data: DemoData, cleanerId: string, reason?: string): 
     }
     d.absences.push({ cleanerId, atMin: d.nowMin, ...(reason?.trim() ? { reason: reason.trim() } : {}) });
     addLog(d, { type: "sick", cleanerId, ...(reason?.trim() ? { text: reason.trim() } : {}) });
+    for (const o of d.offers) if (o.cleanerId === cleanerId && o.status === "open") o.status = "withdrawn";
 
     for (const v of d.visits) {
       if (v.cleanerId !== cleanerId) continue;
@@ -412,6 +467,7 @@ export function reportSick(data: DemoData, cleanerId: string, reason?: string): 
       v.cleanerId = null;
       v.status = "uncovered";
       delete v.overrideReason;
+      delete v.overrideApproved;
     }
   });
 }
@@ -452,6 +508,8 @@ export function assignVisit(
       addLog(d, { type: "assign", visitId, cleanerId });
     }
 
+    closeOpenOffers(d, visit);
+
     addDraft(d, {
       kind: "sms",
       visitId,
@@ -474,6 +532,7 @@ export function shiftVisit(data: DemoData, visitId: string, newStartMin: number,
 
     const oldStartMin = visit.startMin;
     visit.startMin = newStartMin;
+    if (newStartMin !== oldStartMin) closeOpenOffers(d, visit);
     addLog(d, { type: "shift", visitId, text: `${formatTime(oldStartMin)} → ${formatTime(newStartMin)}` });
     addCustomerDraft(d, visit, customerNoticeText(d, visit, { kind: "time", oldStartMin }, opts.lang ?? "fi"));
   });
@@ -486,6 +545,7 @@ export function moveToAnotherDay(data: DemoData, visitId: string, opts: ActionOp
     if (!ASSIGNABLE.includes(visit.status)) fail({ code: "NOT_ASSIGNABLE", status: visit.status });
     visit.status = "moved";
     visit.cleanerId = null;
+    closeOpenOffers(d, visit);
     addLog(d, { type: "move_day", visitId });
     addCustomerDraft(d, visit, customerNoticeText(d, visit, { kind: "day" }, opts.lang ?? "fi"));
   });
@@ -497,6 +557,7 @@ export function escalateVisit(data: DemoData, visitId: string, note?: string): A
     const visit = getVisitOrFail(d, visitId);
     if (visit.status !== "uncovered") fail({ code: "NOT_ASSIGNABLE", status: visit.status });
     visit.status = "escalated";
+    closeOpenOffers(d, visit);
     if (note?.trim()) visit.note = note.trim();
     addLog(d, { type: "escalate", visitId, ...(note?.trim() ? { text: note.trim() } : {}) });
   });
@@ -542,10 +603,201 @@ export function checkOut(data: DemoData, visitId: string, cleanerId: string): Ac
   });
 }
 
+// ---------------------------------------------------------------------------
+// Offers ("Tarjoa 3 parhaalle")
+// ---------------------------------------------------------------------------
+
+/** Open and not yet past its time. */
+export function isOfferOpen(o: Offer, nowMs: number): boolean {
+  return o.status === "open" && Date.parse(o.expiresAt) > nowMs;
+}
+
+function expireDue(d: DemoData, nowMs: number): void {
+  const due = new Set(d.offers.filter((o) => o.status === "open" && Date.parse(o.expiresAt) <= nowMs).map((o) => o.visitId));
+  for (const visitId of [...due].sort()) {
+    for (const o of d.offers) if (o.visitId === visitId && o.status === "open") o.status = "expired";
+    addLog(d, { type: "offer_expired", visitId });
+  }
+}
+
+/** Marks offers whose 15 minutes are up. Changes nothing when nothing is due. */
+export function expireOffers(data: DemoData, nowMs: number): ActionResult {
+  return act(data, (d) => expireDue(d, nowMs));
+}
+
+/**
+ * Offers an uncovered visit to 1-3 cleaners who pass every rule. Each gets
+ * an SMS draft; the visit stays uncovered until someone accepts.
+ */
+export function createOffers(data: DemoData, visitId: string, cleanerIds: string[], opts: ActionOptions = {}): ActionResult {
+  const nowMs = opts.nowMs ?? Date.now();
+  return act(data, (d) => {
+    expireDue(d, nowMs);
+    const visit = getVisitOrFail(d, visitId);
+    if (!ASSIGNABLE.includes(visit.status)) fail({ code: "NOT_ASSIGNABLE", status: visit.status });
+    if (cleanerIds.length < 1 || cleanerIds.length > MAX_OFFERS || new Set(cleanerIds).size !== cleanerIds.length) {
+      fail({ code: "BAD_REQUEST" });
+    }
+    if (d.offers.some((o) => o.visitId === visitId && o.status === "open")) fail({ code: "OFFERS_OPEN" });
+
+    const cleaners = cleanerIds.map((id) => {
+      const cleaner = getCleanerOrFail(d, id);
+      const rules = checkRules(d, visit, id);
+      if (!rules.eligible) fail({ code: "RULE_BLOCKED", violations: rules.violations });
+      return cleaner;
+    });
+
+    const expiresAt = new Date(nowMs + OFFER_MINUTES * 60_000).toISOString();
+    for (const cleaner of cleaners) {
+      d.offers.push({ id: `o-${d.offers.length + 1}`, visitId, cleanerId: cleaner.id, status: "open", expiresAt });
+      addDraft(d, {
+        kind: "sms",
+        visitId,
+        recipientName: cleaner.name,
+        phone: cleaner.phone,
+        body: offerSmsText(d, visit, cleaner, opts.lang ?? "fi"),
+      });
+    }
+    addLog(d, { type: "offer", visitId, text: cleaners.map((c) => c.name).join(", ") });
+  });
+}
+
+function getOwnOfferOrFail(d: DemoData, offerId: string, cleanerId: string): Offer {
+  const o = d.offers.find((x) => x.id === offerId && x.cleanerId === cleanerId);
+  return o ?? fail({ code: "NOT_FOUND", id: offerId });
+}
+
+/**
+ * Why an offer can't be answered any more, if it can't. Same order as the
+ * server. `visit` is undefined when this login can no longer see it (a
+ * cleaner sees an offered visit only while her offer is open).
+ */
+function offerClosedError(o: Offer, visit: Visit | undefined, nowMs: number): ActionError | null {
+  if (o.status === "filled" || o.status === "accepted" || (visit && !ASSIGNABLE.includes(visit.status))) {
+    return { code: "ALREADY_FILLED" };
+  }
+  if (o.status === "expired" || (o.status === "open" && Date.parse(o.expiresAt) <= nowMs)) return { code: "OFFER_EXPIRED" };
+  if (o.status !== "open") return { code: "OFFER_CLOSED" };
+  if (!visit) return { code: "ALREADY_FILLED" };
+  return null;
+}
+
+/** The cleaner takes an offered visit. First one wins; the others' offers become "filled". */
+export function acceptOffer(data: DemoData, offerId: string, cleanerId: string, nowMs: number): ActionResult {
+  return act(data, (d) => {
+    const o = getOwnOfferOrFail(d, offerId, cleanerId);
+    const found = d.visits.find((v) => v.id === o.visitId);
+    const closed = offerClosedError(o, found, nowMs);
+    if (closed) fail(closed);
+    const visit = found!;
+    const rules = checkRules(d, visit, cleanerId);
+    if (!rules.eligible) fail({ code: "RULE_BLOCKED", violations: rules.violations });
+
+    o.status = "accepted";
+    visit.cleanerId = cleanerId;
+    visit.status = "covered";
+    delete visit.overrideReason;
+    delete visit.overrideApproved;
+    closeOpenOffers(d, visit);
+    addLog(d, { type: "offer_accepted", visitId: visit.id, cleanerId });
+  });
+}
+
+export function declineOffer(data: DemoData, offerId: string, cleanerId: string, nowMs: number): ActionResult {
+  return act(data, (d) => {
+    const o = getOwnOfferOrFail(d, offerId, cleanerId);
+    const closed = offerClosedError(o, d.visits.find((v) => v.id === o.visitId), nowMs);
+    // Declining a visit that was meanwhile given to someone else: same answer.
+    if (closed) fail(closed);
+    o.status = "declined";
+    addLog(d, { type: "offer_declined", visitId: o.visitId, cleanerId });
+  });
+}
+
+/** The dispatcher takes back the open offers for a visit. */
+export function withdrawOffers(data: DemoData, visitId: string): ActionResult {
+  return act(data, (d) => {
+    const open = d.offers.filter((o) => o.visitId === visitId && o.status === "open");
+    if (open.length === 0) fail({ code: "NO_OPEN_OFFERS" });
+    for (const o of open) o.status = "withdrawn";
+    addLog(d, { type: "offers_withdrawn", visitId });
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Supervisor decisions
+// ---------------------------------------------------------------------------
+
+/** Approve an override (or a visit flagged because it had started): it counts as covered. */
+export function approveOverride(data: DemoData, visitId: string): ActionResult {
+  return act(data, (d) => {
+    const visit = getVisitOrFail(d, visitId);
+    if (visit.status !== "warning") fail({ code: "NOT_ASSIGNABLE", status: visit.status });
+    visit.status = "covered";
+    visit.overrideApproved = true;
+    addLog(d, { type: "override_approved", visitId, ...(visit.cleanerId ? { cleanerId: visit.cleanerId } : {}) });
+  });
+}
+
+/** Reject: the visit goes back to the dispatcher, and the cleaner gets a message draft. */
+export function rejectOverride(data: DemoData, visitId: string, opts: ActionOptions = {}): ActionResult {
+  return act(data, (d) => {
+    const visit = getVisitOrFail(d, visitId);
+    if (visit.status !== "warning" || !visit.cleanerId) fail({ code: "NOT_ASSIGNABLE", status: visit.status });
+    if (checkInState(d, visitId) !== "none") fail({ code: "ALREADY_STARTED" });
+    const cleaner = getCleaner(d, visit.cleanerId);
+
+    visit.originalCleanerId ??= cleaner.id;
+    visit.cleanerId = null;
+    visit.status = "uncovered";
+    delete visit.overrideReason;
+    delete visit.overrideApproved;
+    delete visit.note;
+    addLog(d, { type: "override_rejected", visitId, cleanerId: cleaner.id });
+    addDraft(d, {
+      kind: "sms",
+      visitId,
+      recipientName: cleaner.name,
+      phone: cleaner.phone,
+      body: visitRemovedSmsText(d, visit, cleaner, opts.lang ?? "fi"),
+    });
+  });
+}
+
+export type EscalationOutcome = "external" | "cancelled";
+
+/** Escalated visit: an outside substitute does it, or it is cancelled with a customer message. */
+export function resolveEscalation(
+  data: DemoData,
+  visitId: string,
+  outcome: EscalationOutcome,
+  opts: ActionOptions = {},
+): ActionResult {
+  return act(data, (d) => {
+    const visit = getVisitOrFail(d, visitId);
+    if (visit.status !== "escalated") fail({ code: "NOT_ASSIGNABLE", status: visit.status });
+    visit.status = outcome;
+    visit.cleanerId = null;
+    addLog(d, { type: outcome, visitId });
+    if (outcome === "cancelled") {
+      addCustomerDraft(d, visit, customerNoticeText(d, visit, { kind: "cancelled" }, opts.lang ?? "fi"));
+    }
+  });
+}
+
 export type Summary = Record<VisitStatus, number>;
 
 export function summary(data: DemoData): Summary {
-  const counts: Summary = { planned: 0, covered: 0, uncovered: 0, warning: 0, moved: 0, escalated: 0 };
+  const counts: Summary = {
+    planned: 0,
+    covered: 0,
+    uncovered: 0,
+    warning: 0,
+    moved: 0,
+    escalated: 0,
+    external: 0,
+    cancelled: 0,
+  };
   for (const v of data.visits) counts[v.status] += 1;
   return counts;
 }

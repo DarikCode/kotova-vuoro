@@ -1,18 +1,24 @@
-import { AlertCircle, CheckCircle2, Search } from "lucide-react";
+import { AlertCircle, CheckCircle2, Hourglass, Search, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useSkillText } from "@/app/dispatcher/SkillList";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/useI18n";
 import type { VisitView } from "@/lib/board";
+import { minutesLeft, type VisitOffers } from "@/lib/offers";
 
 /** Visits nobody has right now. Always at the top so nothing is forgotten. */
 export function UncoveredLane({
   visits,
   hadAbsences,
+  offersFor,
+  now,
   onFind,
 }: {
   visits: VisitView[];
   hadAbsences: boolean;
+  /** Offer state of a visit (who was asked, time left). */
+  offersFor: (visitId: string) => VisitOffers;
+  now: number;
   onFind: (visitId: string) => void;
 }) {
   const { t } = useI18n();
@@ -51,6 +57,7 @@ export function UncoveredLane({
               {originalCleanerName && (
                 <div className="mt-1 text-xs text-muted">{t("board.previously", { name: originalCleanerName })}</div>
               )}
+              <OfferLine state={offersFor(visit.id)} now={now} />
               <Button
                 size="sm"
                 onClick={() => onFind(visit.id)}
@@ -65,5 +72,25 @@ export function UncoveredLane({
         </AnimatePresence>
       </ul>
     </section>
+  );
+}
+
+function OfferLine({ state, now }: { state: VisitOffers; now: number }) {
+  const { t } = useI18n();
+  if (state.open.length > 0) {
+    const min = minutesLeft(state.expiresAtMs!, now);
+    return (
+      <div className="mt-1 flex items-center gap-1 text-xs font-medium text-brand-2">
+        <Send aria-hidden="true" className="size-3" />
+        {t("lane.offered", { count: state.open.length, time: min > 0 ? t("offer.timeLeft", { min }) : t("offer.timeLeftSoon") })}
+      </div>
+    );
+  }
+  if (!state.outcome) return null;
+  return (
+    <div className="mt-1 flex items-center gap-1 text-xs font-medium text-warning">
+      <Hourglass aria-hidden="true" className="size-3" />
+      {t(state.outcome === "expired" ? "lane.expired" : "lane.allDeclined")}
+    </div>
   );
 }

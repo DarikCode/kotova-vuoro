@@ -4,7 +4,8 @@ import { HomePage } from "@/app/HomePage";
 import { PlaceholderPage } from "@/app/PlaceholderPage";
 import { DispatcherPage } from "@/app/dispatcher/DispatcherPage";
 import { CleanerPage } from "@/app/cleaner/CleanerPage";
-import { CleanerOnly, RoleHome, StaffOnly } from "@/app/Gate";
+import { CleanerOnly, RoleHome, StaffOnly, SupervisorOnly } from "@/app/Gate";
+import { SupervisorPage } from "@/app/supervisor/SupervisorPage";
 
 /*
  * Hash routing (#/tyonjohto) so deep links work on GitHub Pages,
@@ -17,7 +18,7 @@ export const router = createHashRouter([
       { index: true, element: <RoleHome><HomePage /></RoleHome> },
       { path: "tyonjohto", element: <StaffOnly><DispatcherPage /></StaffOnly> },
       { path: "siivooja", element: <CleanerOnly><CleanerPage /></CleanerOnly> },
-      { path: "esihenkilo", element: <StaffOnly><PlaceholderPage titleKey="nav.supervisor" step={10} /></StaffOnly> },
+      { path: "esihenkilo", element: <SupervisorOnly><SupervisorPage /></SupervisorOnly> },
       { path: "*", element: <PlaceholderPage titleKey="page.notFound" /> },
     ],
   },

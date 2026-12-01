@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import { appStore, useAppState } from "@/app/appStore";
 import { SessionGate } from "@/app/Gate";
 import { isStaff, signOut, useSession } from "@/app/session";
+import { useOfferExpiry } from "@/app/useOffers";
 import { showToast, ToastHost } from "@/components/Toast";
 import { Wordmark } from "@/components/Wordmark";
 import { useI18n } from "@/i18n/useI18n";
@@ -10,7 +11,9 @@ import { cn } from "@/lib/utils";
 
 export function AppLayout() {
   const { t, lang, toggleLang } = useI18n();
-  const { persisted } = useAppState();
+  const { persisted, data, status } = useAppState();
+  // Offers expire on whichever screen is open (and on the server every minute).
+  useOfferExpiry(data, status === "ready");
   const session = useSession();
   const staff = isStaff(session);
   const signedIn = session.status === "signedIn" ? session.profile : null;

@@ -67,7 +67,8 @@ export function createStore(storage: StorageAdapter, seed: () => DemoData = crea
     },
     async dispatch(cmd) {
       const result = applyCommand(state.data, cmd);
-      if (result.ok) commit(result.data, [...past, state.data].slice(-MAX_UNDO));
+      // Offer expiry is housekeeping, not something to undo (same as the server).
+      if (result.ok) commit(result.data, cmd.type === "expireOffers" ? past : [...past, state.data].slice(-MAX_UNDO));
       return result;
     },
     async undo() {

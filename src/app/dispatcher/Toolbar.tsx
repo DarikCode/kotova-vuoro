@@ -26,7 +26,7 @@ function Counter({ label, value, tone }: { label: string; value: number; tone: s
 
 export function Toolbar({ data, counts, canUndo }: { data: DemoData; counts: Summary; canUndo: boolean }) {
   const { t, lang } = useI18n();
-  const other = counts.moved + counts.escalated;
+  const other = counts.moved + counts.escalated + counts.external + counts.cancelled;
 
   const undo = async () => showToast((await appStore.undo()) ? t("action.undone") : t("action.nothingToUndo"));
 

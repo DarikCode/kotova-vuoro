@@ -13,7 +13,10 @@ import { UncoveredLane } from "@/app/dispatcher/UncoveredLane";
 import { showToast } from "@/components/Toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { useI18n } from "@/i18n/useI18n";
+import { useNow } from "@/app/useOffers";
+import { describeLog } from "@/i18n";
 import { buildBoard } from "@/lib/board";
+import { visitOffers } from "@/lib/offers";
 import { uncoveredVisits } from "@/lib/logic";
 import { appStore } from "@/app/appStore";
 import type { Cleaner } from "@/lib/types";
@@ -45,6 +48,16 @@ export function DispatcherPage() {
     knownAbsences.current = new Set(data.absences.map((a) => a.cleanerId));
   }, [data, sickFor, t]);
 
+  // Answers to offers come from the cleaners' phones: announce them too.
+  const now = useNow();
+  const seenLog = useRef(new Set(data.log.map((l) => l.id)));
+  useEffect(() => {
+    const fresh = data.log.filter((l) => !seenLog.current.has(l.id));
+    seenLog.current = new Set(data.log.map((l) => l.id));
+    const answer = fresh.find((l) => l.type === "offer_accepted" || l.type === "offer_declined" || l.type === "offer_expired");
+    if (answer) showToast(describeLog(t, data, answer));
+  }, [data, t]);
+
   return (
     // reducedMotion="user": no sliding when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
@@ -52,7 +65,13 @@ export function DispatcherPage() {
         <div className="space-y-5">
           <Toolbar data={data} counts={board.counts} canUndo={canUndo} />
           <TryGuide />
-          <UncoveredLane visits={board.uncovered} hadAbsences={data.absences.length > 0} onFind={openCover} />
+          <UncoveredLane
+            visits={board.uncovered}
+            hadAbsences={data.absences.length > 0}
+            offersFor={(id) => visitOffers(data, id, now)}
+            now={now}
+            onFind={openCover}
+          />
           {wide ? (
             <Timeline board={board} onReportSick={setSickFor} />
           ) : (

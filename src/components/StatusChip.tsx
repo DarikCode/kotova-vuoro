@@ -11,6 +11,8 @@ const STYLES: Record<VisitStatus, string> = {
   warning: "bg-warning-soft text-warning",
   moved: "bg-surface-2 text-muted",
   escalated: "bg-warning-soft text-warning",
+  external: "bg-surface-2 text-muted",
+  cancelled: "bg-surface-2 text-muted",
 };
 
 /** Status is always shown as text + colour, never colour alone. */

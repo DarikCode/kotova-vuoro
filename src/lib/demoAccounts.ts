@@ -16,6 +16,6 @@ export const DEMO_ACCOUNTS: { email: string; name: string; role: Role }[] = [
 /** Start page for each role after signing in. */
 export const HOME_BY_ROLE: Record<Role, string> = {
   dispatcher: "/tyonjohto",
-  supervisor: "/tyonjohto",
+  supervisor: "/esihenkilo",
   cleaner: "/siivooja",
 };

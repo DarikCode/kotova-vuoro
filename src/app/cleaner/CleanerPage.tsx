@@ -1,15 +1,19 @@
 import { CircleCheck, Thermometer } from "lucide-react";
 import { AnimatePresence, MotionConfig } from "motion/react";
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useAppState } from "@/app/appStore";
 import { CleanerSickDialog } from "@/app/cleaner/CleanerSickDialog";
+import { OfferCard } from "@/app/cleaner/OfferCard";
 import { VisitCard } from "@/app/cleaner/VisitCard";
 import { useSession } from "@/app/session";
+import { useNow } from "@/app/useOffers";
+import { showToast } from "@/components/Toast";
 import { LiveBadge } from "@/components/LiveBadge";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { buildCleanerDay } from "@/lib/cleanerDay";
+import { openOffersFor } from "@/lib/offers";
 import { formatTime } from "@/lib/time";
 
 const DEFAULT_LOCAL_CLEANER = "c-aino";
@@ -27,9 +31,22 @@ export function CleanerPage() {
   const [sickOpen, setSickOpen] = useState(false);
   const pickerId = useId();
   const headingId = useId();
+  const offersId = useId();
+  const now = useNow();
 
   const cleanerId = session.status === "signedIn" ? (session.profile.cleanerId ?? "") : localId;
   const day = useMemo(() => buildCleanerDay(data, cleanerId), [data, cleanerId]);
+  const offers = useMemo(() => openOffersFor(data, cleanerId, now), [data, cleanerId, now]);
+
+  // Someone else was quicker: tell her, since the card just disappears.
+  const lastOpen = useRef(new Map<string, string>());
+  useEffect(() => {
+    for (const o of data.offers) {
+      const label = lastOpen.current.get(o.id);
+      if (label && o.cleanerId === cleanerId && o.status === "filled") showToast(t("cleaner.filledLive", { visit: label }));
+    }
+    lastOpen.current = new Map(offers.map((m) => [m.offer.id, `${m.view.timeRange} ${m.view.customer.name}`]));
+  }, [data, offers, cleanerId, t]);
 
   if (!day) return <p className="text-muted">{t("cleaner.notFound")}</p>;
   const firstName = day.cleaner.name.split(" ")[0] ?? day.cleaner.name;
@@ -78,6 +95,24 @@ export function CleanerPage() {
               {day.absence.reason && <p className="m-0 text-sm text-muted">{t("cleaner.sickNote", { text: day.absence.reason })}</p>}
             </div>
           </div>
+        )}
+
+        {offers.length > 0 && (
+          <section aria-labelledby={offersId} className="space-y-3">
+            <div>
+              <h2 id={offersId} className="m-0 text-lg font-extrabold text-brand">
+                {t("cleaner.offersTitle")} ({offers.length})
+              </h2>
+              <p className="m-0 text-sm text-muted">{t("cleaner.offerHint")}</p>
+            </div>
+            <ul className="m-0 grid list-none gap-3 p-0">
+              <AnimatePresence initial={false}>
+                {offers.map((m) => (
+                  <OfferCard key={m.offer.id} item={m} cleanerId={cleanerId} now={now} />
+                ))}
+              </AnimatePresence>
+            </ul>
+          </section>
         )}
 
         <section aria-labelledby={headingId} className="space-y-3">
