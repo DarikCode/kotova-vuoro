@@ -15,6 +15,7 @@ import {
   SheetTitle,
 } from "@/components/animate-ui/components/radix/sheet";
 import { Button } from "@/components/ui/button";
+import { useMediaQuery } from "@/hooks/use-media-query";
 import { describeViolation } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { visitView } from "@/lib/board";
@@ -51,6 +52,7 @@ export function CoveragePanel({
   const skillText = useSkillText();
   const run = useRunAction();
   const [overrideFor, setOverrideFor] = useState<Candidate | null>(null);
+  const docked = useMediaQuery("(min-width: 1024px)");
 
   const queue = uncoveredVisits(data);
   const index = queue.findIndex((v) => v.id === visitId);
@@ -107,15 +109,21 @@ export function CoveragePanel({
 
   return (
     <>
-      <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      {/* On a wide screen the panel docks beside the board (no dimming, no
+          focus trap) so the schedule stays readable; on a phone it covers. */}
+      <Sheet open={open} onOpenChange={(o) => !o && onClose()} modal={!docked}>
         <SheetContent
           side="right"
           closeLabel={t("common.close")}
-          className="w-full max-w-full overflow-y-auto sm:w-[30rem]"
+          overlay={!docked}
+          onInteractOutside={(e) => docked && e.preventDefault()}
+          // Docked: below the 56px app bar, so the header stays usable.
+          style={docked ? { top: 56, bottom: 0, height: "auto" } : undefined}
+          className="w-full max-w-full overflow-y-auto border-line-strong sm:w-[30rem] [box-shadow:var(--shadow-panel)]"
         >
           <SheetHeader className="border-b pr-14">
             <div className="flex items-center justify-between gap-2">
-              <SheetTitle className="text-lg font-extrabold text-brand">{t("cover.title")}</SheetTitle>
+              <SheetTitle className="font-display text-base font-extrabold text-brand">{t("cover.title")}</SheetTitle>
               {queue.length > 0 && visit && (
                 <div className="flex items-center gap-1 text-sm text-muted">
                   <Button
@@ -145,7 +153,10 @@ export function CoveragePanel({
             {view ? (
               <SheetDescription asChild>
                 <div className="space-y-0.5 text-text">
-                  <div className="text-xl font-bold tabular-nums text-danger">{view.timeRange}</div>
+                  <div className="flex items-center gap-2 font-display text-xl font-extrabold tabular-nums">
+                    <span aria-hidden="true" className="size-3 rounded-[3px] border-2 border-dashed border-danger" />
+                    {view.timeRange}
+                  </div>
                   <div className="text-base font-semibold">{view.customer.name}</div>
                   <div className="flex flex-wrap gap-x-3 text-sm text-muted">
                     <span className="flex items-center gap-1">
@@ -191,7 +202,7 @@ export function CoveragePanel({
                         onOffered={advanceAfterOffer}
                       />
                     </div>
-                    <h3 id="rec-title" className="m-0 mb-2 text-sm font-bold uppercase tracking-wide text-muted">
+                    <h3 id="rec-title" className="m-0 mb-2 font-display text-sm font-extrabold text-text">
                       {t("cover.recommended")}
                     </h3>
                     <ul className="m-0 grid list-none gap-2 p-0">
@@ -202,6 +213,7 @@ export function CoveragePanel({
                           candidate={c}
                           rank={i}
                           kind="eligible"
+                          visit={visit}
                           onApprove={() => approve(c)}
                         />
                       ))}
@@ -213,7 +225,7 @@ export function CoveragePanel({
 
                 {ranking.overridable.length > 0 && (
                   <section aria-labelledby="ovr-title">
-                    <h3 id="ovr-title" className="m-0 mb-2 text-sm font-bold uppercase tracking-wide text-warning">
+                    <h3 id="ovr-title" className="m-0 mb-2 font-display text-sm font-extrabold text-warning">
                       {t("cover.needsOverride")}
                     </h3>
                     <ul className="m-0 grid list-none gap-2 p-0">
@@ -224,6 +236,7 @@ export function CoveragePanel({
                           candidate={c}
                           rank={i}
                           kind="overridable"
+                          visit={visit}
                           onApprove={() => setOverrideFor(c)}
                         />
                       ))}
@@ -232,7 +245,7 @@ export function CoveragePanel({
                 )}
 
                 {ranking.excluded.length > 0 && (
-                  <details className="group rounded-lg border bg-surface">
+                  <details className="group rounded-[10px] border bg-surface">
                     <summary className="flex min-h-11 cursor-pointer items-center px-3 text-sm font-semibold">
                       {t("cover.whyNot", { count: ranking.excluded.length })}
                     </summary>

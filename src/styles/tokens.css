@@ -13,10 +13,12 @@
   --chrome-fg: #ffffff;
   --accent: #61ce70;     /* kotova.fi --e-global-color-accent */
   --accent-strong: #1f7a2e; /* darker green for text on white (AA) */
+  --ground: #f3f5fa;     /* page ground behind the white work surfaces */
   --bg: #ffffff;
-  --surface: #f7fafd;
-  --surface-2: #eef2f8;
-  --line: #d8dce6;
+  --surface: #f7f8fc;
+  --surface-2: #eceff7;
+  --line: #e1e5ee;       /* hairline dividers */
+  --line-strong: #c9cfdd;
   --text: #141b38;
   --muted: #54595f;      /* kotova.fi --e-global-color-secondary */
   --danger: #c62828;
@@ -24,8 +26,12 @@
   --warning: #8a5000;
   --warning-soft: #fff4e0;
   --success-soft: #e8f8ea;
-  --planned-soft: #e6e9f5;
-  --radius: 0.5rem;
+  --planned-soft: #eceff8;
+  --planned-line: #c3c9e0;
+  --radius: 0.375rem;
+  --shadow-card: 0 1px 2px rgb(0 12 84 / 0.05), 0 1px 0 rgb(0 12 84 / 0.02);
+  --shadow-lift: 0 6px 18px -8px rgb(0 12 84 / 0.25);
+  --shadow-panel: 0 12px 32px -12px rgb(0 12 84 / 0.28), 0 2px 6px rgb(0 12 84 / 0.06);
   color-scheme: light;
 }
 
@@ -39,10 +45,12 @@
     --chrome-fg: #ffffff;
     --accent: #61ce70;
     --accent-strong: #7ee08b;
-    --bg: #070b24;
+    --ground: #050819;
+  --bg: #070b24;
     --surface: #0e1435;
     --surface-2: #161e47;
     --line: #27305c;
+  --line-strong: #3a4475;
     --text: #e8ebf7;
     --muted: #a3a9c2;
     --danger: #ff7b7b;
@@ -51,6 +59,7 @@
     --warning-soft: #3a2a10;
     --success-soft: #12331d;
     --planned-soft: #1b2452;
+  --planned-line: #34407a;
     color-scheme: dark;
   }
 }
@@ -62,10 +71,12 @@
   --chrome-fg: #ffffff;
   --accent: #61ce70;
   --accent-strong: #7ee08b;
+  --ground: #050819;
   --bg: #070b24;
   --surface: #0e1435;
   --surface-2: #161e47;
   --line: #27305c;
+  --line-strong: #3a4475;
   --text: #e8ebf7;
   --muted: #a3a9c2;
   --danger: #ff7b7b;
@@ -74,5 +85,6 @@
   --warning-soft: #3a2a10;
   --success-soft: #12331d;
   --planned-soft: #1b2452;
+  --planned-line: #34407a;
   color-scheme: dark;
 }

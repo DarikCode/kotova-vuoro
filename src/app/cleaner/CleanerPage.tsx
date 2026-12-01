@@ -56,7 +56,7 @@ export function CleanerPage() {
     <MotionConfig reducedMotion="user">
       <section className="mx-auto max-w-md space-y-5">
         {session.status === "local" && (
-          <div className="space-y-1 rounded-lg border bg-surface p-3">
+          <div className="card space-y-1 p-3">
             <label htmlFor={pickerId} className="text-sm font-medium">
               {t("cleaner.viewAs")}
             </label>
@@ -77,17 +77,17 @@ export function CleanerPage() {
         )}
 
         <div>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h1 className="m-0 text-3xl font-extrabold text-brand">{t("cleaner.hello", { name: firstName })}</h1>
+          <h1 className="m-0 font-display text-[28px] leading-9 font-extrabold tracking-[-0.01em] text-brand">
+            {t("cleaner.hello", { name: firstName })}
+          </h1>
+          <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span className="tabular">{t("cleaner.today", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}</span>
             <LiveBadge />
-          </div>
-          <p className="m-0 text-sm text-muted">
-            {t("cleaner.today", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}
           </p>
         </div>
 
         {day.absence && (
-          <div role="status" className="flex gap-3 rounded-lg border border-accent-strong/40 bg-success-soft p-4">
+          <div role="status" className="card flex gap-3 border-accent-strong/30 bg-success-soft p-4">
             <CircleCheck aria-hidden="true" className="mt-0.5 size-6 shrink-0 text-accent-strong" />
             <div className="space-y-1">
               <p className="m-0 font-display text-lg font-extrabold text-accent-strong">{t("cleaner.sickDoneTitle")}</p>
@@ -100,7 +100,7 @@ export function CleanerPage() {
         {offers.length > 0 && (
           <section aria-labelledby={offersId} className="space-y-3">
             <div>
-              <h2 id={offersId} className="m-0 text-lg font-extrabold text-brand">
+              <h2 id={offersId} className="m-0 font-display text-lg font-extrabold text-brand">
                 {t("cleaner.offersTitle")} ({offers.length})
               </h2>
               <p className="m-0 text-sm text-muted">{t("cleaner.offerHint")}</p>
@@ -116,7 +116,7 @@ export function CleanerPage() {
         )}
 
         <section aria-labelledby={headingId} className="space-y-3">
-          <h2 id={headingId} className="m-0 flex items-baseline justify-between gap-2 text-lg font-extrabold">
+          <h2 id={headingId} className="m-0 flex items-baseline justify-between gap-2 font-display text-lg font-extrabold">
             {t("cleaner.visitsTitle")}
             {day.visits.length > 0 && (
               <span className="font-sans text-sm font-medium text-muted">{t("cleaner.remaining", { count: day.remaining })}</span>
@@ -131,7 +131,7 @@ export function CleanerPage() {
               </AnimatePresence>
             </ol>
           ) : (
-            <p className="m-0 rounded-lg border border-dashed p-4 text-muted">{t("cleaner.none")}</p>
+            <p className="card m-0 p-4 text-muted">{t("cleaner.none")}</p>
           )}
         </section>
 

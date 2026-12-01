@@ -39,7 +39,7 @@ export function Outbox({ drafts }: { drafts: Draft[] }) {
   };
 
   return (
-    <section aria-labelledby="outbox-title" className="rounded-lg border bg-bg">
+    <section aria-labelledby="outbox-title" className="card">
       <header className="border-b px-4 py-3">
         <h2 id="outbox-title" className="m-0 text-base font-bold">
           {t("outbox.title")} <span className="font-normal text-muted">({drafts.length})</span>
@@ -47,7 +47,7 @@ export function Outbox({ drafts }: { drafts: Draft[] }) {
         <p className="m-0 text-xs text-muted">{t("outbox.subtitle")}</p>
       </header>
       {drafts.length === 0 ? (
-        <p className="m-0 px-4 py-6 text-sm text-muted">{t("outbox.empty")}</p>
+        <p className="m-0 px-4 py-3 text-sm text-muted">{t("outbox.empty")}</p>
       ) : (
         <ul className="m-0 list-none space-y-3 p-3 lg:max-h-[28rem] lg:overflow-y-auto">
           <AnimatePresence initial={false}>
@@ -59,7 +59,7 @@ export function Outbox({ drafts }: { drafts: Draft[] }) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.18 }}
-                className="rounded-md border bg-surface p-3"
+                className="rounded-lg bg-surface p-3"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
@@ -85,7 +85,7 @@ export function Outbox({ drafts }: { drafts: Draft[] }) {
                     {t("outbox.copy")}
                   </Button>
                 </div>
-                <blockquote className="m-0 mt-2 rounded border-l-4 border-brand-2/40 bg-bg px-3 py-2 text-sm">
+                <blockquote className="m-0 mt-2 rounded-md border border-line bg-bg px-3 py-2 text-sm">
                   {d.body}
                 </blockquote>
                 <div className="mt-1.5 text-[11px] font-medium uppercase tracking-wide text-muted">

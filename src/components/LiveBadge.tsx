@@ -4,10 +4,10 @@ import { useI18n } from "@/i18n/useI18n";
 import { cn } from "@/lib/utils";
 
 const TONE = {
-  live: "bg-success-soft text-accent-strong",
-  connecting: "bg-surface-2 text-muted",
-  reconnecting: "bg-warning-soft text-warning",
-  off: "bg-surface-2 text-muted",
+  live: "text-accent-strong",
+  connecting: "text-muted",
+  reconnecting: "text-warning",
+  off: "text-muted",
 } as const;
 
 /** "Live" when changes from other screens arrive by themselves. Hidden in local mode. */
@@ -21,13 +21,10 @@ export function LiveBadge({ className }: { className?: string }) {
     <span
       role="status"
       title={t("live.hint")}
-      className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium", TONE[status], className)}
+      className={cn("inline-flex items-center gap-1.5 text-xs font-semibold", TONE[status], className)}
     >
       <span aria-hidden="true" className="relative flex size-2">
-        {status === "live" && (
-          <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" />
-        )}
-        <span className={cn("relative inline-flex size-2 rounded-full", status === "live" ? "bg-accent" : "bg-current")} />
+        <span className={cn("relative inline-flex size-2 rounded-full", status === "live" ? "bg-ok" : "bg-current")} />
       </span>
       {t(`live.${status}`)}
       <span className="sr-only">. {t("live.hint")}</span>

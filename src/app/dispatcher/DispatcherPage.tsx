@@ -7,7 +7,7 @@ import { CoveragePanel } from "@/app/dispatcher/CoveragePanel";
 import { SickReportDialog } from "@/app/dispatcher/SickReportDialog";
 import { Outbox } from "@/app/dispatcher/Outbox";
 import { Timeline } from "@/app/dispatcher/Timeline";
-import { TryGuide } from "@/app/dispatcher/TryGuide";
+import { GuideButton, TryGuide, useGuide } from "@/app/dispatcher/TryGuide";
 import { Toolbar } from "@/app/dispatcher/Toolbar";
 import { UncoveredLane } from "@/app/dispatcher/UncoveredLane";
 import { showToast } from "@/components/Toast";
@@ -20,6 +20,7 @@ import { visitOffers } from "@/lib/offers";
 import { uncoveredVisits } from "@/lib/logic";
 import { appStore } from "@/app/appStore";
 import type { Cleaner } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function DispatcherPage() {
   const { data, canUndo } = useAppState();
@@ -32,6 +33,16 @@ export function DispatcherPage() {
   // slide animation, and two mounted copies would hide each other.
   const wide = useMediaQuery("(min-width: 768px)");
   const { t } = useI18n();
+  const guide = useGuide();
+
+  // Toasts centre on the board, not under the docked panel.
+  const panelDocked = cover !== null && wide;
+  useEffect(() => {
+    document.documentElement.style.setProperty("--panel-offset", panelDocked ? "31rem" : "0px");
+    return () => {
+      document.documentElement.style.removeProperty("--panel-offset");
+    };
+  }, [panelDocked]);
 
   // A sick report made somewhere else (a cleaner's phone, another
   // dispatcher) arrives live: say so, since nobody here clicked anything.
@@ -62,9 +73,16 @@ export function DispatcherPage() {
     // reducedMotion="user": no sliding when the OS asks for reduced motion.
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
-        <div className="space-y-5">
-          <Toolbar data={data} counts={board.counts} canUndo={canUndo} />
-          <TryGuide />
+        {/* With the panel open on a wide screen the board makes room for it
+            instead of hiding behind it: the schedule stays visible. */}
+        <div className={cn("space-y-4 transition-[padding] duration-300 ease-out", cover !== null && wide && "lg:pr-[31rem]")}>
+          <Toolbar
+            data={data}
+            counts={board.counts}
+            canUndo={canUndo}
+            guide={<GuideButton open={guide.open} onToggle={guide.toggle} />}
+          />
+          {guide.open && <TryGuide onClose={guide.close} />}
           <UncoveredLane
             visits={board.uncovered}
             hadAbsences={data.absences.length > 0}
@@ -73,11 +91,11 @@ export function DispatcherPage() {
             onFind={openCover}
           />
           {wide ? (
-            <Timeline board={board} onReportSick={setSickFor} />
+            <Timeline board={board} nowMin={data.nowMin} onReportSick={setSickFor} onFind={openCover} />
           ) : (
             <CleanerCards board={board} onReportSick={setSickFor} />
           )}
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2">
             <Outbox drafts={data.outbox} />
             <ActivityLog data={data} />
           </div>

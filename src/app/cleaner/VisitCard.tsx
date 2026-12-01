@@ -1,4 +1,4 @@
-import { CircleCheck, CirclePlay, Loader2, MapPin, Sparkles, TriangleAlert } from "lucide-react";
+import { CircleCheck, CirclePlay, Loader2, MapPin, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { appStore } from "@/app/appStore";
@@ -34,9 +34,9 @@ export function VisitCard({ view, cleanerId }: { view: CleanerVisit; cleanerId: 
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       className={cn(
-        "rounded-lg border bg-bg p-4",
-        view.checkIn === "in" && "border-brand-2 ring-1 ring-brand-2",
-        view.checkIn === "out" && "bg-surface",
+        "card p-4",
+        view.checkIn === "in" && "border-brand-2/60 ring-2 ring-brand-2/15",
+        view.checkIn === "out" && "bg-surface shadow-none",
       )}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -45,8 +45,7 @@ export function VisitCard({ view, cleanerId }: { view: CleanerVisit; cleanerId: 
         </p>
         <div className="flex flex-wrap gap-1.5">
           {view.isNew && view.checkIn === "none" && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-xs font-medium text-accent-strong">
-              <Sparkles aria-hidden="true" className="size-3" />
+            <span className="inline-flex items-center gap-1 rounded-sm bg-success-soft px-1.5 py-px text-[11px] font-semibold text-accent-strong">
               {t("cleaner.new")}
             </span>
           )}

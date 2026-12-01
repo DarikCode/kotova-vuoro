@@ -50,7 +50,7 @@ export function ToastHost() {
     <div
       role={toast?.tone === "error" ? "alert" : "status"}
       aria-live={toast?.tone === "error" ? "assertive" : "polite"}
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4"
+      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 lg:pr-[calc(1rem+var(--panel-offset,0px))]"
     >
       <AnimatePresence>
         {toast && (

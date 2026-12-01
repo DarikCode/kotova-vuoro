@@ -1,6 +1,5 @@
 import { AlertCircle, CheckCircle2, Hourglass, Search, Send } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useSkillText } from "@/app/dispatcher/SkillList";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/useI18n";
 import type { VisitView } from "@/lib/board";
@@ -22,12 +21,11 @@ export function UncoveredLane({
   onFind: (visitId: string) => void;
 }) {
   const { t } = useI18n();
-  const skillText = useSkillText();
 
   if (visits.length === 0) {
     if (!hadAbsences) return null;
     return (
-      <p className="m-0 flex items-center gap-2 rounded-lg border border-accent-strong/30 bg-success-soft px-4 py-3 text-sm font-medium text-accent-strong">
+      <p className="m-0 flex items-center gap-2 card border-accent-strong/25 px-4 py-3 text-sm font-medium text-accent-strong">
         <CheckCircle2 aria-hidden="true" className="size-4" />
         {t("board.uncoveredEmpty")}
       </p>
@@ -35,42 +33,41 @@ export function UncoveredLane({
   }
 
   return (
-    <section aria-labelledby="uncovered-title" className="rounded-lg border-2 border-danger/40 bg-danger-soft/50 p-3">
-      <h2 id="uncovered-title" className="m-0 mb-2 flex items-center gap-2 text-base font-bold text-danger">
-        <AlertCircle aria-hidden="true" className="size-5" />
+    <section
+      aria-labelledby="uncovered-title"
+      className="card flex flex-wrap items-center gap-x-4 gap-y-3 border-danger/30 py-3 pr-3 pl-4 max-sm:flex-col max-sm:items-stretch"
+    >
+      <h2 id="uncovered-title" className="m-0 flex shrink-0 items-center gap-2 font-display text-base font-extrabold text-danger">
+        <AlertCircle aria-hidden="true" className="size-[18px]" />
         {t("board.uncoveredTitle")} ({visits.length})
       </h2>
-      <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="m-0 flex min-w-0 flex-1 list-none flex-wrap gap-2 p-0 max-sm:flex-col">
         <AnimatePresence initial={false}>
-          {visits.map(({ visit, customer, districtName, timeRange, originalCleanerName }) => (
-            <motion.li
-              key={visit.id}
-              layoutId={visit.id}
-              transition={{ type: "spring", stiffness: 420, damping: 38 }}
-              className="flex flex-col rounded-md border border-danger/40 bg-bg p-3"
-            >
-              <div className="text-sm font-bold tabular-nums text-danger">{timeRange}</div>
-              <div className="truncate font-semibold">{customer.name}</div>
-              <div className="truncate text-sm text-muted">
-                {districtName} · {skillText(visit.requiredSkills)}
-              </div>
-              {originalCleanerName && (
-                <div className="mt-1 text-xs text-muted">{t("board.previously", { name: originalCleanerName })}</div>
-              )}
-              <OfferLine state={offersFor(visit.id)} now={now} />
-              <Button
-                size="sm"
+          {visits.map(({ visit, customer, timeRange }) => (
+            <motion.li key={visit.id} layoutId={visit.id} transition={{ type: "spring", stiffness: 420, damping: 38 }} className="flex max-w-full max-sm:w-full">
+              <button
+                type="button"
                 onClick={() => onFind(visit.id)}
                 aria-label={`${t("lane.find")}: ${timeRange} ${customer.name}`}
-                className="mt-3 min-h-11 self-start"
+                className="flex min-h-11 w-full max-w-full cursor-pointer items-center gap-2 rounded-full sm:w-auto border border-danger/25 bg-danger-soft/50 py-1 pr-3.5 pl-3 text-left transition-colors hover:border-danger/50 hover:bg-danger-soft"
               >
-                <Search aria-hidden="true" />
-                {t("lane.find")}
-              </Button>
+                <span aria-hidden="true" className="size-2.5 shrink-0 rounded-[3px] border border-dashed border-danger" />
+                <span className="min-w-0">
+                  <span className="flex items-baseline gap-1.5 text-sm">
+                    <span className="shrink-0 font-bold text-text tabular-nums">{timeRange}</span>
+                    <span className="truncate text-text">{customer.name}</span>
+                  </span>
+                  <OfferLine state={offersFor(visit.id)} now={now} />
+                </span>
+              </button>
             </motion.li>
           ))}
         </AnimatePresence>
       </ul>
+      <Button onClick={() => onFind(visits[0]!.visit.id)} className="min-h-11 shrink-0 px-4">
+        <Search aria-hidden="true" />
+        {t("lane.start")}
+      </Button>
     </section>
   );
 }
@@ -80,7 +77,7 @@ function OfferLine({ state, now }: { state: VisitOffers; now: number }) {
   if (state.open.length > 0) {
     const min = minutesLeft(state.expiresAtMs!, now);
     return (
-      <div className="mt-1 flex items-center gap-1 text-xs font-medium text-brand-2">
+      <div className="flex items-center gap-1 text-[11px] font-medium text-brand-2">
         <Send aria-hidden="true" className="size-3" />
         {t("lane.offered", { count: state.open.length, time: min > 0 ? t("offer.timeLeft", { min }) : t("offer.timeLeftSoon") })}
       </div>
@@ -88,7 +85,7 @@ function OfferLine({ state, now }: { state: VisitOffers; now: number }) {
   }
   if (!state.outcome) return null;
   return (
-    <div className="mt-1 flex items-center gap-1 text-xs font-medium text-warning">
+    <div className="flex items-center gap-1 text-[11px] font-medium text-warning">
       <Hourglass aria-hidden="true" className="size-3" />
       {t(state.outcome === "expired" ? "lane.expired" : "lane.allDeclined")}
     </div>

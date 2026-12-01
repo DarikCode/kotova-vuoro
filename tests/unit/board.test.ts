@@ -43,11 +43,14 @@ describe("buildBoard", () => {
     expect(buildBoard(createDemoData()).hours.map((m) => m / 60)).toEqual([7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]);
   });
 
-  it("after a sick report: the cleaner is last and empty, their visits are in the uncovered lane", () => {
+  it("after a sick report: the row stays in place, empty, with its visits shown as gaps and in the uncovered lane", () => {
+    const before = buildBoard(createDemoData());
     const board = buildBoard(ok(reportSick(createDemoData(), "c-aino")));
-    const last = board.rows.at(-1)!;
-    expect(last).toMatchObject({ sick: true, visits: [] });
-    expect(last.cleaner.id).toBe("c-aino");
+    expect(board.rows.map((r) => r.cleaner.id)).toEqual(before.rows.map((r) => r.cleaner.id));
+    const aino = board.rows.find((r) => r.cleaner.id === "c-aino")!;
+    expect(aino).toMatchObject({ sick: true, visits: [] });
+    expect(aino.gaps.map((v) => v.visit.id)).toEqual(["v-01", "v-02", "v-03", "v-04"]);
+    expect(board.rows.filter((r) => r.cleaner.id !== "c-aino").every((r) => r.gaps.length === 0)).toBe(true);
     expect(board.uncovered.map((v) => v.visit.id)).toEqual(["v-01", "v-02", "v-03", "v-04"]);
     expect(board.uncovered[0]!.originalCleanerName).toBe("Aino Lehtinen");
     expect(board.counts.uncovered).toBe(4);
@@ -60,6 +63,7 @@ describe("buildBoard", () => {
     const mikkoAfter = after.rows.find((r) => r.cleaner.id === "c-mikko")!;
     expect(mikkoAfter.visits.map((v) => v.visit.id)).toEqual(["v-01", "v-05", "v-06"]);
     expect(mikkoAfter.weekLeftMin).toBe(mikkoBefore.weekLeftMin - 120);
+    expect(after.rows.find((r) => r.cleaner.id === "c-aino")!.gaps.map((v) => v.visit.id)).toEqual(["v-02", "v-03", "v-04"]);
     expect(after.uncovered.map((v) => v.visit.id)).toEqual(["v-02", "v-03", "v-04"]);
     expect(after.counts).toMatchObject({ covered: 1, uncovered: 3 });
   });

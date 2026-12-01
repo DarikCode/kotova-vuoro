@@ -1,11 +1,11 @@
-import { HardHat, LogIn, ShieldCheck, Sparkles } from "lucide-react";
+import { ChevronRight, LogIn } from "lucide-react";
 import { useId, useState } from "react";
 import { signIn } from "@/app/session";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/useI18n";
-import { DEMO_ACCOUNTS, DEMO_PASSWORD, type Role } from "@/lib/demoAccounts";
+import { Avatar } from "@/components/Avatar";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "@/lib/demoAccounts";
 
-const ICON: Record<Role, typeof HardHat> = { dispatcher: HardHat, supervisor: ShieldCheck, cleaner: Sparkles };
 
 export function LoginPage() {
   const { t } = useI18n();
@@ -25,39 +25,36 @@ export function LoginPage() {
   };
 
   return (
-    <section className="mx-auto max-w-2xl space-y-6">
-      <div className="space-y-2">
-        <h1 className="m-0 text-3xl font-extrabold text-brand">{t("login.title")}</h1>
-        <p className="m-0 text-muted">{t("login.lead")}</p>
+    <section className="mx-auto flex max-w-xl flex-col gap-5 pt-2 sm:pt-8">
+      <div className="space-y-1.5">
+        <h1 className="m-0 font-display text-[28px] leading-9 font-extrabold tracking-[-0.01em] text-brand">{t("login.title")}</h1>
+        <p className="m-0 text-pretty text-muted">{t("login.lead")}</p>
       </div>
 
-      <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2">
-        {DEMO_ACCOUNTS.map((a) => {
-          const Icon = ICON[a.role];
-          return (
-            <li key={a.email}>
-              <button
-                type="button"
-                disabled={busy !== null}
-                onClick={() => void login(a.email, DEMO_PASSWORD)}
-                className="flex min-h-16 w-full cursor-pointer items-center gap-3 rounded-lg border bg-bg p-4 text-left text-text hover:border-brand-2 hover:bg-surface disabled:cursor-wait disabled:opacity-60"
-              >
-                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-planned-soft text-brand">
-                  <Icon aria-hidden="true" className="size-5" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-semibold">{t("login.as", { name: a.name })}</span>
-                  <span className="block text-sm text-muted">{t(`role.${a.role}`)}</span>
-                </span>
-              </button>
-            </li>
-          );
-        })}
+      <ul className="card m-0 list-none divide-y divide-line overflow-hidden p-0">
+        {DEMO_ACCOUNTS.map((a) => (
+          <li key={a.email}>
+            <button
+              type="button"
+              disabled={busy !== null}
+              onClick={() => void login(a.email, DEMO_PASSWORD)}
+              aria-label={t("login.as", { name: a.name })}
+              className="group flex min-h-16 w-full cursor-pointer items-center gap-3 border-0 bg-transparent px-4 py-3 text-left text-text transition-colors hover:bg-surface disabled:cursor-wait disabled:opacity-60"
+            >
+              <Avatar id={a.email} name={a.name} />
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-[15px] font-bold">{a.name}</span>
+                <span className="block text-sm text-muted">{t(`role.${a.role}`)}</span>
+              </span>
+              <ChevronRight aria-hidden="true" className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+            </button>
+          </li>
+        ))}
       </ul>
 
-      <p className="m-0 rounded-md bg-planned-soft px-3 py-2 text-sm text-brand">{t("login.tip")}</p>
+      <p className="m-0 text-pretty text-sm text-muted">{t("login.tip")}</p>
 
-      <details className="rounded-lg border bg-surface">
+      <details className="card">
         <summary className="flex min-h-11 cursor-pointer items-center px-4 text-sm font-semibold">{t("login.manual")}</summary>
         <form
           className="space-y-3 border-t p-4"

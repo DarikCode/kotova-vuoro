@@ -38,6 +38,8 @@ export interface CleanerRow {
   cleaner: Cleaner;
   sick: boolean;
   visits: VisitView[];
+  /** This cleaner's visits that are now uncovered: drawn as gaps on their own row. */
+  gaps: VisitView[];
   minutesToday: number;
   /** Weekly minutes left after today's planned visits. */
   weekLeftMin: number;
@@ -80,8 +82,12 @@ export function visitView(data: DemoData, visit: Visit): VisitView {
   };
 }
 
-/** Sick cleaners sink to the bottom; otherwise the seed order (stable for the demo). */
+/**
+ * Rows keep the seed order even when someone falls ill, so the dispatcher's
+ * eye finds the same row in the same place; the broken day shows as gaps.
+ */
 export function buildBoard(data: DemoData): BoardModel {
+  const uncovered = uncoveredVisits(data);
   const rows = data.cleaners.map((cleaner): CleanerRow => {
     const visits = data.visits
       .filter((v) => v.cleanerId === cleaner.id)
@@ -92,18 +98,18 @@ export function buildBoard(data: DemoData): BoardModel {
       cleaner,
       sick: isAbsent(data, cleaner.id),
       visits,
+      gaps: uncovered.filter((v) => v.originalCleanerId === cleaner.id).map((v) => visitView(data, v)),
       minutesToday,
       weekLeftMin: cleaner.weeklyMaxMin - cleaner.workedThisWeekMin - minutesToday,
     };
   });
-  rows.sort((a, b) => Number(a.sick) - Number(b.sick));
 
   const hours: number[] = [];
   for (let m = TIMELINE_START_MIN; m <= TIMELINE_END_MIN; m += 60) hours.push(m);
 
   return {
     rows,
-    uncovered: uncoveredVisits(data).map((v) => visitView(data, v)),
+    uncovered: uncovered.map((v) => visitView(data, v)),
     moved: data.visits.filter((v) => v.status === "moved").map((v) => visitView(data, v)),
     counts: summary(data),
     hours,

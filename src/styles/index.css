@@ -18,12 +18,16 @@
   --color-brand-fg: var(--brand-fg);
   --color-chrome: var(--chrome);
   --color-chrome-fg: var(--chrome-fg);
-  --color-accent: var(--accent);
+  /* Kotova green means "covered / OK / live" only. */
+  --color-ok: var(--accent);
   --color-accent-strong: var(--accent-strong);
+  --color-ground: var(--ground);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-planned-line: var(--planned-line);
   --color-text: var(--text);
   --color-muted: var(--muted);
   --color-danger: var(--danger);
@@ -45,6 +49,8 @@
   --color-secondary: var(--surface-2);
   --color-secondary-foreground: var(--text);
   --color-muted-foreground: var(--muted);
+  /* shadcn "accent" is a hover/highlight tint, not the brand green */
+  --color-accent: var(--surface-2);
   --color-accent-foreground: var(--text);
   --color-destructive: var(--danger);
   --color-border: var(--line);
@@ -66,7 +72,7 @@
   }
   body {
     margin: 0;
-    background: var(--bg);
+    background: var(--ground);
     color: var(--text);
     font-family: var(--font-sans);
     line-height: 1.5;
@@ -75,16 +81,40 @@
   h1, h2, h3 {
     font-family: var(--font-display);
     line-height: 1.2;
+    text-wrap: balance;
+  }
+  p, li {
+    text-wrap: pretty;
   }
   :focus-visible {
     outline: 2px solid var(--brand-2);
     outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand-2) 22%, transparent);
+    color: inherit;
+  }
+  html {
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/* The one work-surface container: white, hairline, barely lifted. */
+@layer components {
+  .card {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-card);
   }
 }
 

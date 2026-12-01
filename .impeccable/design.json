@@ -1,0 +1,626 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T15:08:16+00:00",
+  "title": "Design System: Vuorokone",
+  "extensions": {
+    "colorMeta": {
+      "kotova-navy": {
+        "role": "primary",
+        "displayName": "Kotova Navy",
+        "canonical": "#000c54",
+        "tonalRamp": [
+          "#11173b",
+          "#001280",
+          "#001ab2",
+          "#0021e6",
+          "#2947ff",
+          "#7085ff",
+          "#b2bdff",
+          "#ebedf9"
+        ],
+        "cssVar": "--brand"
+      },
+      "kotova-blue": {
+        "role": "secondary",
+        "displayName": "Kotova Blue",
+        "canonical": "#213f80",
+        "tonalRamp": [
+          "#1a2233",
+          "#1a3265",
+          "#25468e",
+          "#2f5ab6",
+          "#557dd3",
+          "#8da8e2",
+          "#c2d0ef",
+          "#eef1f6"
+        ],
+        "cssVar": "--brand-2"
+      },
+      "kotova-green": {
+        "role": "tertiary",
+        "displayName": "Kotova Green",
+        "canonical": "#61ce70",
+        "tonalRamp": [
+          "#1b311e",
+          "#1e6127",
+          "#2a8837",
+          "#36af47",
+          "#5ccc6b",
+          "#92dd9c",
+          "#c5edca",
+          "#eff6f0"
+        ],
+        "cssVar": "--accent"
+      },
+      "kotova-grey": {
+        "role": "neutral",
+        "displayName": "Kotova Grey",
+        "canonical": "#54595f",
+        "tonalRamp": [
+          "#252628",
+          "#3c3f44",
+          "#54595f",
+          "#6c727a",
+          "#8d939a",
+          "#b3b7bc",
+          "#d6d9db",
+          "#f2f2f3"
+        ],
+        "cssVar": "--muted"
+      },
+      "blue-green-mix": {
+        "role": "secondary",
+        "displayName": "Blue-Green Mix",
+        "canonical": "#418775",
+        "tonalRamp": [
+          "#1f2e2a",
+          "#29564b",
+          "#3a7868",
+          "#4b9b86",
+          "#6eb9a6",
+          "#9fd1c4",
+          "#cbe6df",
+          "#f0f5f3"
+        ]
+      },
+      "covered-green-text": {
+        "role": "tertiary",
+        "displayName": "Covered Green Text",
+        "canonical": "#1f7a2e",
+        "tonalRamp": [
+          "#1a331e",
+          "#1a6626",
+          "#248e36",
+          "#2eb745",
+          "#54d469",
+          "#8de29b",
+          "#c2f0ca",
+          "#eef6ef"
+        ],
+        "cssVar": "--accent-strong"
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Ground",
+        "canonical": "#f3f5fa",
+        "tonalRamp": [
+          "#1e232f",
+          "#25355a",
+          "#344a7e",
+          "#435fa2",
+          "#6881c0",
+          "#9aabd5",
+          "#c9d2e9",
+          "#eff1f5"
+        ],
+        "cssVar": "--ground"
+      },
+      "surface-white": {
+        "role": "neutral",
+        "displayName": "Surface White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#404040",
+          "#595959",
+          "#737373",
+          "#949494",
+          "#b8b8b8",
+          "#d9d9d9",
+          "#f2f2f2"
+        ],
+        "cssVar": "--bg"
+      },
+      "surface-tint": {
+        "role": "neutral",
+        "displayName": "Surface Tint",
+        "canonical": "#f7f8fc",
+        "tonalRamp": [
+          "#1d2130",
+          "#232e5d",
+          "#314182",
+          "#3f53a7",
+          "#6377c5",
+          "#97a4d8",
+          "#c7ceea",
+          "#eff0f5"
+        ],
+        "cssVar": "--surface"
+      },
+      "surface-tint-2": {
+        "role": "neutral",
+        "displayName": "Surface Tint 2",
+        "canonical": "#eceff7",
+        "tonalRamp": [
+          "#1e222f",
+          "#26345a",
+          "#35497e",
+          "#445da2",
+          "#6880c0",
+          "#9baad5",
+          "#c9d2e8",
+          "#eff1f5"
+        ],
+        "cssVar": "--surface-2"
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e1e5ee",
+        "tonalRamp": [
+          "#20242c",
+          "#2e3951",
+          "#415072",
+          "#536792",
+          "#7689b2",
+          "#a4b0cb",
+          "#ced5e3",
+          "#f0f2f4"
+        ],
+        "cssVar": "--line"
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Hairline Strong",
+        "canonical": "#c9cfdd",
+        "tonalRamp": [
+          "#21242b",
+          "#313a4e",
+          "#45516e",
+          "#59688d",
+          "#7c8aac",
+          "#a7b1c8",
+          "#d0d5e1",
+          "#f1f2f4"
+        ],
+        "cssVar": "--line-strong"
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#141b38",
+        "tonalRamp": [
+          "#1c2030",
+          "#222d5e",
+          "#2f3f84",
+          "#3c52a9",
+          "#6175c7",
+          "#96a3d9",
+          "#c7ceeb",
+          "#eff0f6"
+        ],
+        "cssVar": "--text"
+      },
+      "alarm-red": {
+        "role": "error",
+        "displayName": "Alarm Red",
+        "canonical": "#c62828",
+        "tonalRamp": [
+          "#341818",
+          "#6a1515",
+          "#941e1e",
+          "#bf2727",
+          "#db4d4d",
+          "#e78888",
+          "#f2bfbf",
+          "#f7eeee"
+        ],
+        "cssVar": "--danger"
+      },
+      "alarm-red-soft": {
+        "role": "error",
+        "displayName": "Alarm Red Soft",
+        "canonical": "#fdecec",
+        "tonalRamp": [
+          "#371515",
+          "#730c0c",
+          "#a21111",
+          "#d01616",
+          "#eb3d3d",
+          "#f17e7e",
+          "#f8baba",
+          "#f8eded"
+        ],
+        "cssVar": "--danger-soft"
+      },
+      "exception-amber": {
+        "role": "warning",
+        "displayName": "Exception Amber",
+        "canonical": "#8a5000",
+        "tonalRamp": [
+          "#3b2a11",
+          "#804a00",
+          "#b26700",
+          "#e68500",
+          "#ffa529",
+          "#ffc370",
+          "#ffdfb2",
+          "#f9f3eb"
+        ],
+        "cssVar": "--warning"
+      },
+      "exception-amber-soft": {
+        "role": "warning",
+        "displayName": "Exception Amber Soft",
+        "canonical": "#fff4e0",
+        "tonalRamp": [
+          "#3b2c11",
+          "#805200",
+          "#b27300",
+          "#e69400",
+          "#ffb329",
+          "#ffcc70",
+          "#ffe4b2",
+          "#f9f4eb"
+        ],
+        "cssVar": "--warning-soft"
+      },
+      "covered-soft": {
+        "role": "tertiary",
+        "displayName": "Covered Soft",
+        "canonical": "#e8f8ea",
+        "tonalRamp": [
+          "#1b311e",
+          "#1e6226",
+          "#2a8936",
+          "#36b045",
+          "#5bcd69",
+          "#92de9b",
+          "#c4edc9",
+          "#eff6ef"
+        ],
+        "cssVar": "--success-soft"
+      },
+      "planned-soft": {
+        "role": "secondary",
+        "displayName": "Planned Soft",
+        "canonical": "#eceff8",
+        "tonalRamp": [
+          "#1d2130",
+          "#22315d",
+          "#304582",
+          "#3e58a8",
+          "#627bc5",
+          "#97a7d9",
+          "#c7d0ea",
+          "#eff1f5"
+        ],
+        "cssVar": "--planned-soft"
+      },
+      "planned-line": {
+        "role": "secondary",
+        "displayName": "Planned Line",
+        "canonical": "#c3c9e0",
+        "tonalRamp": [
+          "#20222d",
+          "#2b3454",
+          "#3d4976",
+          "#4e5d97",
+          "#7280b6",
+          "#a1aace",
+          "#cdd2e5",
+          "#f0f1f4"
+        ],
+        "cssVar": "--planned-line"
+      }
+    },
+    "darkTheme": {
+      "note": "Navy-based dark theme via prefers-color-scheme or data-theme=dark; shell stays navy.",
+      "values": {
+        "--brand": "#8fa2ff",
+        "--brand-2": "#b4c1ff",
+        "--brand-fg": "#050a2e",
+        "--chrome": "#0b1446",
+        "--accent": "#61ce70",
+        "--accent-strong": "#7ee08b",
+        "--ground": "#050819",
+        "--bg": "#070b24",
+        "--surface": "#0e1435",
+        "--surface-2": "#161e47",
+        "--line": "#27305c",
+        "--line-strong": "#3a4475",
+        "--text": "#e8ebf7",
+        "--muted": "#a3a9c2",
+        "--danger": "#ff7b7b",
+        "--danger-soft": "#3a1420",
+        "--warning": "#ffb547",
+        "--warning-soft": "#3a2a10",
+        "--success-soft": "#12331d",
+        "--planned-soft": "#1b2452",
+        "--planned-line": "#34407a"
+      }
+    },
+    "serviceBadges": {
+      "basic": {
+        "bg": "#213f80",
+        "fg": "#ffffff"
+      },
+      "windows": {
+        "bg": "#61ce70",
+        "fg": "#000c54"
+      },
+      "moveout": {
+        "bg": "#000c54",
+        "fg": "#ffffff"
+      },
+      "deep": {
+        "bg": "#418775",
+        "fg": "#ffffff"
+      },
+      "pets": {
+        "bg": "#213f80",
+        "fg": "#ffffff"
+      }
+    },
+    "laneBands": [
+      "color-mix(in srgb,#213f80 9%,transparent)",
+      "color-mix(in srgb,#61ce70 16%,transparent)",
+      "color-mix(in srgb,#000c54 6%,transparent)",
+      "color-mix(in srgb,#418775 12%,transparent)"
+    ],
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The one H1 per view, Kotova Navy."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Visit time in the coverage panel and on phone cards."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section heads, alert heading, panel title."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "A person or customer as the subject of a row or card."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Working text, hints, list rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Counter labels, axis hours, meta lines, chips; tabular."
+      },
+      "micro": {
+        "displayName": "Micro",
+        "purpose": "Time and customer inside a shift pill; tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "card",
+        "value": "0 1px 2px rgb(0 12 84 / 0.05), 0 1px 0 rgb(0 12 84 / 0.02)",
+        "purpose": "Every card surface at rest."
+      },
+      {
+        "name": "pill",
+        "value": "0 1px 2px rgb(0 12 84 / 0.08), 0 2px 6px -2px rgb(0 12 84 / 0.10)",
+        "purpose": "Shift pills on the grid."
+      },
+      {
+        "name": "lift",
+        "value": "0 6px 18px -8px rgb(0 12 84 / 0.25)",
+        "purpose": "Shift pill on hover."
+      },
+      {
+        "name": "panel",
+        "value": "0 12px 32px -12px rgb(0 12 84 / 0.28), 0 2px 6px rgb(0 12 84 / 0.06)",
+        "purpose": "The docked coverage panel only."
+      }
+    ],
+    "motion": [
+      {
+        "name": "spring-move",
+        "value": "spring stiffness 420, damping 38 (Motion layoutId)",
+        "purpose": "A visit sliding from the sick row to the alert row and on to its new cleaner."
+      },
+      {
+        "name": "state",
+        "value": "150ms (Tailwind default ease)",
+        "purpose": "Colour, border and press transitions on buttons and pills."
+      },
+      {
+        "name": "candidate-in",
+        "value": "160ms, 30ms stagger per rank (max 5)",
+        "purpose": "Candidate cards entering the panel."
+      },
+      {
+        "name": "sick-pulse",
+        "value": "1.4s ease-out, once",
+        "purpose": "The sick cleaner's row flashes red once when reported."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition durations 0.01ms",
+        "purpose": "Global prefers-reduced-motion override."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow-phone",
+        "value": "400px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "container-max",
+        "value": "1600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy fill; one per decision (Aloita kattaminen, Hyväksy for the best candidate).",
+      "html": "<button class=\"ds-btn-primary\">Aloita kattaminen</button>",
+      "css": ".ds-btn-primary { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:0; border-radius:4px; background:var(--brand,#000c54); color:var(--brand-fg,#fff); font:600 14px/1 Roboto, ui-sans-serif, system-ui, sans-serif; cursor:pointer; transition:background-color 150ms, transform 150ms; } .ds-btn-primary:hover { background:color-mix(in srgb, var(--brand,#000c54) 90%, transparent); } .ds-btn-primary:active { transform:translateY(1px); } .ds-btn-primary:focus-visible { outline:2px solid var(--brand-2,#213f80); outline-offset:2px; box-shadow:0 0 0 3px color-mix(in srgb, var(--brand-2,#213f80) 50%, transparent); }"
+    },
+    {
+      "name": "Outline Button",
+      "kind": "button",
+      "refersTo": "button-outline",
+      "description": "Default for secondary actions: Undo, other candidates, move and escalate options.",
+      "html": "<button class=\"ds-btn-outline\">Kumoa</button>",
+      "css": ".ds-btn-outline { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:8px 16px; border:1px solid var(--line-strong,#c9cfdd); border-radius:4px; background:var(--bg,#fff); color:var(--text,#141b38); font:600 14px/1 Roboto, ui-sans-serif, system-ui, sans-serif; cursor:pointer; transition:background-color 150ms, border-color 150ms, transform 150ms; } .ds-btn-outline:hover { background:var(--surface-2,#eceff7); border-color:var(--planned-line,#c3c9e0); } .ds-btn-outline:active { transform:translateY(1px); } .ds-btn-outline:focus-visible { outline:2px solid var(--brand-2,#213f80); outline-offset:2px; }"
+    },
+    {
+      "name": "Status Counter",
+      "kind": "chip",
+      "refersTo": "status-counter",
+      "description": "Pill counters above the grid; markers double as the grid legend. Turns red only when uncovered is above zero.",
+      "html": "<div class=\"ds-counters\"><span class=\"ds-counter ds-counter--alert\"><i class=\"ds-mark\" style=\"background:var(--danger,#c62828)\"></i><b>4</b>Kattamatta</span><span class=\"ds-counter\"><i class=\"ds-mark\" style=\"background:var(--accent,#61ce70)\"></i><b>0</b>Katettu</span><span class=\"ds-counter\"><i class=\"ds-mark\" style=\"background:var(--brand-2,#213f80)\"></i><b>12</b>Suunniteltu</span></div>",
+      "css": ".ds-counters { display:flex; flex-wrap:wrap; gap:8px; } .ds-counter { display:inline-flex; align-items:center; gap:8px; height:40px; padding:0 14px; border:1px solid var(--line,#e1e5ee); border-radius:9999px; background:var(--bg,#fff); color:var(--muted,#54595f); font:400 13px/1 Roboto, ui-sans-serif, system-ui, sans-serif; } .ds-counter b { color:var(--text,#141b38); font:800 16px/1 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; font-variant-numeric:tabular-nums; } .ds-counter--alert { background:var(--danger-soft,#fdecec); border-color:color-mix(in srgb, var(--danger,#c62828) 30%, transparent); color:var(--danger,#c62828); font-weight:600; } .ds-counter--alert b { color:inherit; } .ds-mark { width:10px; height:10px; border-radius:3px; }"
+    },
+    {
+      "name": "Shift Pill",
+      "kind": "custom",
+      "refersTo": "shift-pill",
+      "description": "The unit of the grid: white pill on a lane band with a service letter badge; covered and exception states.",
+      "html": "<div class=\"ds-lane\"><div class=\"ds-pill\"><span class=\"ds-badge\">P</span><span><b>08:00–10:00</b><small>Perhe Suominen</small></span></div><div class=\"ds-pill ds-pill--covered\"><span class=\"ds-badge ds-badge--win\">I</span><span><b>13:30–16:00</b><small>Antti Peltola</small></span></div></div>",
+      "css": ".ds-lane { position:relative; display:flex; gap:24px; align-items:center; height:64px; padding:0 12px; border-radius:10px; background:color-mix(in srgb, #213f80 9%, transparent); } .ds-pill { display:flex; align-items:center; gap:6px; height:44px; padding:0 8px; border:1px solid var(--line,#e1e5ee); border-radius:6px; background:var(--bg,#fff); box-shadow:0 1px 2px rgb(0 12 84 / .08), 0 2px 6px -2px rgb(0 12 84 / .10); transition:box-shadow 150ms; font:11px/1.25 Roboto, ui-sans-serif, system-ui, sans-serif; } .ds-pill:hover { box-shadow:var(--shadow-lift,0 6px 18px -8px rgb(0 12 84 / .25)); } .ds-pill b { display:block; color:var(--text,#141b38); font-weight:700; font-variant-numeric:tabular-nums; } .ds-pill small { display:block; color:var(--muted,#54595f); font-size:11px; } .ds-pill--covered { border-color:color-mix(in srgb, var(--accent-strong,#1f7a2e) 45%, transparent); box-shadow:0 0 0 2px color-mix(in srgb, var(--accent,#61ce70) 30%, transparent); } .ds-badge { display:grid; place-items:center; width:20px; height:20px; border-radius:5px; background:#213f80; color:#fff; font:800 10px/1 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; } .ds-badge--win { background:#61ce70; color:#000c54; }"
+    },
+    {
+      "name": "Uncovered Gap Pill",
+      "kind": "custom",
+      "refersTo": "gap-pill",
+      "description": "An uncovered visit on the sick cleaner's own row: dashed red outline and red '!' badge; opens coverage.",
+      "html": "<button class=\"ds-gap\"><span class=\"ds-gap-badge\">!</span><span><b>07:45–09:45</b><small>Perhe Aaltonen</small></span></button>",
+      "css": ".ds-gap { display:inline-flex; align-items:center; gap:6px; height:44px; padding:0 8px; border:1px dashed color-mix(in srgb, var(--danger,#c62828) 70%, transparent); border-radius:6px; background:var(--bg,#fff); color:var(--danger,#c62828); font:11px/1.25 Roboto, ui-sans-serif, system-ui, sans-serif; text-align:left; cursor:pointer; transition:background-color 150ms; } .ds-gap:hover { background:var(--danger-soft,#fdecec); } .ds-gap:focus-visible { outline:2px solid var(--brand-2,#213f80); outline-offset:2px; } .ds-gap b { display:block; font-weight:700; font-variant-numeric:tabular-nums; } .ds-gap small { display:block; color:var(--text,#141b38); font-size:11px; } .ds-gap-badge { display:grid; place-items:center; width:20px; height:20px; border-radius:5px; background:var(--danger,#c62828); color:#fff; font:800 11px/1 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; }"
+    },
+    {
+      "name": "Candidate Card with Day Strip",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "A candidate in the coverage panel: avatar, name, travel, accept button, and the mini timeline with the uncovered visit dropped into its gap.",
+      "html": "<article class=\"ds-cand\"><div class=\"ds-cand-head\"><span class=\"ds-avatar\">MS</span><span class=\"ds-cand-who\"><b>Mikko Salonen</b><small>12 min matka (kotoa)</small></span><button class=\"ds-btn-mini\">Hyväksy</button></div><div class=\"ds-strip\"><i class=\"ds-own\" style=\"left:40%;width:12%\"></i><i class=\"ds-own\" style=\"left:56%;width:18%\"></i><i class=\"ds-slot\" style=\"left:6%;width:15%\"></i></div></article>",
+      "css": ".ds-cand { max-width:420px; padding:12px; border:1px solid color-mix(in srgb, var(--brand,#000c54) 35%, transparent); border-radius:12px; background:var(--bg,#fff); box-shadow:0 1px 0 var(--line,#e1e5ee), 0 6px 16px -10px rgb(0 12 84 / .35); font:14px/1.5 Roboto, ui-sans-serif, system-ui, sans-serif; color:var(--text,#141b38); } .ds-cand-head { display:flex; align-items:center; gap:10px; } .ds-cand-who { flex:1; } .ds-cand-who b { display:block; font:700 15px/1.3 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; } .ds-cand-who small { color:var(--muted,#54595f); font-size:12px; } .ds-avatar { display:grid; place-items:center; width:32px; height:32px; border-radius:9999px; background:#dff3e3; color:#1f6a2c; font:700 12px/1 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; } .ds-btn-mini { min-height:44px; padding:0 16px; border:0; border-radius:4px; background:var(--brand,#000c54); color:#fff; font:600 14px/1 Roboto, ui-sans-serif, system-ui, sans-serif; cursor:pointer; } .ds-btn-mini:hover { background:color-mix(in srgb, var(--brand,#000c54) 90%, transparent); } .ds-strip { position:relative; height:20px; margin-top:10px; border-radius:4px; background:color-mix(in srgb, var(--surface-2,#eceff7) 70%, transparent); } .ds-own { position:absolute; top:3px; bottom:3px; border:1px solid var(--planned-line,#c3c9e0); border-radius:3px; background:var(--planned-soft,#eceff8); } .ds-slot { position:absolute; top:0; bottom:0; border:2px solid var(--accent-strong,#1f7a2e); border-radius:3px; background:var(--success-soft,#e8f8ea); }"
+    },
+    {
+      "name": "Shell Bar",
+      "kind": "nav",
+      "refersTo": "shell-bar",
+      "description": "56px navy bar: text wordmark with DEMO tag, tabs with white underline on the active one, language toggle.",
+      "html": "<header class=\"ds-shell\"><span class=\"ds-mark-word\">Vuorokone <em>Demo</em></span><nav><a class=\"is-active\" href=\"#\">Työnjohto</a><a href=\"#\">Esihenkilö</a></nav><button class=\"ds-shell-btn\">In English</button></header>",
+      "css": ".ds-shell { display:flex; align-items:stretch; gap:24px; height:56px; padding:0 24px; background:var(--chrome,#000c54); color:#fff; font:500 14px/1 Roboto, ui-sans-serif, system-ui, sans-serif; } .ds-mark-word { align-self:center; font:800 19px/1 \"Nunito Sans Variable\", Roboto, ui-sans-serif, sans-serif; letter-spacing:-0.01em; } .ds-mark-word em { margin-left:6px; padding:1px 6px; border:1px solid rgb(255 255 255 / .25); border-radius:2px; font:500 10px/1.4 Roboto, ui-sans-serif, system-ui, sans-serif; font-style:normal; letter-spacing:.06em; text-transform:uppercase; color:rgb(255 255 255 / .75); } .ds-shell nav { display:flex; gap:4px; } .ds-shell nav a { position:relative; display:inline-flex; align-items:center; padding:0 12px; color:rgb(255 255 255 / .7); text-decoration:none; transition:color 150ms; } .ds-shell nav a:hover, .ds-shell nav a.is-active { color:#fff; } .ds-shell nav a.is-active::after { content:''; position:absolute; left:12px; right:12px; bottom:0; height:2px; border-radius:9999px; background:#fff; } .ds-shell-btn { margin-left:auto; align-self:center; min-height:44px; padding:0 10px; border:0; border-radius:4px; background:transparent; color:rgb(255 255 255 / .8); font:inherit; cursor:pointer; } .ds-shell-btn:hover { background:rgb(255 255 255 / .1); color:#fff; }"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "44px field with hairline border; label above.",
+      "html": "<label class=\"ds-field\"><span>Syy (valinnainen)</span><input class=\"ds-input\" placeholder=\"Esim. kuume\"></label>",
+      "css": ".ds-field { display:grid; gap:6px; max-width:360px; font:500 14px/1.4 Roboto, ui-sans-serif, system-ui, sans-serif; color:var(--text,#141b38); } .ds-input { min-height:44px; padding:0 12px; border:1px solid var(--line,#e1e5ee); border-radius:4px; background:var(--bg,#fff); color:var(--text,#141b38); font:400 16px/1 Roboto, ui-sans-serif, system-ui, sans-serif; } .ds-input::placeholder { color:var(--muted,#54595f); } .ds-input:focus-visible { outline:2px solid var(--brand-2,#213f80); outline-offset:2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Calm Control Room",
+    "overview": "**Creative North Star: \"The Calm Control Room\"**\n\nVuorokone is one full-width schedule grid on a pale navy-tinted ground, held under a navy shell bar. The grid is the product: every cleaner is a lane, every visit is a small white pill sitting on a soft colour band, and a sick report breaks the day in place, as dashed red gaps on the sick cleaner's own row. Repair happens in a panel docked to the right of the grid, which stays visible the whole time. The craft bar is the polished scheduling products 7shifts and Homebase: dense, legible, quiet until something is wrong.\n\nThe palette is Kotova's own and nothing else: navy for structure and primary action, blue for the planned day, green strictly for \"covered / OK / live\", grey for secondary text. Red and amber exist only because the brand has no alarm colours, and they appear only where something is broken or needs an exception. Type is two voices: Nunito Sans at heavy weights for names and headings, Roboto with tabular numerals for times and counts.\n\nDepth is shallow and deliberate. Work surfaces are white with hairline borders and the faintest lift; shift pills sit just above their bands; only the docked coverage panel casts a real shadow. Motion explains where things went (a visit slides from the sick row to its new cleaner) and never decorates.",
+    "keyCharacteristics": [
+      "One full-width grid; the schedule is never hidden while deciding about it.",
+      "Kotova colours and fonts only; no Kotova logo, photographs or text; the demo footer always stays.",
+      "Colour is semantic: green = covered, red = uncovered or sick, amber = exception, blue = planned.",
+      "Hairlines instead of nested boxes; one real shadow, on the docked panel.",
+      "Every time and count is tabular; every target is at least 44px.",
+      "Finnish by default, with an FI/EN toggle that names the other language in that language."
+    ],
+    "rules": [
+      {
+        "name": "The Green Means Covered Rule",
+        "body": "Kotova Green and its text variant appear only for covered, OK, live or done. Never as decoration, never as a generic accent or a link colour.",
+        "section": "colors"
+      },
+      {
+        "name": "The Alarm Only When Broken Rule",
+        "body": "Red appears only when something is uncovered, sick or about to be destroyed; the \"Kattamatta\" counter is neutral at zero and turns red only above zero.",
+        "section": "colors"
+      },
+      {
+        "name": "The Kotova Palette Only Rule",
+        "body": "New hues are not introduced. Anything beyond navy, blue, green, grey and the two alarm families must be a mix of them (as Blue-Green Mix is). Every text/background pair stays at WCAG AA in both themes.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Time Rule",
+        "body": "Every time, duration and count uses tabular numerals. No exceptions on any surface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Two Voices Rule",
+        "body": "Nunito Sans is for names and headings at 700 or heavier; Roboto is for everything else. Nunito Sans never sets body copy, and no third family is introduced.",
+        "section": "typography"
+      },
+      {
+        "name": "The Schedule Stays Visible Rule",
+        "body": "No decision UI covers the grid on desktop. Panels dock beside it; dialogs are reserved for confirmations that need a written reason.",
+        "section": "layout"
+      },
+      {
+        "name": "The One Floating Thing Rule",
+        "body": "Only the docked panel floats. Cards and pills stay within a few pixels of the surface; no other element gets a panel-strength shadow.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Navy Shadow Rule",
+        "body": "Shadows are tinted with Kotova Navy (rgb 0 12 84), never neutral black.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Dashed Means Missing Rule",
+        "body": "A dashed red outline is reserved for an uncovered visit or its marker. No other element uses a dashed border.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** use only Kotova Navy, Kotova Blue, Kotova Green and Kotova Grey, plus the two alarm families and mixes of the brand hues; and only Nunito Sans and Roboto.",
+      "**Do** keep the \"Demo – ei Kotova Oy:n virallinen palvelu\" footer on every view, and ship every string in Finnish and English.",
+      "**Do** show times, durations and counts in tabular numerals.",
+      "**Do** keep every interactive target at least 44px (48px for primary phone actions).",
+      "**Do** keep the schedule grid visible while deciding: dock panels beside it.",
+      "**Do** explain each candidate with the real rule or fact (travel time, hours left, known customer) next to an icon that has a text label.",
+      "**Do** give every motion a reduced-motion fallback; the global rule cuts animations and transitions to 0.01ms."
+    ],
+    "donts": [
+      "**Don't** use the Kotova logo, Kotova photographs or Kotova text anywhere.",
+      "**Don't** use Kotova Green for anything other than covered, OK, live or done.",
+      "**Don't** use red or a dashed outline unless something is uncovered, sick or destructive.",
+      "**Don't** build pastel KPI tiles, cards inside cards, or a centred column of boxes; divide with hairlines.",
+      "**Don't** put a tutorial or guide on top of the work; the demo guide is a toggle beside the date.",
+      "**Don't** use decorative icons; an icon always sits next to a text label or carries an accessible name.",
+      "**Don't** give anything but the docked panel a floating shadow."
+    ]
+  }
+}

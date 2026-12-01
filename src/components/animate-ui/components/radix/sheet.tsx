@@ -56,6 +56,8 @@ type SheetContentProps = SheetContentPrimitiveProps & {
   showCloseButton?: boolean;
   /** Accessible name of the close button (translated by the caller). */
   closeLabel?: string;
+  /** Dim the page behind the sheet (off when the sheet docks beside content). */
+  overlay?: boolean;
 };
 
 function SheetContent({
@@ -64,14 +66,15 @@ function SheetContent({
   side = 'right',
   showCloseButton = true,
   closeLabel = 'Close',
+  overlay = true,
   ...props
 }: SheetContentProps) {
   return (
     <SheetPortalPrimitive>
-      <SheetOverlay />
+      {overlay && <SheetOverlay />}
       <SheetContentPrimitive
         className={cn(
-          'bg-background fixed z-50 flex flex-col gap-4 shadow-lg',
+          'bg-background fixed z-50 flex flex-col gap-4',
           side === 'right' && 'h-full w-[350px] border-l',
           side === 'left' && 'h-full w-[350px] border-r',
           side === 'top' && 'w-full h-[350px] border-b',

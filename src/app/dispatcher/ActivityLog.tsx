@@ -49,7 +49,7 @@ const ICONS: Record<LogType, { icon: LucideIcon; tone: string }> = {
 export function ActivityLog({ data }: { data: DemoData }) {
   const { t } = useI18n();
   return (
-    <section aria-labelledby="log-title" className="rounded-lg border bg-bg">
+    <section aria-labelledby="log-title" className="card">
       <header className="border-b px-4 py-3">
         <h2 id="log-title" className="m-0 text-base font-bold">
           {t("activity.title")} <span className="font-normal text-muted">({data.log.length})</span>
@@ -57,7 +57,7 @@ export function ActivityLog({ data }: { data: DemoData }) {
         <p className="m-0 text-xs text-muted">{t("activity.latest")}</p>
       </header>
       {data.log.length === 0 ? (
-        <p className="m-0 px-4 py-6 text-sm text-muted">{t("activity.empty")}</p>
+        <p className="m-0 px-4 py-3 text-sm text-muted">{t("activity.empty")}</p>
       ) : (
         <ol className="m-0 list-none divide-y p-0 lg:max-h-[28rem] lg:overflow-y-auto">
           {data.log.map((entry) => {

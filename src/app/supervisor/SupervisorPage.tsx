@@ -1,4 +1,5 @@
-import { AlertTriangle, BadgeCheck, Ban, CircleX, Clock, ShieldAlert, UserPlus } from "lucide-react";
+import type { ReactNode } from "react";
+import { AlertTriangle, BadgeCheck, Ban, CheckCircle2, CircleX, Clock, ShieldAlert, UserPlus } from "lucide-react";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useMemo, useState } from "react";
 import { appStore, useAppState } from "@/app/appStore";
@@ -6,6 +7,7 @@ import { useRunAction } from "@/app/dispatcher/useRunAction";
 import { LiveBadge } from "@/components/LiveBadge";
 import { StatusChip } from "@/components/StatusChip";
 import { showToast } from "@/components/Toast";
+import { Avatar } from "@/components/Avatar";
 import { Button } from "@/components/ui/button";
 import { describeError, describeViolation, formatDate, formatDuration } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
@@ -35,39 +37,36 @@ export function SupervisorPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="space-y-6">
+      <div className="mx-auto max-w-6xl space-y-5">
         <div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h1 className="m-0 text-3xl font-extrabold text-brand">{t("nav.supervisor")}</h1>
+          <h1 className="m-0 font-display text-[28px] leading-9 font-extrabold tracking-[-0.01em] text-brand">{t("nav.supervisor")}</h1>
+          <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span className="tabular">{t("board.subtitle", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}</span>
             <LiveBadge />
-          </div>
-          <p className="m-0 text-sm text-muted">
-            {t("board.subtitle", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}
           </p>
         </div>
 
-        <section aria-label={t("sup.figures")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          <Figure label={t("sup.fig.uncovered")} value={String(f.uncovered)} tone={f.uncovered > 0 ? "bg-danger-soft text-danger" : "bg-success-soft text-accent-strong"} />
-          <Figure label={t("sup.fig.overtime")} value={formatDuration(f.overtimeMin)} tone={f.overtimeMin > 0 ? "bg-warning-soft text-warning" : "bg-surface-2 text-muted"} />
-          <Figure label={t("sup.fig.avgCover")} value={avg} tone="bg-planned-soft text-brand" hint={t("sup.fig.avgCoverHint")} />
+        <section aria-label={t("sup.figures")} className="card grid grid-cols-2 sm:grid-cols-4 [&>*]:border-line max-sm:[&>*:nth-child(-n+2)]:border-b sm:[&>*:not(:last-child)]:border-r max-sm:[&>*:nth-child(odd)]:border-r">
+          <Figure label={t("sup.fig.uncovered")} value={String(f.uncovered)} tone={f.uncovered > 0 ? "text-danger" : "text-text"} />
+          <Figure label={t("sup.fig.overtime")} value={formatDuration(f.overtimeMin)} tone={f.overtimeMin > 0 ? "text-warning" : "text-text"} />
+          <Figure label={t("sup.fig.avgCover")} value={avg} tone="text-text" hint={t("sup.fig.avgCoverHint")} />
           <Figure
             label={t("sup.fig.overrides")}
             value={String(f.overrides)}
-            tone="bg-warning-soft text-warning"
+            tone="text-text"
             {...(f.pending > 0 ? { hint: t("sup.fig.pending", { count: f.pending }), showHint: true } : {})}
           />
         </section>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <section aria-labelledby="queue-title" className="space-y-3">
-            <h2 id="queue-title" className="m-0 flex items-center gap-2 text-lg font-extrabold">
-              <AlertTriangle aria-hidden="true" className="size-5 text-warning" />
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <section aria-labelledby="queue-title" className="card overflow-hidden">
+            <SectionHead id="queue-title" icon={<AlertTriangle aria-hidden="true" className="size-[18px] text-warning" />}>
               {t("sup.queueTitle")} ({queue.length})
-            </h2>
+            </SectionHead>
             {queue.length === 0 ? (
               <Empty text={t("sup.queueEmpty")} />
             ) : (
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 list-none divide-y divide-line p-0">
                 <AnimatePresence initial={false}>
                   {queue.map((item) => (
                     <ReviewCard key={item.view.visit.id} data={data} item={item} />
@@ -77,15 +76,14 @@ export function SupervisorPage() {
             )}
           </section>
 
-          <section aria-labelledby="esc-title" className="space-y-3">
-            <h2 id="esc-title" className="m-0 flex items-center gap-2 text-lg font-extrabold">
-              <ShieldAlert aria-hidden="true" className="size-5 text-warning" />
+          <section aria-labelledby="esc-title" className="card overflow-hidden">
+            <SectionHead id="esc-title" icon={<ShieldAlert aria-hidden="true" className="size-[18px] text-warning" />}>
               {t("sup.escTitle")} ({escalated.length})
-            </h2>
+            </SectionHead>
             {escalated.length === 0 ? (
               <Empty text={t("sup.escEmpty")} />
             ) : (
-              <ul className="m-0 grid list-none gap-3 p-0">
+              <ul className="m-0 list-none divide-y divide-line p-0">
                 <AnimatePresence initial={false}>
                   {escalated.map((v) => (
                     <EscalationCard key={v.visit.id} data={data} view={v} />
@@ -97,13 +95,13 @@ export function SupervisorPage() {
         </div>
 
         {resolved.length > 0 && (
-          <section aria-labelledby="resolved-title" className="space-y-2">
-            <h2 id="resolved-title" className="m-0 text-base font-bold text-muted">
+          <section aria-labelledby="resolved-title" className="card overflow-hidden">
+            <SectionHead id="resolved-title">
               {t("sup.resolvedTitle")} ({resolved.length})
-            </h2>
-            <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            </SectionHead>
+            <ul className="m-0 list-none divide-y divide-line p-0">
               {resolved.map((v) => (
-                <li key={v.visit.id} className="flex items-center justify-between gap-2 rounded-md border bg-surface px-3 py-2 text-sm">
+                <li key={v.visit.id} className="flex items-center justify-between gap-2 px-4 py-2.5 text-sm">
                   <span className="truncate">
                     <span className="font-semibold tabular-nums">{v.timeRange}</span> {v.customer.name}
                   </span>
@@ -118,18 +116,33 @@ export function SupervisorPage() {
   );
 }
 
+/** One figure. Colour only when the number asks for attention. */
 function Figure({ label, value, tone, hint, showHint }: { label: string; value: string; tone: string; hint?: string; showHint?: boolean }) {
   return (
-    <div className={cn("rounded-lg px-3 py-2", tone)} title={hint}>
-      <div className="font-display text-2xl font-extrabold tabular-nums">{value}</div>
-      <div className="text-xs font-medium">{label}</div>
-      {hint && <div className={cn("text-[11px]", showHint ? "font-medium" : "sr-only")}>{hint}</div>}
+    <div className="px-4 py-3" title={hint}>
+      <div className={cn("font-display text-[22px] leading-7 font-extrabold tabular-nums", tone)}>{value}</div>
+      <div className="text-xs text-muted">{label}</div>
+      {hint && <div className={cn("text-[11px] text-warning", showHint ? "font-semibold" : "sr-only")}>{hint}</div>}
     </div>
   );
 }
 
+function SectionHead({ id, icon, children }: { id: string; icon?: ReactNode; children: ReactNode }) {
+  return (
+    <h2 id={id} className="m-0 flex items-center gap-2 border-b px-4 py-3 font-display text-base font-extrabold">
+      {icon}
+      {children}
+    </h2>
+  );
+}
+
 function Empty({ text }: { text: string }) {
-  return <p className="m-0 rounded-lg border border-dashed p-4 text-sm text-muted">{text}</p>;
+  return (
+    <p className="m-0 flex items-center gap-2 px-4 py-4 text-sm text-muted">
+      <CheckCircle2 aria-hidden="true" className="size-4 text-accent-strong" />
+      {text}
+    </p>
+  );
 }
 
 const cardMotion = {
@@ -142,7 +155,7 @@ const cardMotion = {
 function VisitHeader({ view }: { view: VisitView }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2">
-      <p className="m-0 font-semibold">
+      <p className="m-0 font-display text-[15px] font-bold">
         <span className="tabular-nums">{view.timeRange}</span> {view.customer.name}
       </p>
       <span className="text-sm text-muted">{view.districtName}</span>
@@ -157,15 +170,18 @@ function ReviewCard({ data, item }: { data: DemoData; item: ReviewItem }) {
   const what = label(item.view);
 
   return (
-    <motion.li {...cardMotion} className="space-y-2 rounded-lg border border-warning/40 bg-bg p-4">
+    <motion.li {...cardMotion} className="space-y-2 px-4 py-4">
       <VisitHeader view={item.view} />
-      <p className="m-0 text-sm">{t("sup.cleaner", { name: item.cleaner.name })}</p>
+      <p className="m-0 flex items-center gap-2 text-sm">
+        <Avatar id={item.cleaner.id} name={item.cleaner.name} size="sm" />
+        {t("sup.cleaner", { name: item.cleaner.name })}
+      </p>
       {item.kind === "started" ? (
         <p className="m-0 text-sm text-warning">{t("sup.started", { name: item.cleaner.name })}</p>
       ) : (
         <>
           {item.violations.map((v) => (
-            <p key={v.code} className="m-0 text-sm text-warning">
+            <p key={v.code} className="m-0 inline-flex rounded-md bg-warning-soft px-2 py-1 text-sm font-medium text-warning">
               {t("sup.override", { rule: describeViolation(t, data, v) })}
             </p>
           ))}
@@ -211,7 +227,7 @@ function EscalationCard({ data, view }: { data: DemoData; view: VisitView }) {
   };
 
   return (
-    <motion.li {...cardMotion} className="space-y-3 rounded-lg border border-warning/40 bg-bg p-4">
+    <motion.li {...cardMotion} className="space-y-3 px-4 pt-4">
       <div className="space-y-1">
         <VisitHeader view={view} />
         {view.originalCleanerName && <p className="m-0 text-xs text-muted">{t("board.previously", { name: view.originalCleanerName })}</p>}
@@ -230,7 +246,6 @@ function EscalationCard({ data, view }: { data: DemoData; view: VisitView }) {
             {slots.map((s) => (
               <Button
                 key={s.startMin}
-                variant="outline"
                 size="sm"
                 disabled={busy}
                 onClick={() => void shiftAndAssign(s.startMin, s.candidateIds[0]!)}
@@ -245,14 +260,14 @@ function EscalationCard({ data, view }: { data: DemoData; view: VisitView }) {
         )}
       </div>
 
-      <div className="grid gap-2 sm:grid-cols-2">
+      <div className="-mx-4 divide-y divide-line border-t border-line">
         <Button
-          variant="outline"
+          variant="ghost"
           disabled={busy}
           onClick={() =>
             void run({ type: "resolveEscalation", visitId, outcome: "external", lang }, t("sup.doneExternal", { visit: what }))
           }
-          className="h-auto min-h-11 flex-col items-start gap-0 py-2 text-left"
+          className="h-auto min-h-12 w-full flex-col items-start gap-0 rounded-none px-4 py-2.5 text-left"
         >
           <span className="flex items-center gap-1.5">
             <UserPlus aria-hidden="true" />
@@ -261,12 +276,12 @@ function EscalationCard({ data, view }: { data: DemoData; view: VisitView }) {
           <span className="text-xs font-normal text-muted">{t("sup.externalHint")}</span>
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           disabled={busy}
           onClick={() =>
             void run({ type: "resolveEscalation", visitId, outcome: "cancelled", lang }, t("sup.doneCancelled", { visit: what }))
           }
-          className="h-auto min-h-11 flex-col items-start gap-0 py-2 text-left hover:bg-danger-soft"
+          className="h-auto min-h-12 w-full flex-col items-start gap-0 rounded-none px-4 py-2.5 text-left hover:bg-danger-soft"
         >
           <span className="flex items-center gap-1.5">
             <Ban aria-hidden="true" />

@@ -32,11 +32,11 @@ export function OfferCard({ item, cleanerId, now }: { item: MyOffer; cleanerId: 
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
-      className="rounded-lg border-2 border-brand-2/60 bg-planned-soft p-4"
+      className="card border-brand/25 p-4 ring-4 ring-planned-soft"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="m-0 font-display text-xl font-extrabold tabular-nums text-brand">{view.timeRange}</p>
-        <span className="inline-flex items-center gap-1 rounded-full bg-bg px-2.5 py-0.5 text-xs font-medium text-brand-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-planned-soft px-2.5 py-0.5 text-xs font-semibold text-brand tabular">
           <Hourglass aria-hidden="true" className="size-3" />
           {min > 0 ? t("offer.timeLeft", { min }) : t("offer.timeLeftSoon")}
         </span>

@@ -1,3 +1,4 @@
+import { Avatar } from "@/components/Avatar";
 import { useI18n } from "@/i18n/useI18n";
 import { formatDuration } from "@/i18n";
 import type { CleanerRow } from "@/lib/board";
@@ -7,19 +8,21 @@ import { cn } from "@/lib/utils";
 export function CleanerInfo({ row }: { row: CleanerRow }) {
   const { t } = useI18n();
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 items-center gap-2.5">
+      <Avatar id={row.cleaner.id} name={row.cleaner.name} muted={row.sick} />
+      <div className="min-w-0">
       <div className="flex items-center gap-2">
-        <span className={cn("truncate font-semibold", row.sick && "text-muted line-through decoration-1")}>
+        <span className={cn("truncate font-display text-[15px] font-bold", row.sick && "text-muted")}>
           {row.cleaner.name}
         </span>
         {row.sick && (
-          <span className="shrink-0 rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+          <span className="shrink-0 rounded-sm bg-danger-soft px-1.5 py-px text-[11px] font-semibold text-danger">
             {t("row.sick")}
           </span>
         )}
       </div>
       {!row.sick && (
-        <div className="truncate text-xs text-muted">
+        <div className="line-clamp-2 text-[11px] leading-4 text-muted tabular">
           {t("row.today", { amount: formatDuration(row.minutesToday) })} ·{" "}
           <span className={cn(row.weekLeftMin < 0 && "font-semibold text-warning")}>
             {row.weekLeftMin < 0
@@ -28,6 +31,7 @@ export function CleanerInfo({ row }: { row: CleanerRow }) {
           </span>
         </div>
       )}
+      </div>
     </div>
   );
 }

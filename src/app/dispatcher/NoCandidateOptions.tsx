@@ -23,9 +23,9 @@ export function NoCandidateOptions({
   const firstName = (id: string) => getCleaner(data, id).name.split(" ")[0];
 
   return (
-    <section aria-labelledby="none-title" className="space-y-4 rounded-lg border border-danger/40 bg-danger-soft/40 p-4">
+    <section aria-labelledby="none-title" className="space-y-4 divide-y divide-line [&>*]:pt-4 [&>*:first-child]:pt-0">
       <div>
-        <h3 id="none-title" className="m-0 text-base font-bold text-danger">
+        <h3 id="none-title" className="m-0 font-display text-base font-extrabold text-text">
           {t("cover.noneTitle")}
         </h3>
         <p className="m-0 mt-1 text-sm text-muted">{t("cover.noneBody")}</p>
