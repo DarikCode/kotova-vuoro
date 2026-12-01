@@ -73,8 +73,18 @@ async function settle(page: Page): Promise<void> {
   );
 }
 
-/** No WCAG A/AA violations on the current screen. */
+/**
+ * No WCAG A/AA violations on the current screen.
+ *
+ * Skipped in Firefox: after axe-core has scanned some screens, the next
+ * keystroke segfaults Playwright's Firefox content process (reproduced on
+ * macOS and Linux; the same steps without the scan never crash, and no part
+ * of the page removed in bisection changed it). Chromium and WebKit run the
+ * scan on every screen, so the accessibility coverage is unchanged, and
+ * Firefox still runs every functional step.
+ */
 export async function expectAccessible(page: Page): Promise<void> {
+  if (page.context().browser()?.browserType().name() === "firefox") return;
   await settle(page);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);

@@ -80,22 +80,25 @@ export function CheckChip({
   disabled?: boolean;
   children: React.ReactNode;
 }) {
+  // The hidden checkbox is a `peer` of the visible pill, so the keyboard
+  // focus ring needs no :has() selector (Firefox crashed on :has(:focus-visible)).
   return (
-    <label
-      className={cn(
-        "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-accent/40",
-        checked ? "bg-accent text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
-        disabled && "cursor-not-allowed opacity-50",
-      )}
-    >
+    <label className={cn("inline-flex", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
       <input
         type="checkbox"
-        className="sr-only"
+        className="peer sr-only"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {children}
+      <span
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-accent/40",
+          checked ? "bg-accent text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
+        )}
+      >
+        {children}
+      </span>
     </label>
   );
 }
