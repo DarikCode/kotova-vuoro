@@ -56,24 +56,48 @@ export const SYNC_CHANNEL = "vuorokone-sync";
 // reuse one that is still closing.
 let connections = 0;
 
+/**
+ * A join is confirmed before database changes actually flow: Realtime says
+ * so with a separate "system" message, which a freshly started server can
+ * take seconds to send. Servers that never send it are trusted after this.
+ */
+export const READY_FALLBACK_MS = 5000;
+
 export function connectLive(client: SupabaseClient, opts: LiveOptions): LiveConnection {
   let stopped = false;
+  let ready = false;
+  let fallback: ReturnType<typeof setTimeout> | undefined;
   const reload = debounce(() => {
     if (!stopped) opts.onChange();
   }, RELOAD_DEBOUNCE_MS);
 
+  const goLive = () => {
+    clearTimeout(fallback);
+    if (stopped || ready) return;
+    ready = true;
+    opts.onStatus("live");
+    // Anything that changed before changes started reaching us.
+    reload.call();
+  };
+
   opts.onStatus("connecting");
   const channel = client
     .channel(`${SYNC_CHANNEL}-${++connections}`)
+    .on("system", {}, (msg: { extension?: string; status?: string }) => {
+      if (msg?.extension === "postgres_changes" && msg.status === "ok") goLive();
+    })
     .on("postgres_changes", { event: "UPDATE", schema: "public", table: "sync_state" }, () => reload.call())
     .subscribe((status) => {
       if (stopped) return;
       if (status === "SUBSCRIBED") {
-        opts.onStatus("live");
-        // Anything that changed while we were (re)connecting.
+        // Show what changed while we were away now; "live" once changes flow.
         reload.call();
+        clearTimeout(fallback);
+        if (!ready) fallback = setTimeout(goLive, READY_FALLBACK_MS);
       } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
         // supabase-js keeps retrying on its own; tell the user meanwhile.
+        clearTimeout(fallback);
+        ready = false;
         opts.onStatus("reconnecting");
       }
     });
@@ -91,6 +115,7 @@ export function connectLive(client: SupabaseClient, opts: LiveOptions): LiveConn
       if (stopped) return;
       stopped = true;
       reload.cancel();
+      clearTimeout(fallback);
       opts.win?.removeEventListener("focus", onFocus);
       opts.win?.removeEventListener("online", onFocus);
       opts.doc?.removeEventListener("visibilitychange", onVisible);

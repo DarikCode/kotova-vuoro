@@ -1,17 +1,17 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { connectLive, debounce, RELOAD_DEBOUNCE_MS, SYNC_CHANNEL, type LiveStatus } from "@/lib/remote/live";
+import { connectLive, debounce, READY_FALLBACK_MS, RELOAD_DEBOUNCE_MS, SYNC_CHANNEL, type LiveStatus } from "@/lib/remote/live";
 
 /** Stand-in for the Supabase client's channel API, driven by the test. */
 function fakeRealtime() {
-  let onEvent: (() => void) | undefined;
+  const handlers = new Map<string, (payload?: unknown) => void>();
   let onSubscribe: ((status: string) => void) | undefined;
   const subscriptions: { channel: string; filter: unknown }[] = [];
   let removed = 0;
   const channel = {
-    on(_type: string, filter: unknown, cb: () => void) {
+    on(type: string, filter: unknown, cb: (payload?: unknown) => void) {
       subscriptions.push({ channel: "", filter });
-      onEvent = cb;
+      handlers.set(type, cb);
       return channel;
     },
     subscribe(cb: (status: string) => void) {
@@ -32,8 +32,11 @@ function fakeRealtime() {
   return {
     client,
     subscriptions,
-    event: () => onEvent?.(),
+    event: () => handlers.get("postgres_changes")?.(),
     status: (s: string) => onSubscribe?.(s),
+    /** Realtime's own message once database changes really flow. */
+    ready: (payload: unknown = { extension: "postgres_changes", status: "ok", message: "Subscribed to PostgreSQL" }) =>
+      handlers.get("system")?.(payload),
     removed: () => removed,
   };
 }
@@ -92,6 +95,7 @@ describe("connectLive", () => {
     const { rt } = setup();
     expect(rt.subscriptions).toEqual([
       { channel: expect.stringMatching(new RegExp(`^${SYNC_CHANNEL}-\\d+$`)), filter: null },
+      { channel: "", filter: {} }, // Realtime's system messages
       { channel: "", filter: { event: "UPDATE", schema: "public", table: "sync_state" } },
     ]);
   });
@@ -102,13 +106,43 @@ describe("connectLive", () => {
     expect(a).not.toBe(b);
   });
 
-  it("goes live, and reloads once for anything missed while connecting", () => {
+  it("goes live only when Realtime confirms database changes flow, and reloads for anything missed", () => {
     const { rt, statuses, onChange } = setup();
     expect(statuses).toEqual(["connecting"]);
     rt.status("SUBSCRIBED");
+    expect(statuses).toEqual(["connecting"]); // joined, but changes may not flow yet
+    rt.ready({ extension: "presence", status: "ok" });
+    rt.ready({ extension: "postgres_changes", status: "error" });
+    expect(statuses).toEqual(["connecting"]);
+    rt.ready();
     expect(statuses).toEqual(["connecting", "live"]);
     vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS);
+    expect(onChange).toHaveBeenCalledTimes(1); // the two reload reasons came together
+    rt.ready(); // a repeat changes nothing
+    vi.advanceTimersByTime(READY_FALLBACK_MS);
+    expect(statuses).toEqual(["connecting", "live"]);
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("a slow server: reloads on join, then again once changes flow", () => {
+    const { rt, statuses, onChange } = setup();
+    rt.status("SUBSCRIBED");
+    vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(2000);
+    rt.ready();
+    vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS);
+    expect(statuses.at(-1)).toBe("live");
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("a server that never confirms is trusted after a while", () => {
+    const { rt, statuses } = setup();
+    rt.status("SUBSCRIBED");
+    vi.advanceTimersByTime(READY_FALLBACK_MS - 1);
+    expect(statuses).toEqual(["connecting"]);
+    vi.advanceTimersByTime(1);
+    expect(statuses).toEqual(["connecting", "live"]);
   });
 
   it("a burst of change events becomes one reload", () => {
@@ -123,15 +157,23 @@ describe("connectLive", () => {
   it("shows reconnecting when the connection drops, and catches up when it is back", () => {
     const { rt, statuses, onChange } = setup();
     rt.status("SUBSCRIBED");
+    rt.ready();
     vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS);
     for (const s of ["CHANNEL_ERROR", "TIMED_OUT", "CLOSED"]) {
       rt.status(s);
       expect(statuses.at(-1)).toBe("reconnecting");
     }
     rt.status("SUBSCRIBED");
+    rt.ready();
     vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS);
     expect(statuses.at(-1)).toBe("live");
     expect(onChange).toHaveBeenCalledTimes(2);
+    // A drop while waiting for the confirmation cancels the fallback.
+    rt.status("CLOSED");
+    rt.status("SUBSCRIBED");
+    rt.status("TIMED_OUT");
+    vi.advanceTimersByTime(READY_FALLBACK_MS);
+    expect(statuses.at(-1)).toBe("reconnecting");
   });
 
   it("reloads on focus, back online, and when the tab becomes visible again", () => {
@@ -152,11 +194,13 @@ describe("connectLive", () => {
   it("stop() unsubscribes, removes listeners and ignores late events", async () => {
     const { rt, win, doc, statuses, onChange, conn } = setup();
     rt.event(); // pending reload at stop time
+    rt.status("SUBSCRIBED"); // and a pending fallback
     await conn.stop();
     await conn.stop(); // twice is harmless
     rt.status("SUBSCRIBED");
+    rt.ready();
     rt.event();
-    vi.advanceTimersByTime(RELOAD_DEBOUNCE_MS * 2);
+    vi.advanceTimersByTime(READY_FALLBACK_MS * 2);
     expect(onChange).not.toHaveBeenCalled();
     expect(rt.removed()).toBe(1);
     expect(win.count() + doc.count()).toBe(0);
