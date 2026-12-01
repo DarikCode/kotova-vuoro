@@ -41,8 +41,28 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto(await signInLink(email, before));
 }
 
+/**
+ * Waits until nothing is mid-animation. A dialog that is still fading in has
+ * half-transparent text, which an accessibility scan would wrongly report as
+ * low contrast (seen in WebKit).
+ */
+async function settle(page: Page): Promise<void> {
+  await page.waitForFunction(
+    () => {
+      if (document.getAnimations().some((a) => a.playState === "running")) return false;
+      return [...document.querySelectorAll<HTMLElement>('[role="dialog"]')].every((el) => {
+        const s = getComputedStyle(el);
+        return s.opacity === "1" && (s.filter === "none" || s.filter === "");
+      });
+    },
+    undefined,
+    { timeout: 5000 },
+  );
+}
+
 /** No WCAG A/AA violations on the current screen. */
 export async function expectAccessible(page: Page): Promise<void> {
+  await settle(page);
   const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
   expect(result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
 }
