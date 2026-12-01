@@ -66,6 +66,14 @@ export function isAbsent(data: DemoData, cleanerId: string): boolean {
   return data.absences.some((a) => a.cleanerId === cleanerId);
 }
 
+export type CheckInState = "none" | "in" | "out";
+
+/** "in" = the cleaner is there now (in progress), "out" = done. */
+export function checkInState(data: DemoData, visitId: string): CheckInState {
+  const c = data.checkIns.find((x) => x.visitId === visitId);
+  return !c ? "none" : c.checkedOut ? "out" : "in";
+}
+
 /** The cleaner's visits today, excluding one visit (the one being checked). */
 function otherVisits(data: DemoData, cleanerId: string, exceptVisitId: string): Visit[] {
   return data.visits.filter((v) => v.cleanerId === cleanerId && v.id !== exceptVisitId);
@@ -321,6 +329,13 @@ export type ActionError =
   | { code: "OUTSIDE_WORKDAY" }
   | { code: "IN_THE_PAST" }
   | { code: "ALREADY_STARTED" }
+  /** Check-in: the cleaner has been reported sick today. */
+  | { code: "ABSENT_TODAY" }
+  | { code: "ALREADY_CHECKED_IN" }
+  /** Check-in: she is still checked in to another visit. */
+  | { code: "OTHER_VISIT_OPEN" }
+  /** Check-out: there is no open check-in for this visit. */
+  | { code: "NOT_CHECKED_IN" }
   /** Server mode: the signed-in role may not do this. */
   | { code: "FORBIDDEN" }
   /** Server mode: the request did not get through (offline, server error). */
@@ -368,7 +383,8 @@ const ASSIGNABLE: VisitStatus[] = ["uncovered", "escalated"];
 /**
  * Marks a cleaner sick for the rest of today.
  * Visits that have not started become uncovered. A visit already in
- * progress is not reassigned automatically; it is flagged for the supervisor.
+ * progress (by the clock, or because she has checked in) is not reassigned
+ * automatically; it is flagged for the supervisor. A checked-out visit is done.
  * Reporting the same cleaner twice only adds a log entry.
  */
 export function reportSick(data: DemoData, cleanerId: string, reason?: string): ActionResult {
@@ -383,8 +399,10 @@ export function reportSick(data: DemoData, cleanerId: string, reason?: string): 
 
     for (const v of d.visits) {
       if (v.cleanerId !== cleanerId) continue;
-      if (visitEnd(v) <= d.nowMin) continue; // already done
-      if (v.startMin < d.nowMin) {
+      const checkIn = checkInState(d, v.id);
+      if (checkIn === "out") continue; // done
+      if (checkIn === "none" && visitEnd(v) <= d.nowMin) continue; // already done
+      if (checkIn === "in" || v.startMin < d.nowMin) {
         v.status = "warning";
         v.note = "started";
         addLog(d, { type: "started_flagged", visitId: v.id, cleanerId });
@@ -492,6 +510,37 @@ function addCustomerDraft(d: DemoData, visit: Visit, body: string): void {
 // ---------------------------------------------------------------------------
 // Queries
 // ---------------------------------------------------------------------------
+
+/** Statuses a cleaner may check in to (her own, still on the plan). */
+const CHECKABLE: VisitStatus[] = ["planned", "covered", "warning"];
+
+/**
+ * The cleaner arrives at one of her own visits. One visit at a time:
+ * she must check out of the previous one first. Same checks as check_in().
+ */
+export function checkIn(data: DemoData, visitId: string, cleanerId: string): ActionResult {
+  return act(data, (d) => {
+    const v = getVisitOrFail(d, visitId);
+    // Someone else's visit looks the same as a missing one (as on the server).
+    if (v.cleanerId !== cleanerId) fail({ code: "NOT_FOUND", id: visitId });
+    if (isAbsent(d, cleanerId)) fail({ code: "ABSENT_TODAY" });
+    if (!CHECKABLE.includes(v.status)) fail({ code: "NOT_ASSIGNABLE", status: v.status });
+    if (checkInState(d, visitId) !== "none") fail({ code: "ALREADY_CHECKED_IN" });
+    if (d.checkIns.some((c) => c.cleanerId === cleanerId && !c.checkedOut)) fail({ code: "OTHER_VISIT_OPEN" });
+    d.checkIns.push({ visitId, cleanerId, checkedOut: false });
+    addLog(d, { type: "check_in", visitId, cleanerId });
+  });
+}
+
+/** The cleaner leaves: the visit is done. */
+export function checkOut(data: DemoData, visitId: string, cleanerId: string): ActionResult {
+  return act(data, (d) => {
+    const c = d.checkIns.find((x) => x.visitId === visitId && x.cleanerId === cleanerId);
+    if (!c || c.checkedOut) fail({ code: "NOT_CHECKED_IN" });
+    c.checkedOut = true;
+    addLog(d, { type: "check_out", visitId, cleanerId });
+  });
+}
 
 export type Summary = Record<VisitStatus, number>;
 

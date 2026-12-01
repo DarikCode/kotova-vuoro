@@ -39,7 +39,7 @@ export function Timeline({ board, onReportSick }: { board: BoardModel; onReportS
           <motion.li
             key={row.cleaner.id}
             layout="position"
-            className={cn("grid grid-cols-[15rem_1fr] border-b last:border-b-0", row.sick && "bg-danger-soft/40")}
+            className={cn("grid grid-cols-[15rem_1fr] border-b last:border-b-0", row.sick && "sick-pulse bg-danger-soft/40")}
           >
             <div className="flex items-center gap-1 border-r py-1 pl-1 pr-3">
               <CleanerMenu cleaner={row.cleaner} sick={row.sick} onReportSick={onReportSick} />

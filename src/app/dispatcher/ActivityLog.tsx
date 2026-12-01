@@ -2,6 +2,8 @@ import {
   AlertTriangle,
   ArrowRight,
   CalendarArrowUp,
+  CircleCheck,
+  CirclePlay,
   Clock,
   Info,
   ShieldAlert,
@@ -22,6 +24,8 @@ const ICONS: Record<LogType, { icon: LucideIcon; tone: string }> = {
   move_day: { icon: CalendarArrowUp, tone: "text-muted" },
   escalate: { icon: ShieldAlert, tone: "text-warning" },
   started_flagged: { icon: AlertTriangle, tone: "text-warning" },
+  check_in: { icon: CirclePlay, tone: "text-brand-2" },
+  check_out: { icon: CircleCheck, tone: "text-accent-strong" },
 };
 
 /** What happened, newest first. Free text (override reasons) is plain text, never HTML. */

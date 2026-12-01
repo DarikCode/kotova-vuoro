@@ -3,7 +3,15 @@
  * into rows and timeline positions, so the React components stay simple
  * and the layout maths is unit-tested.
  */
-import { isAbsent, plannedMinutesToday, summary, uncoveredVisits, type Summary } from "@/lib/logic";
+import {
+  checkInState,
+  isAbsent,
+  plannedMinutesToday,
+  summary,
+  uncoveredVisits,
+  type CheckInState,
+  type Summary,
+} from "@/lib/logic";
 import { WORKDAY_END_MIN, WORKDAY_START_MIN } from "@/lib/seed";
 import { formatTime, visitEnd } from "@/lib/time";
 import type { Cleaner, Customer, DemoData, Visit } from "@/lib/types";
@@ -22,6 +30,8 @@ export interface VisitView {
   widthPct: number;
   /** Cleaner who had the visit before (shown on uncovered visits). */
   originalCleanerName?: string;
+  /** "in" = the cleaner has checked in (in progress), "out" = done. */
+  checkIn: CheckInState;
 }
 
 export interface CleanerRow {
@@ -65,6 +75,7 @@ export function visitView(data: DemoData, visit: Visit): VisitView {
     districtName: data.districts.find((d) => d.id === visit.district)?.name ?? visit.district,
     timeRange: `${formatTime(visit.startMin)}–${formatTime(visitEnd(visit))}`,
     ...timelinePosition(visit.startMin, visit.durationMin),
+    checkIn: checkInState(data, visit.id),
     ...(original ? { originalCleanerName: original.name } : {}),
   };
 }

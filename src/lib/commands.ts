@@ -5,6 +5,8 @@
  */
 import {
   assignVisit,
+  checkIn,
+  checkOut,
   escalateVisit,
   moveToAnotherDay,
   reportSick,
@@ -18,7 +20,9 @@ export type Command =
   | { type: "assign"; visitId: string; cleanerId: string; overrideReason?: string; lang: Lang }
   | { type: "shift"; visitId: string; startMin: number; lang: Lang }
   | { type: "moveDay"; visitId: string; lang: Lang }
-  | { type: "escalate"; visitId: string; note?: string };
+  | { type: "escalate"; visitId: string; note?: string }
+  | { type: "checkIn"; visitId: string; cleanerId: string }
+  | { type: "checkOut"; visitId: string; cleanerId: string };
 
 export function applyCommand(data: DemoData, cmd: Command): ActionResult {
   switch (cmd.type) {
@@ -35,5 +39,9 @@ export function applyCommand(data: DemoData, cmd: Command): ActionResult {
       return moveToAnotherDay(data, cmd.visitId, { lang: cmd.lang });
     case "escalate":
       return escalateVisit(data, cmd.visitId, cmd.note);
+    case "checkIn":
+      return checkIn(data, cmd.visitId, cmd.cleanerId);
+    case "checkOut":
+      return checkOut(data, cmd.visitId, cmd.cleanerId);
   }
 }

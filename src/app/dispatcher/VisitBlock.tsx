@@ -1,4 +1,4 @@
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CircleCheck, CirclePlay } from "lucide-react";
 import { motion } from "motion/react";
 import { useSkillText } from "@/app/dispatcher/SkillList";
 import { useI18n } from "@/i18n/useI18n";
@@ -29,6 +29,7 @@ export function VisitBlock({ view, variant }: { view: VisitView; variant: "timel
     status: t(`status.${visit.status}`),
   });
   const details = [label, t("visit.skills", { skills: skillText(visit.requiredSkills) })];
+  if (view.checkIn !== "none") details.push(t(`checkin.${view.checkIn}`));
   if (visit.overrideReason) details.push(t("visit.override", { reason: visit.overrideReason }));
 
   return (
@@ -51,12 +52,16 @@ export function VisitBlock({ view, variant }: { view: VisitView; variant: "timel
         <div className="flex items-center gap-1 truncate text-xs font-semibold tabular-nums">
           {visit.status === "warning" && <AlertTriangle aria-hidden="true" className="size-3 shrink-0" />}
           {timeRange}
+          {view.checkIn === "in" && <CirclePlay aria-hidden="true" className="size-3 shrink-0 text-brand-2" />}
+          {view.checkIn === "out" && <CircleCheck aria-hidden="true" className="size-3 shrink-0 text-accent-strong" />}
         </div>
         <div className="truncate text-xs text-text">{customer.name}</div>
         {variant === "card" && <div className="truncate text-xs text-muted">{districtName}</div>}
       </div>
       {variant === "card" && (
-        <span className="shrink-0 text-xs font-medium">{t(`status.${visit.status}`)}</span>
+        <span className="shrink-0 text-xs font-medium">
+          {view.checkIn === "none" ? t(`status.${visit.status}`) : t(`checkin.${view.checkIn}`)}
+        </span>
       )}
     </motion.div>
   );

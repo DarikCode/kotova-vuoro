@@ -49,6 +49,13 @@ export function StaffOnly({ children }: { children: ReactNode }) {
   return <Navigate to="/siivooja" replace />;
 }
 
+/** The cleaner app: cleaners, or anyone in local mode (with a picker). Staff go to the board. */
+export function CleanerOnly({ children }: { children: ReactNode }) {
+  const session = useSession();
+  if (session.status === "signedIn" && session.profile.role !== "cleaner") return <Navigate to="/tyonjohto" replace />;
+  return <>{children}</>;
+}
+
 /** Signed-in users land on their role's start page instead of the intro page. */
 export function RoleHome({ children }: { children: ReactNode }) {
   const session = useSession();

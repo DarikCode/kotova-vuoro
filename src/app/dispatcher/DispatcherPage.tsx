@@ -1,5 +1,5 @@
 import { LayoutGroup, MotionConfig } from "motion/react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppState } from "@/app/appStore";
 import { ActivityLog } from "@/app/dispatcher/ActivityLog";
 import { CleanerCards } from "@/app/dispatcher/CleanerCards";
@@ -10,7 +10,9 @@ import { Timeline } from "@/app/dispatcher/Timeline";
 import { TryGuide } from "@/app/dispatcher/TryGuide";
 import { Toolbar } from "@/app/dispatcher/Toolbar";
 import { UncoveredLane } from "@/app/dispatcher/UncoveredLane";
+import { showToast } from "@/components/Toast";
 import { useMediaQuery } from "@/hooks/use-media-query";
+import { useI18n } from "@/i18n/useI18n";
 import { buildBoard } from "@/lib/board";
 import { uncoveredVisits } from "@/lib/logic";
 import { appStore } from "@/app/appStore";
@@ -26,6 +28,22 @@ export function DispatcherPage() {
   // Render only one layout: both use the same Motion layoutIds for the
   // slide animation, and two mounted copies would hide each other.
   const wide = useMediaQuery("(min-width: 768px)");
+  const { t } = useI18n();
+
+  // A sick report made somewhere else (a cleaner's phone, another
+  // dispatcher) arrives live: say so, since nobody here clicked anything.
+  const knownAbsences = useRef(new Set(data.absences.map((a) => a.cleanerId)));
+  useEffect(() => {
+    for (const a of data.absences) {
+      if (knownAbsences.current.has(a.cleanerId)) continue;
+      if (a.cleanerId !== sickFor?.id) {
+        const name = data.cleaners.find((c) => c.id === a.cleanerId)?.name ?? "";
+        const count = data.visits.filter((v) => v.originalCleanerId === a.cleanerId && v.status === "uncovered").length;
+        showToast(t("live.sickReported", { name, count }));
+      }
+    }
+    knownAbsences.current = new Set(data.absences.map((a) => a.cleanerId));
+  }, [data, sickFor, t]);
 
   return (
     // reducedMotion="user": no sliding when the OS asks for reduced motion.

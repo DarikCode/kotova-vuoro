@@ -1,6 +1,7 @@
 import { Undo2 } from "lucide-react";
 import { appStore } from "@/app/appStore";
 import { SlidingNumber } from "@/components/animate-ui/primitives/texts/sliding-number";
+import { LiveBadge } from "@/components/LiveBadge";
 import { showToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { formatDate } from "@/i18n";
@@ -32,7 +33,10 @@ export function Toolbar({ data, counts, canUndo }: { data: DemoData; counts: Sum
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="m-0 text-3xl font-extrabold text-brand">{t("board.title")}</h1>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="m-0 text-3xl font-extrabold text-brand">{t("board.title")}</h1>
+          <LiveBadge />
+        </div>
         <p className="m-0 text-sm text-muted">
           {t("board.subtitle", { date: formatDate(data.date, lang), time: formatTime(data.nowMin) })}
         </p>

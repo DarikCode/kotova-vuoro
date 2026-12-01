@@ -16,10 +16,13 @@ import type { Store, StoreState } from "@/lib/store";
 export interface RemoteStore extends Store {
   /** (Re)loads everything the signed-in user may read. */
   load(): Promise<void>;
+  /** Forgets the loaded data (on sign-out), so the next user never sees it. */
+  clear(): void;
 }
 
 export function createRemoteStore(client: SupabaseClient): RemoteStore {
-  let state: StoreState = { data: createDemoData(), canUndo: false, persisted: true, mode: "remote", status: "loading" };
+  const initial = (): StoreState => ({ data: createDemoData(), canUndo: false, persisted: true, mode: "remote", status: "loading" });
+  let state: StoreState = initial();
   const listeners = new Set<() => void>();
   const set = (patch: Partial<StoreState>) => {
     state = { ...state, ...patch };
@@ -47,22 +50,30 @@ export function createRemoteStore(client: SupabaseClient): RemoteStore {
       client.from("absences").select("*"),
       client.from("activity_log").select("id, at_min, type, visit_id, cleaner_id, text"),
       client.from("outbox").select("id, kind, visit_id, recipient_name, phone, body, at_min"),
+      client.from("check_ins").select("visit_id, cleaner_id, out_at"),
     ]);
     const failed = all.find((r) => r.error);
     if (failed?.error) throw failed.error;
-    const [meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox] =
+    const [meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns] =
       all.map((r) => r.data);
     return {
-      meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox,
+      meta, districts, travel, cleaners, cleanerContacts, customers, customerContacts, visits, absences, log, outbox, checkIns,
     } as unknown as Rows;
   }
 
-  async function reload(): Promise<void> {
+  /**
+   * Resolves false when the server couldn't be reached. A screen that has
+   * already loaded keeps showing its data (a live reload on a flaky phone
+   * network must not blank the page); only the first load shows the error.
+   */
+  async function reload(): Promise<boolean> {
     try {
       const [rows, undo] = await Promise.all([fetchRows(), client.rpc("can_undo")]);
       set({ data: rowsToDemoData(rows), canUndo: undo.data === true, status: "ready" });
+      return true;
     } catch {
-      set({ status: "error" });
+      if (state.status !== "ready") set({ status: "error" });
+      return false;
     }
   }
 
@@ -72,7 +83,8 @@ export function createRemoteStore(client: SupabaseClient): RemoteStore {
       listeners.add(listener);
       return () => listeners.delete(listener);
     },
-    load: () => serial(reload),
+    load: () => serial(reload).then(() => undefined),
+    clear: () => set(initial()),
 
     dispatch: (cmd: Command) =>
       serial(async (): Promise<ActionResult> => {
@@ -83,10 +95,10 @@ export function createRemoteStore(client: SupabaseClient): RemoteStore {
         set({ data: local.data }); // optimistic
         const { fn, args } = commandToRpc(cmd, local.data);
         const { error } = await client.rpc(fn, args);
-        await reload();
+        const fresh = await reload();
 
         if (!error) return { ok: true, data: state.data };
-        if (state.status === "error") set({ data: before, status: "ready" });
+        if (!fresh) set({ data: before, status: "ready" }); // drop the optimistic change
 
         // Explain with fresh data when possible (e.g. someone else covered it first).
         const again = applyCommand(state.data, cmd);

@@ -30,12 +30,14 @@ function toRows(d: DemoData): Rows {
     absences: d.absences.map((a) => ({ cleaner_id: a.cleanerId, reason: a.reason ?? null, at_min: a.atMin })),
     log: d.log.map((l, i) => ({ id: d.log.length - i, at_min: l.atMin, type: l.type, visit_id: l.visitId ?? null, cleaner_id: l.cleanerId ?? null, text: l.text ?? null })),
     outbox: d.outbox.map((o, i) => ({ id: d.outbox.length - i, kind: o.kind, visit_id: o.visitId, recipient_name: o.recipientName, phone: o.phone, body: o.body, at_min: o.atMin })),
+    checkIns: d.checkIns.map((c) => ({ visit_id: c.visitId, cleaner_id: c.cleanerId, out_at: c.checkedOut ? "2026-12-01T09:40:00Z" : null })),
   };
 }
 
 const TABLE: Record<string, keyof Rows> = {
   demo_meta: "meta", districts: "districts", travel_times: "travel", cleaners: "cleaners", cleaner_contacts: "cleanerContacts",
   customers: "customers", customer_contacts: "customerContacts", visits: "visits", absences: "absences", activity_log: "log", outbox: "outbox",
+  check_ins: "checkIns",
 };
 
 /** Minimal stand-in for the Supabase client: serves rows, scripted RPC answers. */
@@ -61,6 +63,17 @@ describe("rowsToDemoData", () => {
     expect(rowsToDemoData(toRows(withExtras.data))).toEqual(withExtras.data);
   });
 
+  it("maps check-ins: open (in progress) and checked out (done)", () => {
+    const d = { ...createDemoData(), checkIns: [
+      { visitId: "v-07", cleanerId: "c-leena", checkedOut: true },
+      { visitId: "v-05", cleanerId: "c-mikko", checkedOut: false },
+    ] };
+    expect(rowsToDemoData(toRows(d)).checkIns).toEqual([
+      { visitId: "v-05", cleanerId: "c-mikko", checkedOut: false },
+      { visitId: "v-07", cleanerId: "c-leena", checkedOut: true },
+    ]);
+  });
+
   it("leaves phone numbers empty when the role can't read contacts", () => {
     const rows = { ...toRows(createDemoData()), cleanerContacts: [], customerContacts: [] };
     const d = rowsToDemoData(rows);
@@ -79,6 +92,15 @@ describe("commandToRpc", () => {
     [{ type: "moveDay", visitId: "v-02", lang: "en" }, "move_visit_to_another_day", { p_visit_id: "v-02" }],
     [{ type: "escalate", visitId: "v-02", note: " soita " }, "escalate_visit", { p_visit_id: "v-02", p_note: "soita" }],
   ];
+
+  it("check-in and check-out send only the visit: the server takes the cleaner from the login", () => {
+    expect(commandToRpc({ type: "checkIn", visitId: "v-05", cleanerId: "c-mikko" }, createDemoData())).toEqual({
+      fn: "check_in", args: { p_visit_id: "v-05" },
+    });
+    expect(commandToRpc({ type: "checkOut", visitId: "v-05", cleanerId: "c-mikko" }, createDemoData())).toEqual({
+      fn: "check_out", args: { p_visit_id: "v-05" },
+    });
+  });
 
   it.each(cases)("%o -> %s", (cmd, fn, args) => {
     const after = applyCommand(cmd.type === "reportSick" ? createDemoData() : sick.data, cmd);
@@ -101,6 +123,8 @@ describe("serverErrorCode", () => {
     ["RULE_BLOCKED", "RULE_BLOCKED"],
     ["FORBIDDEN", "FORBIDDEN"],
     ["NOT_ASSIGNABLE", "NOT_ASSIGNABLE"],
+    ["OTHER_VISIT_OPEN", "OTHER_VISIT_OPEN"],
+    ["ABSENT_TODAY", "ABSENT_TODAY"],
     ["permission denied for table visits", null],
     [undefined, null],
   ])("%s -> %s", (message, code) => {
@@ -123,6 +147,8 @@ describe("remote store error handling (fake client)", () => {
     ["RULE_BLOCKED", "RULE_BLOCKED"],
     ["NOT_FOUND", "NOT_FOUND"],
     ["NOT_ASSIGNABLE", "NOT_ASSIGNABLE"],
+    ["OTHER_VISIT_OPEN", "OTHER_VISIT_OPEN"],
+    ["ABSENT_TODAY", "ABSENT_TODAY"],
     ["IN_THE_PAST", "IN_THE_PAST"],
     ["fetch failed", "NETWORK"],
   ])("server says %s -> %s, and the screen shows the server's state", async (message, code) => {
@@ -156,14 +182,52 @@ describe("remote store error handling (fake client)", () => {
     expect(store.getState().data.visits.find((v) => v.id === "v-01")?.cleanerId).toBe("c-elina");
   });
 
-  it("reports a load failure and keeps the previous data", async () => {
-    let fail = false;
+  it("shows an error only when the first load fails", async () => {
+    let fail = true;
     const store = createRemoteStore(fakeClient({ rows: () => toRows(createDemoData()), failLoad: () => fail }));
     await store.load();
+    expect(store.getState().status).toBe("error");
+    fail = false;
+    await store.load();
     expect(store.getState().status).toBe("ready");
+  });
+
+  it("a failed reload later (flaky phone network) keeps the screen and its data", async () => {
+    let fail = false;
+    let server = createDemoData();
+    const store = createRemoteStore(fakeClient({ rows: () => toRows(server), failLoad: () => fail }));
+    await store.load();
+    const sick = reportSick(server, "c-aino");
+    if (!sick.ok) throw new Error("setup");
+    server = sick.data;
+    await store.load();
     fail = true;
     await store.load();
-    expect(store.getState().status).toBe("error");
+    expect(store.getState().status).toBe("ready");
+    expect(summary(store.getState().data).uncovered).toBe(4);
+  });
+
+  it("drops the optimistic change when the action fails and the reload fails too", async () => {
+    let fail = false;
+    const store = createRemoteStore(
+      fakeClient({ rows: () => toRows(createDemoData()), failLoad: () => fail, rpc: () => ((fail = true), { error: { message: "fetch failed" } }) }),
+    );
+    await store.load();
+    const r = await store.dispatch({ type: "reportSick", cleanerId: "c-aino" });
+    expect(r).toMatchObject({ ok: false, error: { code: "NETWORK" } });
+    expect(store.getState().status).toBe("ready");
+    expect(store.getState().data.absences).toEqual([]);
+  });
+
+  it("clear() forgets the loaded data (sign-out)", async () => {
+    const sick = reportSick(createDemoData(), "c-aino");
+    if (!sick.ok) throw new Error("setup");
+    const store = createRemoteStore(fakeClient({ rows: () => toRows(sick.data) }));
+    await store.load();
+    expect(store.getState().data.absences).toHaveLength(1);
+    store.clear();
+    expect(store.getState().status).toBe("loading");
+    expect(store.getState().data.absences).toEqual([]);
   });
 
   it("undo and reset call the server and reload", async () => {

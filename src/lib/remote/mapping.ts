@@ -51,6 +51,7 @@ export interface Rows {
   absences: { cleaner_id: string; reason: string | null; at_min: number }[];
   log: { id: number; at_min: number; type: string; visit_id: string | null; cleaner_id: string | null; text: string | null }[];
   outbox: { id: number; kind: string; visit_id: string; recipient_name: string; phone: string; body: string; at_min: number }[];
+  checkIns: { visit_id: string; cleaner_id: string; out_at: string | null }[];
 }
 
 const opt = <K extends string, V>(key: K, value: V | null | undefined) =>
@@ -136,6 +137,9 @@ export function rowsToDemoData(r: Rows): DemoData {
           atMin: o.at_min,
         }),
       ),
+    checkIns: r.checkIns
+      .map((c) => ({ visitId: c.visit_id, cleanerId: c.cleaner_id, checkedOut: c.out_at !== null }))
+      .sort((a, b) => a.visitId.localeCompare(b.visitId)),
   };
 }
 
@@ -173,6 +177,11 @@ export function commandToRpc(cmd: Command, after: DemoData): RpcCall {
       return { fn: "move_visit_to_another_day", args: { p_visit_id: cmd.visitId, p_customer_body: newestDraft(cmd.visitId) } };
     case "escalate":
       return { fn: "escalate_visit", args: { p_visit_id: cmd.visitId, p_note: cmd.note?.trim() || null } };
+    // The server takes the cleaner from the login, never from the request.
+    case "checkIn":
+      return { fn: "check_in", args: { p_visit_id: cmd.visitId } };
+    case "checkOut":
+      return { fn: "check_out", args: { p_visit_id: cmd.visitId } };
   }
 }
 
@@ -184,6 +193,10 @@ const KNOWN: ActionError["code"][] = [
   "OUTSIDE_WORKDAY",
   "IN_THE_PAST",
   "ALREADY_STARTED",
+  "ABSENT_TODAY",
+  "ALREADY_CHECKED_IN",
+  "OTHER_VISIT_OPEN",
+  "NOT_CHECKED_IN",
 ];
 
 /** Server error message (a code raised by the SQL functions) -> code, or null if unknown. */

@@ -4,6 +4,7 @@
  */
 import { useSyncExternalStore } from "react";
 import { remoteStore } from "@/app/appStore";
+import { startLive, stopLive } from "@/app/live";
 import type { Role } from "@/lib/demoAccounts";
 import { supabase } from "@/lib/remote/client";
 
@@ -35,11 +36,16 @@ async function loadProfile(userId: string): Promise<void> {
   }
   set({ status: "signedIn", profile: { role: data.role as Role, displayName: data.display_name, cleanerId: data.cleaner_id } });
   await remoteStore?.load();
+  startLive();
 }
 
 if (supabase) {
   supabase.auth.onAuthStateChange((event, s) => {
-    if (!s?.user) set({ status: "signedOut" });
+    if (!s?.user) {
+      void stopLive();
+      remoteStore?.clear();
+      set({ status: "signedOut" });
+    }
     // Defer: Supabase recommends not awaiting other calls inside this callback.
     else if (event === "INITIAL_SESSION" || event === "SIGNED_IN") setTimeout(() => void loadProfile(s.user.id), 0);
   });

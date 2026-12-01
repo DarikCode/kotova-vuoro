@@ -16,7 +16,7 @@ export function CleanerCards({ board, onReportSick }: { board: BoardModel; onRep
         <motion.li
           key={row.cleaner.id}
           layout="position"
-          className={cn("rounded-lg border bg-bg p-2", row.sick && "bg-danger-soft/40")}
+          className={cn("rounded-lg border bg-bg p-2", row.sick && "sick-pulse bg-danger-soft/40")}
         >
           <div className="flex items-center gap-1">
             <CleanerMenu cleaner={row.cleaner} sick={row.sick} onReportSick={onReportSick} />

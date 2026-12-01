@@ -85,7 +85,17 @@ export type LogType =
   | "shift"
   | "move_day"
   | "escalate"
-  | "started_flagged";
+  | "started_flagged"
+  | "check_in"
+  | "check_out";
+
+/** A cleaner's arrival at (and departure from) one of her visits. */
+export interface CheckIn {
+  visitId: string;
+  cleanerId: string;
+  /** True once she has checked out: the visit is done. */
+  checkedOut: boolean;
+}
 
 export interface LogEntry {
   id: string;
@@ -121,4 +131,5 @@ export interface DemoData {
   absences: Absence[];
   log: LogEntry[];
   outbox: Draft[];
+  checkIns: CheckIn[];
 }
