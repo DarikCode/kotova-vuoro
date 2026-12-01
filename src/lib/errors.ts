@@ -12,6 +12,8 @@ export const ERROR_CODES = [
   "invalid_roles",
   "last_owner",
   "invalid_time_zone",
+  "invalid_input",
+  "duplicate",
   "not_invited",
   "rate_limited",
   "network",
@@ -30,6 +32,8 @@ export function errorCode(error: unknown): ErrorCode {
   const e = error as ErrorLike;
   const message = typeof e.message === "string" ? e.message : "";
   if ((ERROR_CODES as readonly string[]).includes(message)) return message as ErrorCode;
+  if (e.code === "23505") return "duplicate";
+  if (e.code === "23514" || e.code === "22P02") return "invalid_input";
   if (e.status === 403 && /not been invited/i.test(message)) return "not_invited";
   if (e.status === 429 || e.code === "over_email_send_rate_limit" || /rate limit/i.test(message)) return "rate_limited";
   if (/failed to fetch|networkerror|load failed/i.test(message)) return "network";

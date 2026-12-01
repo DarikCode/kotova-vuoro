@@ -1,8 +1,9 @@
-import { Building2, CalendarDays, Check, ChevronRight, Users } from "lucide-react";
+import { Building2, CalendarDays, Check, ChevronRight, MapPin, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Link } from "react-router";
 import { useMembers } from "@/app/data";
 import { useReadySession } from "@/app/session";
+import { useAreas, useCustomers, useSkills } from "@/app/setupData";
 import { Chip } from "@/components/ui/badge";
 import { Group, LargeTitle, SectionHeader } from "@/components/ui/card";
 import { useI18n } from "@/i18n/useI18n";
@@ -27,6 +28,10 @@ export function TodayPage() {
   const s = useReadySession();
   const { company } = s.current;
   const members = useMembers(company.id);
+  const areas = useAreas(company.id);
+  const skills = useSkills(company.id);
+  const customers = useCustomers(company.id);
+  const activeCustomers = (customers.data ?? []).filter((c) => !c.archivedAt).length;
   const now = new Date();
   const today = localDate(now, company.timeZone);
   const people = members.data?.length ?? 0;
@@ -46,7 +51,20 @@ export function TodayPage() {
       done: people > 1,
       to: "/people",
     },
-    { icon: Building2, title: t("today.stepCustomers"), detail: null, done: false, to: null, phase: 1 },
+    {
+      icon: MapPin,
+      title: t("today.stepAreas"),
+      detail: areas.data && skills.data ? t("today.stepAreasDone", { areas: areas.data.length, skills: skills.data.length }) : null,
+      done: (areas.data?.length ?? 0) > 0 && (skills.data?.length ?? 0) > 0,
+      to: "/settings?tab=areas",
+    },
+    {
+      icon: Building2,
+      title: t("today.stepCustomers"),
+      detail: customers.data ? t("today.stepCustomersDone", { count: activeCustomers }) : null,
+      done: activeCustomers > 0,
+      to: "/customers",
+    },
     { icon: CalendarDays, title: t("today.stepSchedule"), detail: null, done: false, to: null, phase: 1 },
   ];
 

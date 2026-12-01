@@ -13,6 +13,19 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   );
 }
 
+export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      rows={3}
+      className={cn(
+        "w-full resize-y rounded-xl border-0 bg-bg px-3.5 py-2.5 text-[15px] text-text shadow-group outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)] aria-invalid:shadow-[0_0_0_2px_var(--danger)] disabled:opacity-60",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function Select({ className, ...props }: React.ComponentProps<"select">) {
   return (
     <select

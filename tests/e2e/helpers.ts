@@ -36,9 +36,22 @@ export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Sähköpostiosoite").fill(email);
   const before = await lastMessageId(email);
-  await page.getByRole("button", { name: "Lähetä kirjautumislinkki" }).click();
-  await expect(page.getByRole("heading", { name: "Katso sähköpostisi" })).toBeVisible();
+  const sent = page.getByRole("heading", { name: "Katso sähköpostisi" });
+  // The same address may ask for a new link only once a second; tests that
+  // sign in back to back wait and ask again, as a person would.
+  for (let attempt = 0; attempt < 4; attempt++) {
+    await page.getByRole("button", { name: "Lähetä kirjautumislinkki" }).click();
+    const ok = await sent
+      .waitFor({ state: "visible", timeout: 2500 })
+      .then(() => true)
+      .catch(() => false);
+    if (ok) break;
+    await page.waitForTimeout(1200);
+  }
+  await expect(sent).toBeVisible();
   await page.goto(await signInLink(email, before));
+  // Wait until the link has been exchanged for a session and the app moved on.
+  await page.waitForURL((url) => !url.pathname.startsWith("/auth/") && !url.pathname.startsWith("/login"));
 }
 
 /**

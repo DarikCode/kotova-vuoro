@@ -6,13 +6,15 @@ Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring vis
 - UI design: see the "Vuorokone UI Design" canvas; the rules are in [DESIGN.md](DESIGN.md)
 - Grew out of the demo at DarikCode/kotova-vuorodemo (that repo stays as it is)
 
-**Status:** Phase 0 (foundation) of 5. Companies, roles, invitations, email sign-in links, the office app shell and the cleaner phone shell work. The schedule itself arrives in Phase 1.
+**Status:** Phase 1 in progress. Phase 0 (foundation) is done; Phase 1 slice 1 adds the setup data planning needs. Recurring visits and the week board come next.
 
 ## What works now
 
 - **Sign in with an email link.** No passwords. Only invited addresses can create an account (enforced by an auth hook in the database).
 - **People.** Owners and admins invite people with roles (owner, admin, dispatcher, supervisor, cleaner), change roles and remove members. A company always keeps at least one owner; only owners can make owners.
-- **Company settings.** Name, time zone and default language, plus a log of recent changes.
+- **Company settings.** Name, time zone and default language, areas, skills, the travel-time grid between areas, and a log of recent changes.
+- **Cleaner details.** Home area, skills, weekly and daily hour limits, preferred hours, employment dates.
+- **Customers and sites.** Search, archive and restore; each site has its area, usual duration, start window, required skills, preferred and blocked cleaners, and door codes visible to planners only.
 - **Two apps in one.** Office staff get the desktop app; someone who is only a cleaner lands in the phone app.
 - **Finnish and English**, accessible (WCAG 2.1 AA, checked automatically), real dates in the company's time zone, safe across daylight-saving changes.
 

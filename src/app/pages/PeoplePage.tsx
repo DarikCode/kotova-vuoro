@@ -1,5 +1,6 @@
 import { Copy, Ellipsis, Plus, Trash2, UserCog } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import {
   useInvitations,
   useInviteMember,
@@ -88,14 +89,16 @@ export function PeoplePage() {
             const isMe = m.userId === s.profile.id;
             return (
               <GroupRow key={m.userId}>
-                <Avatar name={m.displayName} size={40} />
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-semibold">
-                    {m.displayName}
-                    {isMe ? <span className="font-normal text-muted"> · {t("people.you")}</span> : null}
-                  </div>
-                  <div className="truncate text-[13px] text-muted">{m.email}</div>
-                </div>
+                <Link to={`/people/${m.userId}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-text no-underline hover:opacity-80">
+                  <Avatar name={m.displayName} size={40} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-semibold">
+                      {m.displayName}
+                      {isMe ? <span className="font-normal text-muted"> · {t("people.you")}</span> : null}
+                    </span>
+                    <span className="block truncate text-[13px] text-muted">{m.email}</span>
+                  </span>
+                </Link>
                 <div className="hidden flex-wrap justify-end gap-1.5 sm:flex">
                   {m.roles.map((r) => (
                     <Chip key={r} tone={r === "owner" || r === "admin" ? "accent" : "neutral"}>

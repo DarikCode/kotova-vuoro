@@ -18,6 +18,7 @@ import {
   canEditCompany,
   canManageMember,
   canManagePeople,
+  canPlan,
   canReadActivity,
   homePath,
   isOfficeUser,
@@ -50,6 +51,8 @@ describe("roles", () => {
     expect(canEditCompany(["cleaner"])).toBe(false);
     expect(canReadActivity(["supervisor"])).toBe(true);
     expect(canReadActivity(["dispatcher"])).toBe(false);
+    expect(canPlan(["dispatcher"])).toBe(true);
+    expect(canPlan(["supervisor", "cleaner"])).toBe(false);
   });
 
   it("only owners hand out the owner role, and admins can't touch owners", () => {
@@ -91,6 +94,8 @@ describe("errors", () => {
     [{ code: "over_email_send_rate_limit", message: "x" }, "rate_limited"],
     [{ message: "email rate limit exceeded" }, "rate_limited"],
     [new TypeError("Failed to fetch"), "network"],
+    [{ code: "23505", message: "duplicate key value violates unique constraint" }, "duplicate"],
+    [{ code: "23514", message: "violates check constraint" }, "invalid_input"],
     [{ message: "duplicate key value violates unique constraint" }, "unknown"],
     [null, "unknown"],
     ["oops", "unknown"],
