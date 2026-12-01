@@ -1,39 +1,66 @@
 # Vuorokone
 
-Demo siivousyrityksen työnjohdolle: kun siivooja sairastuu aamulla, Vuorokone näyttää heti kattamatta jääneet käynnit ja ehdottaa sääntöjen mukaiset sijaiset perusteluineen.
+Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring visits, cover a sick cleaner's visits in minutes with rule-checked replacements, and keep cleaners' phones and the office in sync. Free to use and free to run.
 
-> **Demoympäristö.** Kaikki nimet, asiakkaat ja tiedot ovat keksittyjä. Sovellus ei ole yhteydessä Kotova Oy:n tai minkään muun yrityksen järjestelmiin, eikä se lähetä viestejä. Ei Kotova Oy:n virallinen palvelu.
+- Product plan: see the "Vuorokone for Kotova Oy — Product Plan" document
+- UI design: see the "Vuorokone UI Design" canvas; the rules are in [DESIGN.md](DESIGN.md)
+- Grew out of the demo at DarikCode/kotova-vuorodemo (that repo stays as it is)
 
-**Tila:** rakenteilla (vaihe 1/14: projektipohja valmis).
+**Status:** Phase 0 (foundation) of 5. Companies, roles, invitations, email sign-in links, the office app shell and the cleaner phone shell work. The schedule itself arrives in Phase 1.
 
-- Demo: _lisätään julkaisun jälkeen_
-- Demotunnukset: _lisätään vaiheessa 8_
+## What works now
 
-## Käynnistys
+- **Sign in with an email link.** No passwords. Only invited addresses can create an account (enforced by an auth hook in the database).
+- **People.** Owners and admins invite people with roles (owner, admin, dispatcher, supervisor, cleaner), change roles and remove members. A company always keeps at least one owner; only owners can make owners.
+- **Company settings.** Name, time zone and default language, plus a log of recent changes.
+- **Two apps in one.** Office staff get the desktop app; someone who is only a cleaner lands in the phone app.
+- **Finnish and English**, accessible (WCAG 2.1 AA, checked automatically), real dates in the company's time zone, safe across daylight-saving changes.
 
-Vaatii Node.js 22.12+ (suositus 24).
+## Run it locally
+
+Needs Node.js 22.12+ and Docker.
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
+npm run db:start      # local Supabase on ports 55321–55324 (separate from the demo's)
+cp .env.example .env.development.local   # then paste the publishable key `db:start` printed
+npm run dev           # http://localhost:5174
 ```
 
-## Testit
+Sign in with one of the seeded test addresses (`supabase/seed.sql`):
+
+| Address | Roles |
+| --- | --- |
+| owner@vuorokone.example | owner, admin, dispatcher |
+| supervisor@vuorokone.example | supervisor |
+| aino@vuorokone.example | cleaner |
+
+Nothing is really emailed locally: the sign-in link lands in the test inbox at http://127.0.0.1:55324, or print it with `npm run dev:link -- owner@vuorokone.example`. Open the link in the same browser that asked for it.
+
+## Tests
 
 ```bash
-npm test           # yksikkötestit (Vitest)
-npm run typecheck  # TypeScript-tarkistus
-npm run build      # tuotantoversio kansioon dist/
+npm run typecheck
+npm run test:coverage   # unit tests (rules engine, dates, roles, texts, colour contrast); 90 % coverage floor
+npm run test:db         # database security tests (pgTAP): company isolation, roles, invitations
+npm run test:e2e        # real browsers: sign-in links, inviting, joining, permissions, accessibility
 ```
 
-## Teknologiat
+CI runs all of them on every push and pull request.
 
-React 19 · Vite 8 · TypeScript 7 · Tailwind CSS 4 · shadcn/ui · Motion. Tulossa: Supabase (tietokanta, kirjautuminen, reaaliaikaisuus), Playwright (E2E-testit), PWA siivoojan sovellukselle.
+## How it is built
 
-## Ulkoasu
+React 19 · Vite · TypeScript · Tailwind CSS 4 · TanStack Query · Supabase (Postgres with row-level security, auth, later realtime) · Playwright · Vitest · pgTAP.
 
-Värit ja fontit on otettu kotova.fi-sivuston yleisistä tyyliarvoista (tummansininen `#000C54`, vihreä `#61CE70`, Nunito Sans ja Roboto). Logoa, kuvia tai tekstejä ei ole käytetty. Kaikkien teksti- ja taustaväriparien kontrasti tarkistetaan automaattisesti testeissä (WCAG AA).
+- `supabase/migrations/` – the database. Every table has row-level security; every change goes through a function that checks the caller's role and writes the activity log.
+- `src/app/` – screens, layouts, session and data hooks.
+- `src/lib/` – small tested helpers (roles, dates in time zones, errors).
+- `src/engine/` – the demo's rules engine (rest times, weekly limits, skills, travel, ranking, offers), kept with its tests and adapted to real dates in Phase 2.
 
-## Lisenssi
+## Free to run
+
+Everything runs on free tiers with no card on file: Supabase Free for the database and sign-in, static hosting for the app. Before going live, the hosted project needs the same `before_user_created` hook as `supabase/config.jsonc`, and a free transactional email service as custom SMTP (Supabase's built-in email sending is only meant for testing).
+
+## License
 
 MIT

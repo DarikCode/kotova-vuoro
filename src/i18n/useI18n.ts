@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { translator, type Translate } from "@/i18n";
-import type { Lang } from "@/lib/types";
+import type { Lang } from "@/i18n/format";
 
 const LANG_KEY = "vuorokone:lang";
 const listeners = new Set<() => void>();

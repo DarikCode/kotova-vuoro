@@ -1,91 +1,38 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import type * as React from "react";
+import { cn } from "@/lib/utils";
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+/** A white group on the grey background, outlined by a hairline (iOS inset group). */
+export function Group({ className, ...props }: React.ComponentProps<"div">) {
+  return <div className={cn("overflow-hidden rounded-2xl bg-bg shadow-group", className)} {...props} />;
+}
+
+/** One row inside a Group; rows after the first get an inset separator. */
+export function GroupRow({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
-      data-slot="card"
       className={cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
-        className
+        "relative flex min-h-12 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft",
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
-function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
+/** Small grey heading above a group (13 px, semibold, secondary). */
+export function SectionHeader({ className, ...props }: React.ComponentProps<"h2">) {
+  return <h2 className={cn("m-0 px-1 text-[13px] font-semibold text-muted", className)} {...props} />;
+}
+
+/** Page title in the iOS large-title style, with an optional line under it. */
+export function LargeTitle({ title, subtitle, actions }: { title: string; subtitle?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <div
-      data-slot="card-header"
-      className={cn(
-        "@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-2 px-6 has-data-[slot=card-action]:grid-cols-[1fr_auto] [.border-b]:pb-6",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
-      {...props}
-    />
-  )
-}
-
-function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-description"
-      className={cn("text-sm text-muted-foreground", className)}
-      {...props}
-    />
-  )
-}
-
-function CardAction({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-action"
-      className={cn(
-        "col-start-2 row-span-2 row-start-1 self-start justify-self-end",
-        className
-      )}
-      {...props}
-    />
-  )
-}
-
-function CardContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-content"
-      className={cn("px-6", className)}
-      {...props}
-    />
-  )
-}
-
-function CardFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="card-footer"
-      className={cn("flex items-center px-6 [.border-t]:pt-6", className)}
-      {...props}
-    />
-  )
-}
-
-export {
-  Card,
-  CardHeader,
-  CardFooter,
-  CardTitle,
-  CardAction,
-  CardDescription,
-  CardContent,
+    <header className="flex flex-wrap items-end gap-4">
+      <div className="min-w-0">
+        <h1 className="m-0 text-[34px] leading-[1.1] font-bold tracking-[-0.025em]">{title}</h1>
+        {subtitle ? <div className="mt-1 text-[15px] text-muted">{subtitle}</div> : null}
+      </div>
+      {actions ? <div className="ml-auto flex flex-wrap items-center gap-2.5">{actions}</div> : null}
+    </header>
+  );
 }

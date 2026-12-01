@@ -1,6 +1,5 @@
-import { X } from "lucide-react";
+import { CircleAlert, CircleCheck, X } from "lucide-react";
 import { useEffect, useSyncExternalStore } from "react";
-import { appStore } from "@/app/appStore";
 import { useI18n } from "@/i18n/useI18n";
 import { cn } from "@/lib/utils";
 
@@ -8,8 +7,6 @@ interface ToastMessage {
   id: number;
   text: string;
   tone: "info" | "error";
-  /** Offer an undo button (for actions the dispatcher just did). */
-  undo?: boolean;
 }
 
 let current: ToastMessage | null = null;
@@ -17,9 +14,9 @@ let nextId = 1;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 
-/** Shows a short message. Also announced to screen readers. */
-export function showToast(text: string, opts: { tone?: "info" | "error"; undo?: boolean } = {}): void {
-  current = { id: nextId++, text, tone: opts.tone ?? "info", ...(opts.undo ? { undo: true } : {}) };
+/** Shows a short message at the bottom of the screen. Also announced to screen readers. */
+export function showToast(text: string, tone: "info" | "error" = "info"): void {
+  current = { id: nextId++, text, tone };
   emit();
 }
 
@@ -40,49 +37,36 @@ export function ToastHost() {
 
   useEffect(() => {
     if (!toast) return;
-    const timer = window.setTimeout(() => dismiss(toast.id), toast.undo ? 7000 : 4500);
+    const timer = window.setTimeout(() => dismiss(toast.id), toast.tone === "error" ? 8000 : 4000);
     return () => window.clearTimeout(timer);
   }, [toast]);
 
   return (
-    // The live region is always mounted so screen readers announce new messages.
-    <div
-      role={toast?.tone === "error" ? "alert" : "status"}
-      aria-live={toast?.tone === "error" ? "assertive" : "polite"}
-      className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4 xl:pr-[calc(1rem+var(--panel-offset,0px))]"
-    >
-      {toast && (
-          // CSS entrance (tw-animate-css): keeps the motion library out of the first load.
-          <div
-            key={toast.id}
-            className={cn(
-              "pointer-events-auto flex max-w-lg animate-in items-center gap-3 rounded-lg px-4 py-3 text-sm shadow-lg duration-200 fade-in slide-in-from-bottom-3",
-              toast.tone === "error" ? "bg-danger text-white" : "bg-chrome text-chrome-fg",
-            )}
+    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 md:bottom-6">
+      {toast ? (
+        <div
+          key={toast.id}
+          role={toast.tone === "error" ? "alert" : "status"}
+          className={cn(
+            "pointer-events-auto flex max-w-md animate-in items-center gap-3 rounded-2xl bg-text py-2.5 pr-2 pl-4 text-sm font-medium text-white shadow-float fade-in slide-in-from-bottom-2",
+          )}
+        >
+          {toast.tone === "error" ? (
+            <CircleAlert className="size-[18px] shrink-0 text-[#ff8a95]" aria-hidden="true" />
+          ) : (
+            <CircleCheck className="size-[18px] shrink-0 text-[#9fb2ff]" aria-hidden="true" />
+          )}
+          <span>{toast.text}</span>
+          <button
+            type="button"
+            onClick={() => dismiss(toast.id)}
+            className="grid size-8 shrink-0 place-items-center rounded-full hover:bg-white/10"
+            aria-label={t("common.close")}
           >
-            <span className="flex-1">{toast.text}</span>
-            {toast.undo && (
-              <button
-                type="button"
-                onClick={async () => {
-                  dismiss(toast.id);
-                  if (await appStore.undo()) showToast(t("action.undone"));
-                }}
-                className="min-h-9 cursor-pointer rounded-md bg-white/15 px-3 font-semibold text-inherit hover:bg-white/25"
-              >
-                {t("action.undo")}
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => dismiss(toast.id)}
-              aria-label={t("toast.close")}
-              className="grid size-9 cursor-pointer place-items-center rounded-md bg-transparent text-inherit hover:bg-white/15"
-            >
-              <X aria-hidden="true" className="size-4" />
-            </button>
-          </div>
-        )}
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

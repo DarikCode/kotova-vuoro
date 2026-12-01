@@ -1,0 +1,104 @@
+import { LogOut } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { useUpdateProfile } from "@/app/data";
+import { signOut, switchCompany, useReadySession } from "@/app/session";
+import { showToast } from "@/components/Toast";
+import { Avatar } from "@/components/ui/avatar";
+import { Chip } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Group, GroupRow, LargeTitle, SectionHeader } from "@/components/ui/card";
+import { Field, Input, Segmented } from "@/components/ui/field";
+import { errorText, type Lang } from "@/i18n";
+import { useI18n } from "@/i18n/useI18n";
+import { errorCode } from "@/lib/errors";
+
+export function ProfilePage() {
+  const { t, lang, setLang } = useI18n();
+  const s = useReadySession();
+  const update = useUpdateProfile(s.profile.id);
+  const [name, setName] = useState(s.profile.displayName);
+  const [error, setError] = useState<string | null>(null);
+
+  function save(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    update.mutate(
+      { displayName: name.trim(), locale: lang },
+      { onSuccess: () => showToast(t("common.saved")), onError: (err) => setError(errorText(t, errorCode(err))) },
+    );
+  }
+
+  function changeLang(next: Lang) {
+    setLang(next);
+    update.mutate({ displayName: s.profile.displayName, locale: next });
+  }
+
+  return (
+    <div className="flex max-w-[560px] flex-col gap-6">
+      <LargeTitle title={t("profile.title")} />
+
+      <div className="flex items-center gap-4 px-1">
+        <Avatar name={s.profile.displayName} size={64} />
+        <div className="min-w-0">
+          <div className="truncate text-[22px] font-bold tracking-[-0.02em]">{s.profile.displayName}</div>
+          <div className="truncate text-[15px] text-muted">{s.profile.email}</div>
+        </div>
+      </div>
+
+      <form onSubmit={save} className="flex flex-col gap-3">
+        <Field label={t("profile.name")} error={error}>
+          {(p) => <Input {...p} value={name} onChange={(e) => setName(e.target.value)} maxLength={80} autoComplete="name" />}
+        </Field>
+        <div className="flex justify-end">
+          <Button type="submit" variant="tinted" disabled={!name.trim() || name.trim() === s.profile.displayName || update.isPending}>
+            {update.isPending ? t("common.saving") : t("common.save")}
+          </Button>
+        </div>
+      </form>
+
+      <div className="flex flex-col gap-2">
+        <span className="px-1 text-[13px] font-semibold text-muted">{t("profile.language")}</span>
+        <div>
+          <Segmented<Lang>
+            label={t("profile.language")}
+            value={lang}
+            onChange={changeLang}
+            options={[
+              { value: "fi", label: t("language.fi") },
+              { value: "en", label: t("language.en") },
+            ]}
+          />
+        </div>
+      </div>
+
+      <section aria-labelledby="companies-h" className="flex flex-col gap-2">
+        <SectionHeader id="companies-h">{t("profile.company")}</SectionHeader>
+        <Group>
+          {s.memberships.map((m) => {
+            const current = m.company.id === s.current.company.id;
+            return (
+              <GroupRow key={m.company.id}>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{m.company.name}</span>
+                  <span className="block truncate text-[13px] text-muted">{m.roles.map((r) => t(`role.${r}`)).join(", ")}</span>
+                </span>
+                {current ? (
+                  <Chip tone="accent">{t("profile.current")}</Chip>
+                ) : (
+                  <Button variant="tinted" size="sm" onClick={() => switchCompany(m.company.id)}>
+                    {t("profile.switchCompany")}
+                  </Button>
+                )}
+              </GroupRow>
+            );
+          })}
+        </Group>
+      </section>
+
+      <Button variant="destructive-tinted" size="lg" onClick={() => void signOut()}>
+        <LogOut aria-hidden="true" />
+        {t("auth.signOut")}
+      </Button>
+    </div>
+  );
+}
