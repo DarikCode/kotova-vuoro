@@ -19,6 +19,37 @@ The full plan (24 sections: every feature, the rules, the data model, privacy, t
 
 Before any real data, staff or brand use: Kotova says yes, names a contact person and signs a data processing agreement. That has not happened yet; until then the app runs on fictional data only.
 
+## Progress
+
+**Project ready: 39 %** of version 1.0 is built (Phases 0–4). **Merged to `main`: 0 %**, because pull requests #1–#6 are still open.
+
+How the number is worked out, so it means the same thing every time:
+
+1. Each phase has a weight by its size: Phase 0 = 10, Phase 1 = 25, Phase 2 = 25, Phase 3 = 25, Phase 4 = 15 (100 in all). Phase 5 is after 1.0 and does not count.
+2. Inside a phase, every slice or feature is worth 3 points and every small open item is worth 1 point.
+3. A phase's share = its weight × built points ÷ all its points. The project number is the sum, rounded.
+4. "Built" means finished and tested in a pull request. "Merged" counts only what is on `main`. Kotova's exit gates are reported separately and are not in the percentage.
+
+| Phase | Weight | Built points / all points | Share |
+| --- | --- | --- | --- |
+| 0. Foundation | 10 | 3 / 3 | 10.0 |
+| 1. Plan the week | 25 | 9 / 13 (3 slices built; 4 small items open) | 17.3 |
+| 2. Run the day | 25 | 6 / 13 (2 of 3 slices built; 4 small items open) | 11.5 |
+| 3. Close the loop | 25 | 0 / 18 | 0 |
+| 4. Go-live at Kotova | 15 | 0 / 21 | 0 |
+| **Total** | 100 | | **38.8 ≈ 39 %** |
+
+## How we work
+
+Development goes one step at a time, like a team:
+
+1. **Agree the step:** the goal and the acceptance criteria (what must be true when it is done), as a few lines in the pull request.
+2. **Build it on a fresh branch from `main`:** one small pull request per step, never stacked on an unmerged one.
+3. **Prove it:** database, unit and end-to-end tests; a look in the browser; CI green on GitHub.
+4. **Review:** a code review pass, and Auto-fix handles CI failures and comments.
+5. **Merge:** the owner merges. Nothing is merged without them.
+6. **Report:** this file's status and progress are updated in the same pull request, and the step ends with "Project ready: N %".
+
 ## Phase 0 — Foundation
 
 | Slice | What it contains | Status |
