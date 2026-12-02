@@ -30,6 +30,7 @@ export function AssignSheet({
   cleaners,
   lookups,
   areaName,
+  publishNow = false,
   onClose,
 }: {
   visit: Visit;
@@ -38,6 +39,8 @@ export function AssignSheet({
   cleaners: Cleaner[];
   lookups: ProblemLookups;
   areaName: string | null;
+  /** Same-day changes reach the cleaners' phones straight away. */
+  publishNow?: boolean;
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -60,7 +63,7 @@ export function AssignSheet({
   function give(cleanerId: string, withReason: string | null) {
     setFormError(null);
     assign.mutate(
-      { visitId: visit.id, cleanerId, reason: withReason },
+      { visitId: visit.id, cleanerId, reason: withReason, publish: publishNow },
       {
         onSuccess: () => {
           showToast(t("assign.assigned", { name: name.get(cleanerId) ?? "" }));
@@ -82,14 +85,14 @@ export function AssignSheet({
 
   function remove() {
     assign.mutate(
-      { visitId: visit.id, cleanerId: null, reason: null },
+      { visitId: visit.id, cleanerId: null, reason: null, publish: publishNow },
       { onSuccess: () => showToast(t("assign.removed")), onError: (e) => setFormError(errorText(t, errorCode(e))) },
     );
   }
 
   function toggleCancelled() {
     cancel.mutate(
-      { visitId: visit.id, cancelled: !cancelled },
+      { visitId: visit.id, cancelled: !cancelled, publish: publishNow },
       {
         onSuccess: () => {
           showToast(cancelled ? t("assign.restoredToast") : t("assign.cancelledToast"));

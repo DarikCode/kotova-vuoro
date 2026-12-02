@@ -8,7 +8,7 @@ import { WeekBoard, type BoardRow } from "@/app/pages/week/WeekBoard";
 import { WeekList } from "@/app/pages/week/WeekList";
 import { useReadySession } from "@/app/session";
 import { useAreas, useSkills, useTravelTimes } from "@/app/setupData";
-import { inWeek, useCleaners, useGenerateVisits, usePublishWeek, useWeekVisits } from "@/app/visits";
+import { inWeek, useAbsences, useCleaners, useGenerateVisits, usePublishWeek, useWeekVisits } from "@/app/visits";
 import { showToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { Group, LargeTitle } from "@/components/ui/card";
@@ -58,6 +58,7 @@ export function WeekPage() {
   const areas = useAreas(company.id);
   const skills = useSkills(company.id);
   const travel = useTravelTimes(company.id);
+  const absences = useAbsences(company.id, addDays(monday, -1), addDays(monday, 7));
   const generate = useGenerateVisits(company.id);
   const publish = usePublishWeek(company.id);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -67,7 +68,10 @@ export function WeekPage() {
   const areaName = useMemo(() => new Map((areas.data ?? []).map((a) => [a.id, a.name])), [areas.data]);
   const all = useMemo(() => visits.data ?? [], [visits.data]);
   const week = useMemo(() => inWeek(all, monday), [all, monday]);
-  const ctx = useMemo(() => planContext(all, cleaners.data ?? [], travel.data), [all, cleaners.data, travel.data]);
+  const ctx = useMemo(
+    () => planContext(all, cleaners.data ?? [], travel.data, absences.data ?? []),
+    [all, cleaners.data, travel.data, absences.data],
+  );
   const lookups: ProblemLookups = useMemo(
     () => ({
       visitById: new Map(all.map((v) => [v.id, v])),
