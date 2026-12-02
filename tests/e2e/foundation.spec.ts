@@ -15,7 +15,7 @@ test("an uninvited address is told to ask the office for an invitation", async (
 test("the owner invites a cleaner, who signs in straight into the phone app", async ({ page, browser }) => {
   await signIn(page, OWNER);
   await expect(page).toHaveURL(/\/today$/);
-  await expect(page.getByRole("heading", { name: "Tänään" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Tänään", level: 1 })).toBeVisible();
   await expectAccessible(page);
 
   await page.getByRole("link", { name: "Henkilöt" }).click();

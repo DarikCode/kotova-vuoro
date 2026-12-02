@@ -85,6 +85,13 @@ describe("hard rules", () => {
     expect(codes(checkAssignment(ctxOf([v], [early]), visit("b", "2026-12-08", "08:00", 60), "aino"))).toEqual(["EMPLOYMENT"]);
   });
 
+  it("someone who is away cannot take visits on those days", () => {
+    const v = visit("a", "2026-12-08", "08:00", 60);
+    const ctx = { ...ctxOf([v], [cleaner("aino", "Aino")]), absences: [{ cleanerId: "aino", from: "2026-12-07", to: "2026-12-08" }] };
+    expect(codes(checkAssignment(ctx, v, "aino"))).toEqual(["ABSENT"]);
+    expect(checkAssignment(ctx, visit("b", "2026-12-09", "08:00", 60), "aino").ok).toBe(true);
+  });
+
   it("someone who is not a cleaner cannot take visits", () => {
     const v = visit("a", "2026-12-08", "08:00", 60);
     expect(checkAssignment(ctxOf([v], []), v, "ghost").problems[0]?.code).toBe("EMPLOYMENT");

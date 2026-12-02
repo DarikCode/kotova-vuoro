@@ -3,7 +3,7 @@
  * generates from them. Generation itself runs in the database: on save, from
  * the planner's "Create visits" button and every night.
  */
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays } from "@/lib/datetime";
 import type { Nth, Recurrence, Weekday } from "@/lib/recurrence";
 import { requireSupabase } from "@/lib/supabase";
@@ -44,11 +44,16 @@ export interface Visit {
   preferredIds: string[];
   blockedIds: string[];
   overrideReason: string | null;
+  /** Who had the visit before an absence freed it up. */
+  previousCleanerId: string | null;
   /** Differs from what the cleaners have seen. */
   publishPending: boolean;
 }
 
 const db = () => requireSupabase();
+
+/** Screens used during the working day refresh this often (and on focus). */
+const LIVE_MS = 60_000;
 
 export const visitKeys = {
   agreements: (customerId: string) => ["agreements", customerId] as const,
@@ -168,20 +173,22 @@ export function toVisit(r: Row): Visit {
     preferredIds: people.filter((p) => p.kind === "preferred").map((p) => p.user_id),
     blockedIds: people.filter((p) => p.kind === "blocked").map((p) => p.user_id),
     overrideReason: str(r.override_reason),
+    previousCleanerId: str(r.previous_cleaner_id),
     publishPending: Boolean(r.publish_pending),
   };
 }
 
 const VISIT_COLS =
-  "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, publish_pending, detached, override_reason, site:sites(address, area_id, customer:customers(id, name), site_skills(skill_id), site_people(user_id, kind))";
+  "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, publish_pending, detached, override_reason, previous_cleaner_id, site:sites(address, area_id, customer:customers(id, name), site_skills(skill_id), site_people(user_id, kind))";
 
 /**
  * Visits of the week that starts on `monday`, plus the Sunday before and the
  * Monday after (rest times between weeks). Use `inWeek` to show just the week.
  */
-export function useWeekVisits(companyId: string, monday: string) {
+export function useWeekVisits(companyId: string, monday: string, live = false) {
   return useQuery({
     queryKey: visitKeys.week(companyId, monday),
+    refetchInterval: live ? LIVE_MS : false,
     queryFn: async (): Promise<Visit[]> => {
       const rows = await run(
         db()
@@ -245,12 +252,18 @@ export function useCleaners(companyId: string) {
   });
 }
 
-/** Gives a visit to a cleaner (or nobody). A reason is needed when soft rules are broken. */
+/**
+ * Gives a visit to a cleaner (or nobody). A reason is needed when soft rules
+ * are broken. With `publish`, the change reaches the phones at once (same-day
+ * changes); otherwise it waits for the week to be published.
+ */
 export function useAssignVisit(companyId: string) {
   const done = useInvalidate(visitKeys.visits(companyId));
   return useMutation({
-    mutationFn: (v: { visitId: string; cleanerId: string | null; reason: string | null }) =>
-      run(db().from("visits").update({ cleaner_id: v.cleanerId, override_reason: v.reason?.trim() || null }).eq("id", v.visitId)),
+    mutationFn: async (v: { visitId: string; cleanerId: string | null; reason: string | null; publish?: boolean }) => {
+      await run(db().from("visits").update({ cleaner_id: v.cleanerId, override_reason: v.reason?.trim() || null }).eq("id", v.visitId));
+      if (v.publish) await run(db().rpc("publish_visits", { p_company: companyId, p_ids: [v.visitId] }));
+    },
     onSuccess: done,
   });
 }
@@ -258,9 +271,60 @@ export function useAssignVisit(companyId: string) {
 export function useSetVisitCancelled(companyId: string) {
   const done = useInvalidate(visitKeys.visits(companyId));
   return useMutation({
-    mutationFn: (v: { visitId: string; cancelled: boolean }) =>
-      run(db().from("visits").update({ status: v.cancelled ? "cancelled" : "planned" }).eq("id", v.visitId)),
+    mutationFn: async (v: { visitId: string; cancelled: boolean; publish?: boolean }) => {
+      await run(db().from("visits").update({ status: v.cancelled ? "cancelled" : "planned" }).eq("id", v.visitId));
+      if (v.publish) await run(db().rpc("publish_visits", { p_company: companyId, p_ids: [v.visitId] }));
+    },
     onSuccess: done,
+  });
+}
+
+// ---------------------------------------------------------------- absences
+
+export interface Absence {
+  id: string;
+  userId: string;
+  startsOn: string;
+  endsOn: string;
+}
+
+const toAbsence = (r: Row): Absence => ({
+  id: r.id as string,
+  userId: r.user_id as string,
+  startsOn: r.starts_on as string,
+  endsOn: r.ends_on as string,
+});
+
+/** Absences that touch the dates from `from` to `to`. The office sees everyone's; a cleaner their own. */
+export function useAbsences(companyId: string, from: string, to: string, live = false) {
+  return useQuery({
+    queryKey: ["absences", companyId, from, to],
+    refetchInterval: live ? LIVE_MS : false,
+    queryFn: async (): Promise<Absence[]> => {
+      const rows = await run(
+        db().from("absences").select("id, user_id, starts_on, ends_on").eq("company_id", companyId).lte("starts_on", to).gte("ends_on", from).order("starts_on"),
+      );
+      return (rows ?? []).map(toAbsence);
+    },
+  });
+}
+
+/** Reports someone away. Resolves to how many of their visits now need someone else. */
+export function useReportAbsence(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { userId: string; from: string; to: string }): Promise<number> =>
+      (await run(db().rpc("report_absence", { p_company: companyId, p_user: v.userId, p_from: v.from, p_to: v.to }))) as number,
+    onSuccess: () =>
+      Promise.all(["absences", "visits", "my-visits", "activity"].map((k) => qc.invalidateQueries({ queryKey: [k, companyId] }))),
+  });
+}
+
+export function useEndAbsence(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { id: string; lastDay: string }) => run(db().rpc("end_absence", { p_absence: v.id, p_last_day: v.lastDay })),
+    onSuccess: () => Promise.all(["absences", "activity"].map((k) => qc.invalidateQueries({ queryKey: [k, companyId] }))),
   });
 }
 
@@ -291,6 +355,7 @@ export interface MyVisit {
 export function useMyVisits(companyId: string, from: string, to: string) {
   return useQuery({
     queryKey: ["my-visits", companyId, from, to],
+    refetchInterval: LIVE_MS,
     queryFn: async (): Promise<MyVisit[]> => {
       const rows = (await run(db().rpc("my_visits", { p_company: companyId, p_from: from, p_to: to }))) as Row[] | null;
       return (rows ?? []).map((r) => ({

@@ -15,6 +15,8 @@ export const ERROR_CODES = [
   "invalid_input",
   "duplicate",
   "not_a_cleaner",
+  "rule_broken",
+  "reason_required",
   "not_invited",
   "rate_limited",
   "network",

@@ -1,5 +1,5 @@
 import { travelKey, type TravelMap } from "@/app/setupData";
-import type { Cleaner, Visit } from "@/app/visits";
+import type { Absence, Cleaner, Visit } from "@/app/visits";
 import { formatDuration, type Translate } from "@/i18n";
 import type { PlanContext, PlanVisit, Problem } from "@/lib/assign";
 import { formatClock } from "@/lib/datetime";
@@ -19,11 +19,12 @@ export const toPlanVisit = (v: Visit): PlanVisit => ({
   blockedIds: v.blockedIds,
 });
 
-export function planContext(visits: Visit[], cleaners: Cleaner[], travel: TravelMap | undefined): PlanContext {
+export function planContext(visits: Visit[], cleaners: Cleaner[], travel: TravelMap | undefined, absences: Absence[] = []): PlanContext {
   return {
     visits: visits.map(toPlanVisit),
     cleaners,
     travel: (a, b) => travel?.get(travelKey(a, b)),
+    absences: absences.map((a) => ({ cleanerId: a.userId, from: a.startsOn, to: a.endsOn })),
   };
 }
 
@@ -42,6 +43,8 @@ export function problemText(p: Problem, t: Translate, look: ProblemLookups): str
       return t("problem.BLOCKED");
     case "EMPLOYMENT":
       return t("problem.EMPLOYMENT");
+    case "ABSENT":
+      return t("problem.ABSENT");
     case "OVERLAP": {
       const other = look.visitById.get(p.withVisitId);
       return t("problem.OVERLAP", {

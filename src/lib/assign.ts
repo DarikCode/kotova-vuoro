@@ -3,7 +3,8 @@
  * who fits best. Pure functions: the board passes in what it has loaded.
  *
  * Hard rules can never be broken: missing skill, blocked by the customer,
- * not employed that day, or a clash with another visit (travel included).
+ * not employed that day, away, or a clash with another visit (travel
+ * included). The database checks the same rules (private.assignment_problems).
  * Soft rules can be broken with a written reason: weekly and daily limits,
  * and 11 hours of rest between working days (Working Hours Act baseline).
  */
@@ -53,12 +54,15 @@ export interface PlanContext {
   cleaners: PlanCleaner[];
   /** Minutes between two areas, if entered. */
   travel: (from: string, to: string) => number | undefined;
+  /** Who is away and when (dates included). */
+  absences?: { cleanerId: string; from: string; to: string }[];
 }
 
 export type Problem =
   | { code: "SKILL"; hard: true; missing: string[] }
   | { code: "BLOCKED"; hard: true }
   | { code: "EMPLOYMENT"; hard: true }
+  | { code: "ABSENT"; hard: true }
   | { code: "OVERLAP"; hard: true; withVisitId: string; travelMin: number }
   | { code: "WEEKLY_LIMIT"; hard: false; overByMin: number }
   | { code: "DAILY_LIMIT"; hard: false; overByMin: number }
@@ -75,6 +79,10 @@ export function travelMin(ctx: PlanContext, from: string | null, to: string | nu
   if (from === null || to === null) return from === to ? 0 : DEFAULT_TRAVEL_MIN;
   if (from === to) return ctx.travel(from, to) ?? 0;
   return ctx.travel(from, to) ?? DEFAULT_TRAVEL_MIN;
+}
+
+export function isAway(ctx: PlanContext, cleanerId: string, date: string): boolean {
+  return (ctx.absences ?? []).some((a) => a.cleanerId === cleanerId && date >= a.from && date <= a.to);
 }
 
 /** The cleaner's other active visits. */
@@ -113,6 +121,7 @@ export function checkAssignment(ctx: PlanContext, visit: PlanVisit, cleanerId: s
   if ((cleaner.employmentStart && visit.onDate < cleaner.employmentStart) || (cleaner.employmentEnd && visit.onDate > cleaner.employmentEnd)) {
     problems.push({ code: "EMPLOYMENT", hard: true });
   }
+  if (isAway(ctx, cleanerId, visit.onDate)) problems.push({ code: "ABSENT", hard: true });
 
   const others = othersOf(ctx, cleanerId, visit.id);
   const clash = others.filter((o) => clashes(ctx, o, visit)).sort((a, b) => a.start - b.start)[0];

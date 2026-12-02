@@ -1,13 +1,16 @@
-import { CalendarCheck, ClipboardList, Info, MapPin } from "lucide-react";
+import { CalendarCheck, ClipboardList, Info, MapPin, Thermometer } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
+import { SickSheet } from "@/app/pages/SickSheet";
 import { useReadySession } from "@/app/session";
-import { useMyVisits, type MyVisit } from "@/app/visits";
+import { useAbsences, useMyVisits, type MyVisit } from "@/app/visits";
+import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Group, SectionHeader } from "@/components/ui/card";
 import { formatDuration } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
-import { addDays, formatClock, formatDayLong, localDate } from "@/lib/datetime";
+import { addDays, formatClock, formatDayLong, formatDayShort, localDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 
 /** The cleaner's home screen: today's published visits, then the coming days. */
@@ -18,6 +21,10 @@ export function MyTodayPage() {
   const tz = company.timeZone;
   const today = localDate(new Date(), tz);
   const visits = useMyVisits(company.id, today, addDays(today, 6));
+  const absences = useAbsences(company.id, today, addDays(today, 60), true);
+  const away = (absences.data ?? []).filter((a) => a.userId === s.profile.id && a.startsOn <= today);
+  const awayUntil = away.length ? away.map((a) => a.endsOn).sort().at(-1)! : null;
+  const [sick, setSick] = useState(false);
   const list = visits.data ?? [];
   const todays = list.filter((v) => localDate(v.startsAt, tz) === today);
   const later = list.filter((v) => localDate(v.startsAt, tz) !== today);
@@ -41,6 +48,16 @@ export function MyTodayPage() {
           <span className="sr-only">{`${t("profile.title")}: ${s.profile.displayName}`}</span>
         </Link>
       </header>
+
+      {awayUntil ? (
+        <div role="status" className="flex items-start gap-3 rounded-[20px] bg-warning-soft px-4 py-3.5">
+          <Thermometer className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
+          <div>
+            <div className="font-semibold text-warning">{t("my.awayBanner", { to: formatDayShort(awayUntil, lang) })}</div>
+            <div className="text-sm">{t("my.awayBannerHint")}</div>
+          </div>
+        </div>
+      ) : null}
 
       {visits.isPending ? <p className="px-1 text-muted">{t("common.loading")}</p> : null}
 
@@ -101,6 +118,14 @@ export function MyTodayPage() {
           ) : null}
         </>
       ) : null}
+
+      {!awayUntil && absences.data ? (
+        <Button variant="destructive-tinted" size="lg" className="w-full" onClick={() => setSick(true)}>
+          <Thermometer aria-hidden="true" />
+          {t("my.reportSick")}
+        </Button>
+      ) : null}
+      {sick ? <SickSheet onClose={() => setSick(false)} /> : null}
     </div>
   );
 }

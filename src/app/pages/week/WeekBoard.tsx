@@ -2,7 +2,7 @@ import { AlertTriangle } from "lucide-react";
 import type { Visit } from "@/app/visits";
 import { Avatar } from "@/components/ui/avatar";
 import { useI18n } from "@/i18n/useI18n";
-import { currentProblems, type PlanContext } from "@/lib/assign";
+import { currentProblems, isAway, type PlanContext } from "@/lib/assign";
 import { addDays, formatClock, weekdayName } from "@/lib/datetime";
 import { formatHours } from "@/lib/planning";
 import { toPlanVisit } from "@/app/pages/week/plan";
@@ -102,6 +102,9 @@ export function WeekBoard({
                 </th>
                 {days.map((d) => (
                   <td key={d} className={cn("px-1.5 py-1.5 align-top", d === today && "bg-accent-soft/40")}>
+                    {row.cleanerId && isAway(ctx, row.cleanerId, d) ? (
+                      <div className="mb-1 rounded-[10px] bg-fill px-2 py-1.5 text-xs font-medium text-muted">{t("today.away")}</div>
+                    ) : null}
                     <ul className="m-0 flex list-none flex-col gap-1 p-0">
                       {mine
                         .filter((v) => v.onDate === d)
