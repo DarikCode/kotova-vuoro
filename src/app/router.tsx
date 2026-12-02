@@ -1,6 +1,7 @@
 import { createBrowserRouter } from "react-router";
 import { AuthCallbackPage } from "@/app/pages/AuthCallbackPage";
 import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
+import { WeekPage } from "@/app/pages/WeekPage";
 import { LoginPage } from "@/app/pages/LoginPage";
 import { MyTodayPage } from "@/app/pages/MyTodayPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
@@ -33,7 +34,7 @@ export const router = createBrowserRouter([
             ),
             children: [
               { path: "today", element: <TodayPage /> },
-              { path: "week", element: <ComingSoonPage titleKey="nav.week" phase={1} /> },
+              { path: "week", element: <WeekPage /> },
               { path: "people", element: <PeoplePage /> },
               { path: "people/:userId", element: <PersonPage /> },
               { path: "customers", element: <CustomersPage /> },
