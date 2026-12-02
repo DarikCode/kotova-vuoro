@@ -8,6 +8,8 @@ Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring vis
 
 **Status:** Phase 2 in progress. Phases 0–1 are built (foundation; setup data, recurring visits, week board and publishing). Phase 2 adds the database rule gate, sick reports, the Today coverage panel, the cleaner's week view, offers (first to accept gets the visit) and check-in/out.
 
+The plan, phase by phase, with what is built and what is left: [PLAN.md](PLAN.md).
+
 ## What works now
 
 - **Sign in with an email link.** No passwords. Only invited addresses can create an account (enforced by an auth hook in the database).
