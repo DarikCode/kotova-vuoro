@@ -1,4 +1,4 @@
-import { Building2, CalendarDays, Check, CheckCircle2, ChevronRight, MapPin, UserX, Users } from "lucide-react";
+import { Building2, CalendarDays, Check, CheckCircle2, ChevronRight, MapPin, Send, UserX, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -8,7 +8,7 @@ import { AssignSheet } from "@/app/pages/week/AssignSheet";
 import { planContext, type ProblemLookups } from "@/app/pages/week/plan";
 import { useReadySession } from "@/app/session";
 import { useAreas, useCustomers, useSkills, useTravelTimes } from "@/app/setupData";
-import { inWeek, useAbsences, useCleaners, useEndAbsence, useWeekVisits, type Visit } from "@/app/visits";
+import { inWeek, useAbsences, useCleaners, useEndAbsence, useOffers, useWeekVisits, type Offer, type Visit } from "@/app/visits";
 import { showToast } from "@/components/Toast";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
@@ -18,6 +18,7 @@ import { errorText } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { addDays, formatClock, formatDayLong, formatDayShort, isoWeek, localDate } from "@/lib/datetime";
 import { errorCode } from "@/lib/errors";
+import { offerRound } from "@/lib/offers";
 import { mondayOf } from "@/lib/recurrence";
 import { canPlan } from "@/lib/roles";
 import { cn } from "@/lib/utils";
@@ -53,6 +54,7 @@ export function TodayPage() {
   const visits = useWeekVisits(company.id, monday, true);
   const absences = useAbsences(company.id, addDays(monday, -1), addDays(today, 7), true);
   const endAbsence = useEndAbsence(company.id);
+  const offers = useOffers(company.id);
   const [openId, setOpenId] = useState<string | null>(null);
   const [reporting, setReporting] = useState(false);
 
@@ -72,6 +74,7 @@ export function TodayPage() {
     .sort((a, b) => a.visits[0]!.startsAt.getTime() - b.visits[0]!.startsAt.getTime());
   const away = (absences.data ?? []).filter((a) => a.endsOn >= today);
   const open = openId ? all.find((v) => v.id === openId) : undefined;
+  const offersFor = (visitId: string): Offer[] => (offers.data ?? []).filter((o) => o.visitId === visitId);
 
   const activeCustomers = (customers.data ?? []).filter((c) => !c.archivedAt).length;
   const people = members.data?.length ?? 0;
@@ -149,6 +152,7 @@ export function TodayPage() {
                       day={v.onDate === today ? t("today.today") : t("today.tomorrow")}
                       area={v.areaId ? (areaName.get(v.areaId) ?? null) : null}
                       was={v.previousCleanerId ? (memberName.get(v.previousCleanerId) ?? null) : null}
+                      offers={offersFor(v.id)}
                       timeZone={company.timeZone}
                       onFind={planner ? () => setOpenId(v.id) : null}
                     />
@@ -183,8 +187,17 @@ export function TodayPage() {
                         </div>
                         <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-1.5 p-0">
                           {w.visits.map((v) => (
-                            <li key={v.id} className="rounded-full bg-fill px-2.5 py-0.5 text-xs">
+                            <li
+                              key={v.id}
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs",
+                                v.checkedOutAt ? "bg-fill text-muted" : v.checkedInAt ? "bg-accent-soft text-text" : "bg-fill",
+                              )}
+                            >
+                              {v.checkedOutAt ? <Check className="size-3" aria-hidden="true" /> : null}
+                              {v.checkedInAt && !v.checkedOutAt ? <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" /> : null}
                               <span className="font-semibold tabular">{formatClock(v.startsAt, company.timeZone)}</span> {v.customerName}
+                              {v.checkedOutAt ? <span className="sr-only">{`, ${t("today.done")}`}</span> : v.checkedInAt ? <span className="sr-only">{`, ${t("today.inProgress")}`}</span> : null}
                             </li>
                           ))}
                         </ul>
@@ -245,6 +258,7 @@ export function TodayPage() {
           lookups={lookups}
           areaName={open.areaId ? (areaName.get(open.areaId) ?? null) : null}
           publishNow
+          offers={offersFor(open.id)}
           onClose={() => setOpenId(null)}
         />
       ) : null}
@@ -258,6 +272,7 @@ function UncoveredRow({
   day,
   area,
   was,
+  offers,
   timeZone,
   onFind,
 }: {
@@ -265,10 +280,12 @@ function UncoveredRow({
   day: string;
   area: string | null;
   was: string | null;
+  offers: Offer[];
   timeZone: string;
   onFind: (() => void) | null;
 }) {
   const { t } = useI18n();
+  const round = offerRound(offers, new Date());
   return (
     <li className="relative flex min-h-16 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft sm:gap-4">
       <span className="w-[76px] shrink-0">
@@ -278,6 +295,12 @@ function UncoveredRow({
       <span className="min-w-0 flex-1">
         <span className="block truncate font-medium">{v.customerName}</span>
         <span className="block truncate text-[13px] text-muted">{[v.address, area, was ? t("today.wasWith", { name: was }) : null].filter(Boolean).join(" · ")}</span>
+        {round ? (
+          <span className={cn("mt-0.5 flex items-center gap-1 text-[13px] font-medium", round.open ? "text-accent" : "text-warning")}>
+            <Send className="size-3.5" aria-hidden="true" />
+            {round.open ? t("offer.waiting", { count: round.open, min: round.minutesLeft }) : round.allSaidNo ? t("offer.nobody") : null}
+          </span>
+        ) : null}
       </span>
       {onFind ? (
         <Button size="sm" onClick={onFind} aria-label={t("today.findCleanerFor", { name: v.customerName })}>

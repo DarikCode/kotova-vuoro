@@ -5,6 +5,7 @@
  */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { addDays } from "@/lib/datetime";
+import { OFFER_MINUTES, type AcceptResult, type StoredOfferStatus } from "@/lib/offers";
 import type { Nth, Recurrence, Weekday } from "@/lib/recurrence";
 import { requireSupabase } from "@/lib/supabase";
 import { run, runOne, str, useInvalidate, type Row } from "@/app/setupData";
@@ -48,6 +49,8 @@ export interface Visit {
   previousCleanerId: string | null;
   /** Differs from what the cleaners have seen. */
   publishPending: boolean;
+  checkedInAt: Date | null;
+  checkedOutAt: Date | null;
 }
 
 const db = () => requireSupabase();
@@ -175,11 +178,13 @@ export function toVisit(r: Row): Visit {
     overrideReason: str(r.override_reason),
     previousCleanerId: str(r.previous_cleaner_id),
     publishPending: Boolean(r.publish_pending),
+    checkedInAt: r.checked_in_at ? new Date(r.checked_in_at as string) : null,
+    checkedOutAt: r.checked_out_at ? new Date(r.checked_out_at as string) : null,
   };
 }
 
 const VISIT_COLS =
-  "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, publish_pending, detached, override_reason, previous_cleaner_id, site:sites(address, area_id, customer:customers(id, name), site_skills(skill_id), site_people(user_id, kind))";
+  "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, publish_pending, detached, override_reason, previous_cleaner_id, checked_in_at, checked_out_at, site:sites(address, area_id, customer:customers(id, name), site_skills(skill_id), site_people(user_id, kind))";
 
 /**
  * Visits of the week that starts on `monday`, plus the Sunday before and the
@@ -349,6 +354,8 @@ export interface MyVisit {
   areaName: string | null;
   checklist: string | null;
   siteNotes: string | null;
+  checkedInAt: Date | null;
+  checkedOutAt: Date | null;
 }
 
 /** The signed-in cleaner's published visits between two dates. */
@@ -370,6 +377,8 @@ export function useMyVisits(companyId: string, from: string, to: string) {
         areaName: str(r.area_name),
         checklist: str(r.checklist),
         siteNotes: str(r.site_notes),
+        checkedInAt: r.checked_in_at ? new Date(r.checked_in_at as string) : null,
+        checkedOutAt: r.checked_out_at ? new Date(r.checked_out_at as string) : null,
       }));
     },
   });
@@ -381,5 +390,109 @@ export function useGenerateVisits(companyId: string) {
   return useMutation({
     mutationFn: async (): Promise<number> => (await run(db().rpc("generate_visits", { p_company: companyId, p_weeks: 4 }))) as number,
     onSuccess: done,
+  });
+}
+
+// ---------------------------------------------------------------- offers
+
+export interface Offer {
+  id: string;
+  visitId: string;
+  cleanerId: string;
+  status: StoredOfferStatus;
+  sentAt: Date;
+  expiresAt: Date;
+}
+
+/** Offers sent in the last two days (the office's Today screen). */
+export function useOffers(companyId: string) {
+  return useQuery({
+    queryKey: ["offers", companyId],
+    refetchInterval: 30_000,
+    queryFn: async (): Promise<Offer[]> => {
+      const since = new Date(Date.now() - 2 * 86_400_000).toISOString();
+      const rows = await run(
+        db().from("offers").select("id, visit_id, cleaner_id, status, sent_at, expires_at").eq("company_id", companyId).gte("sent_at", since).order("sent_at"),
+      );
+      return (rows ?? []).map((r) => ({
+        id: r.id as string,
+        visitId: r.visit_id as string,
+        cleanerId: r.cleaner_id as string,
+        status: r.status as StoredOfferStatus,
+        sentAt: new Date(r.sent_at as string),
+        expiresAt: new Date(r.expires_at as string),
+      }));
+    },
+  });
+}
+
+export function useSendOffers(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { visitId: string; cleanerIds: string[] }): Promise<number> =>
+      (await run(db().rpc("offer_visit", { p_visit: v.visitId, p_cleaners: v.cleanerIds, p_minutes: OFFER_MINUTES }))) as number,
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["offers", companyId] }),
+  });
+}
+
+export function useWithdrawOffers(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (visitId: string) => run(db().rpc("withdraw_offers", { p_visit: visitId })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["offers", companyId] }),
+  });
+}
+
+export interface MyOffer {
+  id: string;
+  expiresAt: Date;
+  startsAt: Date;
+  endsAt: Date;
+  customerName: string;
+  address: string;
+  areaName: string | null;
+}
+
+/** Offers waiting for the signed-in cleaner's answer. */
+export function useMyOffers(companyId: string) {
+  return useQuery({
+    queryKey: ["my-offers", companyId],
+    refetchInterval: 30_000,
+    queryFn: async (): Promise<MyOffer[]> => {
+      const rows = (await run(db().rpc("my_offers", { p_company: companyId }))) as Row[] | null;
+      return (rows ?? []).map((r) => ({
+        id: r.id as string,
+        expiresAt: new Date(r.expires_at as string),
+        startsAt: new Date(r.starts_at as string),
+        endsAt: new Date(r.ends_at as string),
+        customerName: r.customer_name as string,
+        address: r.address as string,
+        areaName: str(r.area_name),
+      }));
+    },
+  });
+}
+
+export function useAnswerOffer(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (v: { offerId: string; accept: boolean }): Promise<AcceptResult | "declined"> => {
+      if (!v.accept) {
+        await run(db().rpc("decline_offer", { p_offer: v.offerId }));
+        return "declined";
+      }
+      return (await run(db().rpc("accept_offer", { p_offer: v.offerId }))) as AcceptResult;
+    },
+    onSuccess: () => Promise.all(["my-offers", "my-visits"].map((k) => qc.invalidateQueries({ queryKey: [k, companyId] }))),
+  });
+}
+
+// ---------------------------------------------------------------- check-in
+
+export function useCheckInOut(companyId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (v: { visitId: string; out: boolean }) => run(db().rpc(v.out ? "check_out" : "check_in", { p_visit: v.visitId })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["my-visits", companyId] }),
   });
 }

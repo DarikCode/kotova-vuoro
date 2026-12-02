@@ -6,7 +6,7 @@ Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring vis
 - UI design: see the "Vuorokone UI Design" canvas; the rules are in [DESIGN.md](DESIGN.md)
 - Grew out of the demo at DarikCode/kotova-vuorodemo (that repo stays as it is)
 
-**Status:** Phase 2 in progress. Phases 0–1 are built (foundation; setup data, recurring visits, week board and publishing). Phase 2 slice 1 adds the database rule gate, sick reports, the Today coverage panel and the cleaner's week view.
+**Status:** Phase 2 in progress. Phases 0–1 are built (foundation; setup data, recurring visits, week board and publishing). Phase 2 adds the database rule gate, sick reports, the Today coverage panel, the cleaner's week view, offers (first to accept gets the visit) and check-in/out.
 
 ## What works now
 
