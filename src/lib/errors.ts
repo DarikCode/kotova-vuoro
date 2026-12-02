@@ -14,6 +14,7 @@ export const ERROR_CODES = [
   "invalid_time_zone",
   "invalid_input",
   "duplicate",
+  "not_a_cleaner",
   "not_invited",
   "rate_limited",
   "network",

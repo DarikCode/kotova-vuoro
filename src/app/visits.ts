@@ -40,6 +40,12 @@ export interface Visit {
   areaId: string | null;
   customerId: string;
   customerName: string;
+  requiredSkillIds: string[];
+  preferredIds: string[];
+  blockedIds: string[];
+  overrideReason: string | null;
+  /** Differs from what the cleaners have seen. */
+  publishPending: boolean;
 }
 
 const db = () => requireSupabase();
@@ -141,6 +147,7 @@ export function useEndAgreement(companyId: string, customerId: string) {
 export function toVisit(r: Row): Visit {
   const site = (Array.isArray(r.site) ? r.site[0] : r.site) as Row;
   const customer = (Array.isArray(site.customer) ? site.customer[0] : site.customer) as Row;
+  const people = (site.site_people as { user_id: string; kind: string }[] | undefined) ?? [];
   return {
     id: r.id as string,
     siteId: r.site_id as string,
@@ -157,10 +164,21 @@ export function toVisit(r: Row): Visit {
     areaId: str(site.area_id),
     customerId: customer.id as string,
     customerName: customer.name as string,
+    requiredSkillIds: ((site.site_skills as { skill_id: string }[] | undefined) ?? []).map((x) => x.skill_id),
+    preferredIds: people.filter((p) => p.kind === "preferred").map((p) => p.user_id),
+    blockedIds: people.filter((p) => p.kind === "blocked").map((p) => p.user_id),
+    overrideReason: str(r.override_reason),
+    publishPending: Boolean(r.publish_pending),
   };
 }
 
-/** Visits from Monday to Sunday of the week that starts on `monday`. */
+const VISIT_COLS =
+  "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, publish_pending, detached, override_reason, site:sites(address, area_id, customer:customers(id, name), site_skills(skill_id), site_people(user_id, kind))";
+
+/**
+ * Visits of the week that starts on `monday`, plus the Sunday before and the
+ * Monday after (rest times between weeks). Use `inWeek` to show just the week.
+ */
 export function useWeekVisits(companyId: string, monday: string) {
   return useQuery({
     queryKey: visitKeys.week(companyId, monday),
@@ -168,15 +186,126 @@ export function useWeekVisits(companyId: string, monday: string) {
       const rows = await run(
         db()
           .from("visits")
-          .select(
-            "id, site_id, agreement_id, on_date, starts_at, ends_at, duration_min, cleaner_id, status, published_at, detached, site:sites(address, area_id, customer:customers(id, name))",
-          )
+          .select(VISIT_COLS)
           .eq("company_id", companyId)
-          .gte("on_date", monday)
-          .lte("on_date", addDays(monday, 6))
+          .gte("on_date", addDays(monday, -1))
+          .lte("on_date", addDays(monday, 7))
           .order("starts_at"),
       );
       return (rows ?? []).map(toVisit);
+    },
+  });
+}
+
+export const inWeek = (visits: Visit[], monday: string): Visit[] => {
+  const sunday = addDays(monday, 6);
+  return visits.filter((v) => v.onDate >= monday && v.onDate <= sunday);
+};
+
+export interface Cleaner {
+  id: string;
+  name: string;
+  homeAreaId: string | null;
+  skillIds: string[];
+  weeklyMaxMin: number;
+  dailyMaxMin: number;
+  employmentStart: string | null;
+  employmentEnd: string | null;
+}
+
+/** Everyone with the cleaner role, with their work details. */
+export function useCleaners(companyId: string) {
+  return useQuery({
+    queryKey: ["cleaners", companyId],
+    queryFn: async (): Promise<Cleaner[]> => {
+      const [members, profiles, skills] = await Promise.all([
+        run(db().from("memberships").select("user_id, roles, profile:profiles(display_name)").eq("company_id", companyId).contains("roles", ["cleaner"])),
+        run(db().from("worker_profiles").select("*").eq("company_id", companyId)),
+        run(db().from("worker_skills").select("user_id, skill_id").eq("company_id", companyId)),
+      ]);
+      const byUser = new Map((profiles ?? []).map((p) => [p.user_id as string, p]));
+      return (members ?? [])
+        .map((m) => {
+          const id = m.user_id as string;
+          const p = byUser.get(id);
+          const profile = (Array.isArray(m.profile) ? m.profile[0] : m.profile) as { display_name: string } | null;
+          return {
+            id,
+            name: profile?.display_name ?? "",
+            homeAreaId: str(p?.home_area_id),
+            skillIds: (skills ?? []).filter((k) => k.user_id === id).map((k) => k.skill_id as string),
+            weeklyMaxMin: (p?.weekly_max_min as number | undefined) ?? 2400,
+            dailyMaxMin: (p?.daily_max_min as number | undefined) ?? 600,
+            employmentStart: str(p?.employment_start),
+            employmentEnd: str(p?.employment_end),
+          };
+        })
+        .sort((a, b) => a.name.localeCompare(b.name, "fi"));
+    },
+  });
+}
+
+/** Gives a visit to a cleaner (or nobody). A reason is needed when soft rules are broken. */
+export function useAssignVisit(companyId: string) {
+  const done = useInvalidate(visitKeys.visits(companyId));
+  return useMutation({
+    mutationFn: (v: { visitId: string; cleanerId: string | null; reason: string | null }) =>
+      run(db().from("visits").update({ cleaner_id: v.cleanerId, override_reason: v.reason?.trim() || null }).eq("id", v.visitId)),
+    onSuccess: done,
+  });
+}
+
+export function useSetVisitCancelled(companyId: string) {
+  const done = useInvalidate(visitKeys.visits(companyId));
+  return useMutation({
+    mutationFn: (v: { visitId: string; cancelled: boolean }) =>
+      run(db().from("visits").update({ status: v.cancelled ? "cancelled" : "planned" }).eq("id", v.visitId)),
+    onSuccess: done,
+  });
+}
+
+/** Sends the week's changes to the cleaners' phones. Resolves to how many visits changed. */
+export function usePublishWeek(companyId: string) {
+  const done = useInvalidate(visitKeys.visits(companyId), ["activity", companyId]);
+  return useMutation({
+    mutationFn: async (monday: string): Promise<number> => (await run(db().rpc("publish_week", { p_company: companyId, p_monday: monday }))) as number,
+    onSuccess: done,
+  });
+}
+
+export interface MyVisit {
+  id: string;
+  startsAt: Date;
+  endsAt: Date;
+  status: "planned" | "cancelled";
+  customerName: string;
+  address: string;
+  postalCode: string | null;
+  city: string | null;
+  areaName: string | null;
+  checklist: string | null;
+  siteNotes: string | null;
+}
+
+/** The signed-in cleaner's published visits between two dates. */
+export function useMyVisits(companyId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: ["my-visits", companyId, from, to],
+    queryFn: async (): Promise<MyVisit[]> => {
+      const rows = (await run(db().rpc("my_visits", { p_company: companyId, p_from: from, p_to: to }))) as Row[] | null;
+      return (rows ?? []).map((r) => ({
+        id: r.id as string,
+        startsAt: new Date(r.starts_at as string),
+        endsAt: new Date(r.ends_at as string),
+        status: r.status as MyVisit["status"],
+        customerName: r.customer_name as string,
+        address: r.address as string,
+        postalCode: str(r.postal_code),
+        city: str(r.city),
+        areaName: str(r.area_name),
+        checklist: str(r.checklist),
+        siteNotes: str(r.site_notes),
+      }));
     },
   });
 }
