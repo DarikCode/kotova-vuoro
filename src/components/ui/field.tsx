@@ -13,6 +13,19 @@ export function Input({ className, ...props }: React.ComponentProps<"input">) {
   );
 }
 
+export function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+  return (
+    <textarea
+      rows={3}
+      className={cn(
+        "w-full resize-y rounded-xl border-0 bg-bg px-3.5 py-2.5 text-[15px] text-text shadow-group outline-none transition-shadow focus:shadow-[0_0_0_2px_var(--accent)] aria-invalid:shadow-[0_0_0_2px_var(--danger)] disabled:opacity-60",
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function Select({ className, ...props }: React.ComponentProps<"select">) {
   return (
     <select
@@ -67,22 +80,25 @@ export function CheckChip({
   disabled?: boolean;
   children: React.ReactNode;
 }) {
+  // The hidden checkbox is a `peer` of the visible pill, so the keyboard
+  // focus ring needs no :has() selector (Firefox crashed on :has(:focus-visible)).
   return (
-    <label
-      className={cn(
-        "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-accent/40",
-        checked ? "bg-accent text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
-        disabled && "cursor-not-allowed opacity-50",
-      )}
-    >
+    <label className={cn("inline-flex", disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer")}>
       <input
         type="checkbox"
-        className="sr-only"
+        className="peer sr-only"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
       />
-      {children}
+      <span
+        className={cn(
+          "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-accent/40",
+          checked ? "bg-accent text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
+        )}
+      >
+        {children}
+      </span>
     </label>
   );
 }

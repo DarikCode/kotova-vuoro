@@ -4,7 +4,10 @@ import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
 import { LoginPage } from "@/app/pages/LoginPage";
 import { MyTodayPage } from "@/app/pages/MyTodayPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
+import { CustomerPage } from "@/app/pages/customers/CustomerPage";
+import { CustomersPage } from "@/app/pages/customers/CustomersPage";
 import { PeoplePage } from "@/app/pages/PeoplePage";
+import { PersonPage } from "@/app/pages/PersonPage";
 import { ProfilePage } from "@/app/pages/ProfilePage";
 import { SettingsPage } from "@/app/pages/SettingsPage";
 import { TodayPage } from "@/app/pages/TodayPage";
@@ -32,7 +35,9 @@ export const router = createBrowserRouter([
               { path: "today", element: <TodayPage /> },
               { path: "week", element: <ComingSoonPage titleKey="nav.week" phase={1} /> },
               { path: "people", element: <PeoplePage /> },
-              { path: "customers", element: <ComingSoonPage titleKey="nav.customers" phase={1} /> },
+              { path: "people/:userId", element: <PersonPage /> },
+              { path: "customers", element: <CustomersPage /> },
+              { path: "customers/:customerId", element: <CustomerPage /> },
               { path: "reports", element: <ComingSoonPage titleKey="nav.reports" phase={3} /> },
               { path: "outbox", element: <ComingSoonPage titleKey="nav.outbox" phase={3} /> },
               { path: "settings", element: <SettingsPage /> },

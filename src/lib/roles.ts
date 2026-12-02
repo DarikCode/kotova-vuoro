@@ -19,6 +19,8 @@ const has = (roles: readonly Role[], ...wanted: Role[]) => wanted.some((w) => ro
 export const isOfficeUser = (roles: readonly Role[]) => has(roles, "owner", "admin", "dispatcher", "supervisor");
 export const canManagePeople = (roles: readonly Role[]) => has(roles, "owner", "admin");
 export const canEditCompany = (roles: readonly Role[]) => has(roles, "owner", "admin");
+/** Plans the schedule and edits customers and sites. */
+export const canPlan = (roles: readonly Role[]) => has(roles, "owner", "admin", "dispatcher");
 export const canReadActivity = (roles: readonly Role[]) => has(roles, "owner", "admin", "supervisor");
 
 /** Which roles this person may hand out. Only owners can make owners. */
