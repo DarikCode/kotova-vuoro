@@ -1,7 +1,8 @@
 import { AlertTriangle, Ban, ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toPlanVisit, problemText, type ProblemLookups } from "@/app/pages/week/plan";
-import { useAssignVisit, useSetVisitCancelled, type Cleaner, type Visit } from "@/app/visits";
+import { OfferSection } from "@/app/pages/week/OfferSection";
+import { useAssignVisit, useSetVisitCancelled, type Cleaner, type Offer, type Visit } from "@/app/visits";
 import { showToast } from "@/components/Toast";
 import {
   Dialog,
@@ -31,6 +32,7 @@ export function AssignSheet({
   lookups,
   areaName,
   publishNow = false,
+  offers,
   onClose,
 }: {
   visit: Visit;
@@ -41,6 +43,8 @@ export function AssignSheet({
   areaName: string | null;
   /** Same-day changes reach the cleaners' phones straight away. */
   publishNow?: boolean;
+  /** Offers sent for this visit; when given, the sheet can send more. */
+  offers?: Offer[];
   onClose: () => void;
 }) {
   const { t, lang } = useI18n();
@@ -175,6 +179,16 @@ export function AssignSheet({
                   </Group>
                 )}
               </section>
+
+              {offers && !current && visit.endsAt.getTime() > Date.now() ? (
+                <OfferSection
+                  visitId={visit.id}
+                  companyId={companyId}
+                  eligibleIds={ranking.eligible.map((c) => c.cleanerId)}
+                  names={name}
+                  offers={offers}
+                />
+              ) : null}
 
               {ranking.overridable.length ? (
                 <section aria-labelledby="assign-reason-h" className="flex flex-col gap-2">

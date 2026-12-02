@@ -1,16 +1,19 @@
-import { CalendarCheck, ClipboardList, Info, MapPin, Thermometer } from "lucide-react";
+import { CalendarCheck, CheckCircle2, ClipboardList, Info, MapPin, Send, Thermometer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 import { SickSheet } from "@/app/pages/SickSheet";
 import { useReadySession } from "@/app/session";
-import { useAbsences, useMyVisits, type MyVisit } from "@/app/visits";
+import { useAbsences, useAnswerOffer, useCheckInOut, useMyOffers, useMyVisits, type MyOffer, type MyVisit } from "@/app/visits";
+import { showToast } from "@/components/Toast";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Group, SectionHeader } from "@/components/ui/card";
-import { formatDuration } from "@/i18n";
+import { errorText, formatDuration, type MessageKey } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { addDays, formatClock, formatDayLong, formatDayShort, localDate } from "@/lib/datetime";
+import { errorCode } from "@/lib/errors";
+import { minutesLeft } from "@/lib/offers";
 import { cn } from "@/lib/utils";
 
 /** The cleaner's home screen: today's published visits, then the coming days. */
@@ -25,6 +28,7 @@ export function MyTodayPage() {
   const away = (absences.data ?? []).filter((a) => a.userId === s.profile.id && a.startsOn <= today);
   const awayUntil = away.length ? away.map((a) => a.endsOn).sort().at(-1)! : null;
   const [sick, setSick] = useState(false);
+  const offers = useMyOffers(company.id);
   const list = visits.data ?? [];
   const todays = list.filter((v) => localDate(v.startsAt, tz) === today);
   const later = list.filter((v) => localDate(v.startsAt, tz) !== today);
@@ -48,6 +52,19 @@ export function MyTodayPage() {
           <span className="sr-only">{`${t("profile.title")}: ${s.profile.displayName}`}</span>
         </Link>
       </header>
+
+      {offers.data?.length ? (
+        <section aria-labelledby="my-offers-h" className="flex flex-col gap-2">
+          <SectionHeader id="my-offers-h">{t("my.offers")}</SectionHeader>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
+            {offers.data.map((o) => (
+              <li key={o.id}>
+                <OfferCard offer={o} timeZone={tz} companyId={company.id} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       {awayUntil ? (
         <div role="status" className="flex items-start gap-3 rounded-[20px] bg-warning-soft px-4 py-3.5">
@@ -79,7 +96,7 @@ export function MyTodayPage() {
             <ul className="m-0 flex list-none flex-col gap-3 p-0">
               {todays.map((v) => (
                 <li key={v.id}>
-                  <TodayCard visit={v} timeZone={tz} />
+                  <TodayCard visit={v} timeZone={tz} companyId={company.id} />
                 </li>
               ))}
             </ul>
@@ -130,9 +147,58 @@ export function MyTodayPage() {
   );
 }
 
-function TodayCard({ visit: v, timeZone }: { visit: MyVisit; timeZone: string }) {
+const ANSWER_TEXT: Record<string, MessageKey> = {
+  accepted: "my.offerAccepted",
+  taken: "my.offerTaken",
+  expired: "my.offerExpired",
+  unfit: "my.offerUnfit",
+  declined: "my.offerDeclined",
+};
+
+function OfferCard({ offer: o, timeZone, companyId }: { offer: MyOffer; timeZone: string; companyId: string }) {
+  const { t, lang } = useI18n();
+  const answer = useAnswerOffer(companyId);
+  // mutateAsync, not mutate callbacks: the card disappears as soon as the
+  // answer is in, and the toast must still show.
+  const reply = (accept: boolean) =>
+    answer
+      .mutateAsync({ offerId: o.id, accept })
+      .then((result) => showToast(t(ANSWER_TEXT[result]!), result === "accepted" || result === "declined" ? "info" : "error"))
+      .catch((e: unknown) => showToast(errorText(t, errorCode(e)), "error"));
+  return (
+    <article className="flex flex-col gap-3 rounded-[20px] bg-bg p-4 shadow-group ring-[1.5px] ring-accent/30 ring-inset">
+      <div className="flex items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-[13px] font-semibold text-muted first-letter:uppercase">{formatDayLong(localDate(o.startsAt, timeZone), lang)}</div>
+          <div className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular">
+            {formatClock(o.startsAt, timeZone)}–{formatClock(o.endsAt, timeZone)}
+          </div>
+          <h3 className="m-0 mt-1 text-[17px] font-semibold">{o.customerName}</h3>
+          <div className="text-[15px] text-muted">{[o.address, o.areaName].filter(Boolean).join(" · ")}</div>
+        </div>
+      </div>
+      <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent">
+        <Send className="size-3.5" aria-hidden="true" />
+        {t("my.offerAnswerIn", { min: minutesLeft(o.expiresAt, new Date()) })}
+      </div>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="gray" size="lg" disabled={answer.isPending} onClick={() => reply(false)}>
+          {t("my.offerDecline")}
+        </Button>
+        <Button size="lg" disabled={answer.isPending} onClick={() => reply(true)}>
+          {t("my.offerAccept")}
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function TodayCard({ visit: v, timeZone, companyId }: { visit: MyVisit; timeZone: string; companyId: string }) {
   const { t } = useI18n();
   const cancelled = v.status === "cancelled";
+  const check = useCheckInOut(companyId);
+  const run = (out: boolean) =>
+    check.mutate({ visitId: v.id, out }, { onError: (e) => showToast(errorText(t, errorCode(e)), "error") });
   return (
     <article className="flex flex-col gap-3 rounded-[20px] bg-bg p-4 shadow-group">
       <div className="flex items-start gap-3">
@@ -168,6 +234,28 @@ function TodayCard({ visit: v, timeZone }: { visit: MyVisit; timeZone: string })
             <p className="m-0 whitespace-pre-line text-muted">{v.siteNotes}</p>
           </div>
         </div>
+      ) : null}
+      {!cancelled ? (
+        v.checkedOutAt ? (
+          <div className="flex items-center gap-2 rounded-xl bg-fill px-3.5 py-3 text-[15px] font-semibold">
+            <CheckCircle2 className="size-5 text-accent" aria-hidden="true" />
+            {t("my.doneAt", { time: formatClock(v.checkedOutAt, timeZone) })}
+          </div>
+        ) : v.checkedInAt ? (
+          <div className="flex flex-col gap-2">
+            <div className="flex items-center gap-2 text-[15px] font-medium">
+              <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+              {t("my.startedAt", { time: formatClock(v.checkedInAt, timeZone) })}
+            </div>
+            <Button size="lg" className="w-full" disabled={check.isPending} onClick={() => run(true)}>
+              {t("my.checkOut")}
+            </Button>
+          </div>
+        ) : (
+          <Button size="lg" className="w-full" disabled={check.isPending} onClick={() => run(false)}>
+            {t("my.checkIn")}
+          </Button>
+        )
       ) : null}
     </article>
   );
