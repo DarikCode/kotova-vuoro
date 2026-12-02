@@ -1,0 +1,44 @@
+import { useEffect, useState } from "react";
+import { Link, Navigate } from "react-router";
+import { useSession } from "@/app/session";
+import { FullPageSpinner } from "@/app/shell/guards";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/useI18n";
+import { homePath } from "@/lib/roles";
+
+/**
+ * Where the sign-in link lands. The Supabase client exchanges the ?code for
+ * a session by itself; this page waits for that and moves on, or explains
+ * that the link no longer works.
+ */
+export function AuthCallbackPage() {
+  const { t } = useI18n();
+  const s = useSession();
+  const [failed, setFailed] = useState(() => {
+    const p = new URLSearchParams(window.location.search + window.location.hash.replace(/^#/, "&"));
+    return p.has("error") || p.has("error_description");
+  });
+
+  // If no session appears shortly, the link was expired, already used or
+  // opened in a different browser than the one that asked for it.
+  useEffect(() => {
+    if (s.status !== "signedOut") return;
+    const timer = window.setTimeout(() => setFailed(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [s.status]);
+
+  if (s.status === "ready") return <Navigate to={homePath(s.current.roles)} replace />;
+  if (s.status === "noAccess") return <Navigate to="/" replace />;
+  if (!failed) return <FullPageSpinner />;
+
+  return (
+    <div className="grid min-h-dvh place-items-center px-4">
+      <div className="flex max-w-sm flex-col items-center gap-4 text-center">
+        <p className="m-0 text-[17px]">{t("auth.linkFailed")}</p>
+        <Button asChild>
+          <Link to="/login">{t("auth.backToLogin")}</Link>
+        </Button>
+      </div>
+    </div>
+  );
+}

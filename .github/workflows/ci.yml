@@ -22,8 +22,8 @@ jobs:
       - run: npm run test:coverage
       - run: npm run build
 
-  # Database, integration and end-to-end tests against a real local Supabase
-  # stack (Docker is preinstalled on the runner). Only what the app uses is started.
+  # Database and end-to-end tests against a real local Supabase stack (Docker
+  # is preinstalled on the runner). Mailpit catches the sign-in emails.
   app:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -36,10 +36,9 @@ jobs:
       - run: npm ci
       - name: Start local Supabase
         run: |
-          npx supabase@3.4.0 start -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,storage-api,supavisor,postgres-meta
-          echo "SUPABASE_PUBLISHABLE_KEY=$(npx supabase@3.4.0 status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')" >> "$GITHUB_ENV"
-      - run: npx supabase@3.4.0 test db
-      - run: npm run test:integration
+          npm run db:start
+          echo "SUPABASE_PUBLISHABLE_KEY=$(npx -y supabase@3.4.0 status -o env | sed -n 's/^PUBLISHABLE_KEY="\(.*\)"$/\1/p')" >> "$GITHUB_ENV"
+      - run: npm run test:db
       - run: npx playwright install --with-deps chromium firefox webkit
       - run: npm run test:e2e
       - uses: actions/upload-artifact@v4

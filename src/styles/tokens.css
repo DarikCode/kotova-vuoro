@@ -1,90 +1,35 @@
 /*
- * Vuorokone design tokens.
- * Brand colours and fonts are taken from kotova.fi (Elementor global colours,
- * checked 30 Nov 2026). Only colour and type values are reused: no logo,
- * images or text. --danger and --warning are added because the site has no
- * alarm colours. All text/background pairs below meet WCAG AA.
+ * Vuorokone design tokens (approved UI design, Dec 2026).
+ * Kotova navy at heart, built like a native Apple app: one accent colour,
+ * quiet greys, hairlines instead of boxes. Every text/background pair used
+ * by the UI meets WCAG AA; tests/unit/tokens.test.ts checks them.
  */
 :root {
-  --brand: #000c54;      /* kotova.fi --e-global-color-primary */
-  --brand-2: #213f80;    /* kotova.fi --e-global-color-c4e09d9 */
-  --brand-fg: #ffffff;
-  --chrome: #000c54;     /* top bar, navy in both themes */
-  --chrome-fg: #ffffff;
-  --accent: #61ce70;     /* kotova.fi --e-global-color-accent */
-  --accent-strong: #1f7a2e; /* darker green for text on white (AA) */
-  --ground: #f3f5fa;     /* page ground behind the white work surfaces */
-  --bg: #ffffff;
-  --surface: #f7f8fc;
-  --surface-2: #eceff7;
-  --line: #e1e5ee;       /* hairline dividers */
-  --line-strong: #c9cfdd;
-  --text: #141b38;
-  --muted: #54595f;      /* kotova.fi --e-global-color-secondary */
-  --danger: #c62828;
-  --danger-soft: #fdecec;
-  --warning: #8a5000;
-  --warning-soft: #fff4e0;
-  --success-soft: #e8f8ea;
-  --planned-soft: #eceff8;
-  --planned-line: #c3c9e0;
-  --radius: 0.375rem;
-  --shadow-card: 0 1px 2px rgb(0 12 84 / 0.05), 0 1px 0 rgb(0 12 84 / 0.02);
-  --shadow-lift: 0 6px 18px -8px rgb(0 12 84 / 0.25);
-  --shadow-panel: 0 12px 32px -12px rgb(0 12 84 / 0.28), 0 2px 6px rgb(0 12 84 / 0.06);
+  --navy: #000c54;          /* Kotova navy: the brand mark only */
+  --accent: #1f3fbf;        /* the one action colour */
+  --accent-hover: #1a35a3;
+  --accent-fg: #ffffff;
+  --accent-soft: #ebeffc;   /* tinted buttons, planned visits, selection */
+  --accent-soft-2: #e3e9fc; /* selected sidebar item */
+  --ground: #f2f3f7;        /* grouped background */
+  --sidebar: #f7f8fb;
+  --bg: #ffffff;            /* content surfaces */
+  --fill: #eef0f4;          /* gray buttons, search fields */
+  --fill-strong: #e6e8ee;   /* segmented control track */
+  --line: #e4e6ee;          /* hairlines around groups */
+  --line-soft: #eceef3;     /* separators inside groups */
+  --text: #0b1033;
+  --muted: #5b6175;
+  --faint: #8a90a2;         /* placeholders and chevrons only, never body text */
+  --danger: #d70015;
+  --danger-soft: #ffebec;
+  --danger-line: #f7c2c6;
+  --warning: #a35200;
+  --warning-soft: #fff3e3;
+  --success: #1a7f37;
+  --success-soft: #e8f5eb;
+  --shadow-group: 0 0 0 1px var(--line), 0 1px 2px rgb(11 16 51 / 0.04);
+  --shadow-float: 0 0 0 1px rgb(11 16 51 / 0.06), 0 24px 48px -12px rgb(11 16 51 / 0.18);
+  --shadow-button: 0 1px 2px rgb(31 63 191 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.14);
   color-scheme: light;
-}
-
-/* Navy-based dark theme for early-morning dispatching. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --brand: #8fa2ff;
-    --brand-2: #b4c1ff;
-    --brand-fg: #050a2e;
-    --chrome: #0b1446;
-    --chrome-fg: #ffffff;
-    --accent: #61ce70;
-    --accent-strong: #7ee08b;
-    --ground: #050819;
-  --bg: #070b24;
-    --surface: #0e1435;
-    --surface-2: #161e47;
-    --line: #27305c;
-  --line-strong: #3a4475;
-    --text: #e8ebf7;
-    --muted: #a3a9c2;
-    --danger: #ff7b7b;
-    --danger-soft: #3a1420;
-    --warning: #ffb547;
-    --warning-soft: #3a2a10;
-    --success-soft: #12331d;
-    --planned-soft: #1b2452;
-  --planned-line: #34407a;
-    color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --brand: #8fa2ff;
-  --brand-2: #b4c1ff;
-  --brand-fg: #050a2e;
-  --chrome: #0b1446;
-  --chrome-fg: #ffffff;
-  --accent: #61ce70;
-  --accent-strong: #7ee08b;
-  --ground: #050819;
-  --bg: #070b24;
-  --surface: #0e1435;
-  --surface-2: #161e47;
-  --line: #27305c;
-  --line-strong: #3a4475;
-  --text: #e8ebf7;
-  --muted: #a3a9c2;
-  --danger: #ff7b7b;
-  --danger-soft: #3a1420;
-  --warning: #ffb547;
-  --warning-soft: #3a2a10;
-  --success-soft: #12331d;
-  --planned-soft: #1b2452;
-  --planned-line: #34407a;
-  color-scheme: dark;
 }

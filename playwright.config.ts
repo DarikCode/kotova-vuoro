@@ -2,10 +2,11 @@ import { defineConfig, devices } from "@playwright/test";
 
 /**
  * End-to-end tests: the real app in real browsers against the local Supabase
- * stack (npx supabase start). All tests share one database and reset it
- * first, so they run one at a time.
+ * stack (npm run db:start). Sign-in links are read from the stack's local
+ * test inbox. Tests use fresh addresses, so no database reset is needed.
+ * WebKit runs in CI only (it doesn't run on macOS 14 locally).
  */
-const PORT = 5174;
+const PORT = 4174;
 // The local stack's key (not a secret). CI passes the one `supabase status` reports.
 const LOCAL_KEY =
   process.env.SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH";
@@ -31,7 +32,7 @@ export default defineConfig({
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
-    { name: "webkit", use: { ...devices["Desktop Safari"] } },
+    ...(process.env.CI ? [{ name: "webkit", use: { ...devices["Desktop Safari"] } }] : []),
   ],
   webServer: {
     // The production build, in its own folder and on its own port, so a running
@@ -43,6 +44,6 @@ export default defineConfig({
     url: `http://127.0.0.1:${PORT}`,
     reuseExistingServer: false,
     timeout: 120_000,
-    env: { VITE_SUPABASE_URL: "http://127.0.0.1:54321", VITE_SUPABASE_PUBLISHABLE_KEY: LOCAL_KEY },
+    env: { VITE_SUPABASE_URL: "http://127.0.0.1:55321", VITE_SUPABASE_PUBLISHABLE_KEY: LOCAL_KEY },
   },
 });

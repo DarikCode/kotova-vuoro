@@ -4,7 +4,6 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-// `base` is set by the deploy workflow for GitHub Pages (/kotova-vuorodemo/).
 export default defineConfig({
   base: process.env.VITE_BASE ?? "/",
   plugins: [
@@ -17,9 +16,9 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "icons/apple-touch-icon.png"],
       manifest: {
-        name: "Vuorokone – vuorojen kattaminen (demo)",
+        name: "Vuorokone",
         short_name: "Vuorokone",
-        description: "Demo: sairauspoissaolot ja vuorojen kattaminen siivousyritykselle. Fiktiivinen data.",
+        description: "Vuorojen suunnittelu ja sairauspoissaolojen kattaminen siivousyritykselle.",
         lang: "fi",
         display: "standalone",
         orientation: "portrait",
@@ -34,9 +33,13 @@ export default defineConfig({
       workbox: {
         // Fonts: only the Latin subsets the Finnish/English UI actually uses.
         globPatterns: ["**/*.{js,css,html,svg,png}", "**/*-latin-*.woff2"],
+        // Sign-in links must reach the app, never a cached page.
+        navigateFallbackDenylist: [/^\/auth\//],
       },
     }),
   ],
+  server: { port: 5174, strictPort: true },
+  preview: { port: 4174, strictPort: true },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
@@ -45,13 +48,13 @@ export default defineConfig({
     environment: "node",
     coverage: {
       provider: "v8",
-      include: ["src/lib/**", "src/i18n/index.ts"],
+      include: ["src/lib/**", "src/engine/**", "src/i18n/index.ts", "src/i18n/format.ts"],
       // Copied in by the Animate UI registry; React-only helper, not app logic.
       exclude: [
         "src/lib/get-strict-context.tsx",
         // Environment glue only (reads settings / creates the client).
         "src/lib/config.ts",
-        "src/lib/remote/client.ts",
+        "src/lib/supabase.ts",
       ],
       thresholds: { statements: 90, branches: 90, functions: 90, lines: 90 },
     },

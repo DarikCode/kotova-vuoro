@@ -1,29 +1,56 @@
-import { lazy } from "react";
-import { createHashRouter } from "react-router";
-import { AppLayout } from "@/app/AppLayout";
-import { HomePage } from "@/app/HomePage";
-import { PlaceholderPage } from "@/app/PlaceholderPage";
-import { CleanerOnly, RoleHome, StaffOnly, SupervisorOnly } from "@/app/Gate";
+import { createBrowserRouter } from "react-router";
+import { AuthCallbackPage } from "@/app/pages/AuthCallbackPage";
+import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
+import { LoginPage } from "@/app/pages/LoginPage";
+import { MyTodayPage } from "@/app/pages/MyTodayPage";
+import { NotFoundPage } from "@/app/pages/NotFoundPage";
+import { PeoplePage } from "@/app/pages/PeoplePage";
+import { ProfilePage } from "@/app/pages/ProfilePage";
+import { SettingsPage } from "@/app/pages/SettingsPage";
+import { TodayPage } from "@/app/pages/TodayPage";
+import { HomeRedirect, OfficeOnly, RequireSession, Root } from "@/app/shell/guards";
+import { OfficeLayout } from "@/app/shell/OfficeLayout";
+import { PhoneLayout } from "@/app/shell/PhoneLayout";
 
-// Each role's screen is its own chunk: the login page and a cleaner's phone
-// never download the dispatcher board (AppLayout wraps them in Suspense).
-const DispatcherPage = lazy(() => import("@/app/dispatcher/DispatcherPage").then((m) => ({ default: m.DispatcherPage })));
-const CleanerPage = lazy(() => import("@/app/cleaner/CleanerPage").then((m) => ({ default: m.CleanerPage })));
-const SupervisorPage = lazy(() => import("@/app/supervisor/SupervisorPage").then((m) => ({ default: m.SupervisorPage })));
-
-/*
- * Hash routing (#/tyonjohto) so deep links work on GitHub Pages,
- * which has no server-side rewrite to index.html.
- */
-export const router = createHashRouter([
+export const router = createBrowserRouter([
   {
-    element: <AppLayout />,
+    element: <Root />,
     children: [
-      { index: true, element: <RoleHome><HomePage /></RoleHome> },
-      { path: "tyonjohto", element: <StaffOnly><DispatcherPage /></StaffOnly> },
-      { path: "siivooja", element: <CleanerOnly><CleanerPage /></CleanerOnly> },
-      { path: "esihenkilo", element: <SupervisorOnly><SupervisorPage /></SupervisorOnly> },
-      { path: "*", element: <PlaceholderPage titleKey="page.notFound" /> },
+      { path: "/login", element: <LoginPage /> },
+      { path: "/auth/callback", element: <AuthCallbackPage /> },
+      {
+        element: <RequireSession />,
+        children: [
+          { index: true, element: <HomeRedirect /> },
+          {
+            element: (
+              <OfficeOnly>
+                <OfficeLayout />
+              </OfficeOnly>
+            ),
+            children: [
+              { path: "today", element: <TodayPage /> },
+              { path: "week", element: <ComingSoonPage titleKey="nav.week" phase={1} /> },
+              { path: "people", element: <PeoplePage /> },
+              { path: "customers", element: <ComingSoonPage titleKey="nav.customers" phase={1} /> },
+              { path: "reports", element: <ComingSoonPage titleKey="nav.reports" phase={3} /> },
+              { path: "outbox", element: <ComingSoonPage titleKey="nav.outbox" phase={3} /> },
+              { path: "settings", element: <SettingsPage /> },
+              { path: "profile", element: <ProfilePage /> },
+            ],
+          },
+          {
+            path: "my",
+            element: <PhoneLayout />,
+            children: [
+              { index: true, element: <MyTodayPage /> },
+              { path: "week", element: <ComingSoonPage titleKey="nav.myWeek" phase={2} /> },
+              { path: "profile", element: <ProfilePage /> },
+            ],
+          },
+        ],
+      },
+      { path: "*", element: <NotFoundPage /> },
     ],
   },
 ]);

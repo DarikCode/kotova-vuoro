@@ -1,66 +1,54 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/nunito-sans";
-@import "@fontsource/roboto/400.css";
-@import "@fontsource/roboto/500.css";
-@import "@fontsource/roboto/700.css";
+@import "@fontsource-variable/inter";
 @import "./tokens.css";
 
-@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
-
-/* Kotova tokens exposed as Tailwind utilities (bg-brand, text-muted, ...). */
+/* Tokens exposed as Tailwind utilities (bg-accent, text-muted, ...). */
 @theme inline {
-  --font-sans: "Roboto", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Nunito Sans Variable", "Roboto", ui-sans-serif, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --color-brand: var(--brand);
-  --color-brand-2: var(--brand-2);
-  --color-brand-fg: var(--brand-fg);
-  --color-chrome: var(--chrome);
-  --color-chrome-fg: var(--chrome-fg);
-  /* Kotova green means "covered / OK / live" only. */
-  --color-ok: var(--accent);
-  --color-accent-strong: var(--accent-strong);
+  --color-navy: var(--navy);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-2: var(--accent-soft-2);
   --color-ground: var(--ground);
+  --color-sidebar: var(--sidebar);
   --color-bg: var(--bg);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
   --color-line: var(--line);
-  --color-line-strong: var(--line-strong);
-  --color-planned-line: var(--planned-line);
+  --color-line-soft: var(--line-soft);
   --color-text: var(--text);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-danger-line: var(--danger-line);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
   --color-success-soft: var(--success-soft);
-  --color-planned-soft: var(--planned-soft);
 
-  /* shadcn semantic names mapped onto the Kotova tokens */
+  /* shadcn / Animate UI semantic names mapped onto the tokens */
   --color-background: var(--bg);
   --color-foreground: var(--text);
-  --color-card: var(--surface);
-  --color-card-foreground: var(--text);
-  --color-popover: var(--bg);
-  --color-popover-foreground: var(--text);
-  --color-primary: var(--brand);
-  --color-primary-foreground: var(--brand-fg);
-  --color-secondary: var(--surface-2);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-fg);
+  --color-secondary: var(--fill);
   --color-secondary-foreground: var(--text);
   --color-muted-foreground: var(--muted);
-  /* shadcn "accent" is a hover/highlight tint, not the brand green */
-  --color-accent: var(--surface-2);
-  --color-accent-foreground: var(--text);
   --color-destructive: var(--danger);
   --color-border: var(--line);
   --color-input: var(--line);
-  --color-ring: var(--brand-2);
+  --color-ring: var(--accent);
+  --color-popover: var(--bg);
+  --color-popover-foreground: var(--text);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-group: var(--shadow-group);
+  --shadow-float: var(--shadow-float);
+  --shadow-button: var(--shadow-button);
 }
 
 @layer base {
@@ -69,33 +57,33 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: #c8cdd9 transparent;
   }
   body {
     margin: 0;
     background: var(--ground);
     color: var(--text);
     font-family: var(--font-sans);
-    line-height: 1.5;
+    font-feature-settings: "cv11", "ss03";
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {
-    font-family: var(--font-display);
-    line-height: 1.2;
     text-wrap: balance;
   }
   p, li {
     text-wrap: pretty;
   }
   :focus-visible {
-    outline: 2px solid var(--brand-2);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--brand-2) 22%, transparent);
+    background: #d4ddfb;
     color: inherit;
   }
-  html {
-    scrollbar-color: var(--line-strong) transparent;
+  ::placeholder {
+    color: var(--faint);
   }
   .tabular {
     font-variant-numeric: tabular-nums;
@@ -107,29 +95,3 @@
     }
   }
 }
-
-/* The one work-surface container: white, hairline, barely lifted. */
-@layer components {
-  .card {
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: var(--shadow-card);
-  }
-}
-
-/* A cleaner who has just been reported sick: the row flashes red once.
-   The class is added when the row turns sick, so it runs one time only
-   (and is cut short by the reduced-motion rule above). */
-@keyframes sick-pulse {
-  0%, 30% {
-    box-shadow: inset 0 0 0 999px color-mix(in srgb, var(--danger) 22%, transparent);
-  }
-  100% {
-    box-shadow: inset 0 0 0 999px transparent;
-  }
-}
-.sick-pulse {
-  animation: sick-pulse 1.4s ease-out 1;
-}
-
