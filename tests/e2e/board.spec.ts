@@ -33,7 +33,7 @@ test("a planner gives a visit to the best fit, publishes it and the cleaner sees
 
   // The board: create today's visit too, then open the first one (today).
   await page.goto("/week");
-  await page.getByRole("button", { name: "Luo käynnit" }).click();
+  await page.getByRole("button", { name: "Luo käynnit", exact: true }).click();
   await expect(page.getByText(/uutta käyntiä|ajan tasalla/)).toBeVisible();
   await expect(page.getByRole("table", { name: /^Viikko \d+$/ })).toBeVisible();
   await expectAccessible(page);

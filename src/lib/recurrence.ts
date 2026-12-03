@@ -43,6 +43,19 @@ export function daysBetween(a: string, b: string): number {
   return Math.round((toUtc(b) - toUtc(a)) / DAY);
 }
 
+/** How far ahead visits can be created at once (the database allows the same). */
+export const MAX_PLAN_WEEKS = 12;
+
+/**
+ * How many weeks, counted from today, "Create visits" must fill so that the
+ * week starting on `monday` is covered: never fewer than four, and null when
+ * that week is more than MAX_PLAN_WEEKS ahead.
+ */
+export function weeksToCover(today: string, monday: string): number | null {
+  const weeks = Math.max(4, Math.ceil((daysBetween(today, monday) + 7) / 7));
+  return weeks > MAX_PLAN_WEEKS ? null : weeks;
+}
+
 /** Whether a visit falls on this date. */
 export function occursOn(s: Schedule, date: string): boolean {
   toUtc(date); // throws on anything that is not YYYY-MM-DD

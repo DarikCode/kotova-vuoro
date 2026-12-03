@@ -11,6 +11,7 @@ import { CustomersPage } from "@/app/pages/customers/CustomersPage";
 import { PeoplePage } from "@/app/pages/PeoplePage";
 import { PersonPage } from "@/app/pages/PersonPage";
 import { ProfilePage } from "@/app/pages/ProfilePage";
+import { SetPasswordPage } from "@/app/pages/SetPasswordPage";
 import { SettingsPage } from "@/app/pages/SettingsPage";
 import { TodayPage } from "@/app/pages/TodayPage";
 import { HomeRedirect, OfficeOnly, RequireSession, Root } from "@/app/shell/guards";
@@ -27,6 +28,7 @@ export const router = createBrowserRouter([
         element: <RequireSession />,
         children: [
           { index: true, element: <HomeRedirect /> },
+          { path: "set-password", element: <SetPasswordPage /> },
           {
             element: (
               <OfficeOnly>

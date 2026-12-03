@@ -1,6 +1,7 @@
 import { LogOut } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useUpdateProfile } from "@/app/data";
+import { PasswordForm } from "@/app/pages/PasswordForm";
 import { signOut, switchCompany, useReadySession } from "@/app/session";
 import { showToast } from "@/components/Toast";
 import { Avatar } from "@/components/ui/avatar";
@@ -11,6 +12,7 @@ import { Field, Input, Segmented } from "@/components/ui/field";
 import { errorText, type Lang } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { errorCode } from "@/lib/errors";
+import { MIN_PASSWORD_LENGTH } from "@/lib/people";
 
 export function ProfilePage() {
   const { t, lang, setLang } = useI18n();
@@ -70,6 +72,12 @@ export function ProfilePage() {
           />
         </div>
       </div>
+
+      <section aria-labelledby="password-h" className="flex flex-col gap-2">
+        <SectionHeader id="password-h">{t("password.title")}</SectionHeader>
+        <p className="m-0 px-1 text-[13px] text-muted">{t("password.lead", { min: MIN_PASSWORD_LENGTH })}</p>
+        <PasswordForm onSaved={() => showToast(t("password.saved"))} />
+      </section>
 
       <section aria-labelledby="companies-h" className="flex flex-col gap-2">
         <SectionHeader id="companies-h">{t("profile.company")}</SectionHeader>

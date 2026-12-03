@@ -31,9 +31,15 @@ export async function signInLink(email: string, afterId: string | null): Promise
   throw new Error(`no sign-in link for ${email}`);
 }
 
+/** Switches the sign-in page from password to email link. */
+export async function useEmailLink(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Kirjaudu sähköpostilinkillä" }).click();
+}
+
 /** Signs in through the real email-link flow, in Finnish. */
 export async function signIn(page: Page, email: string): Promise<void> {
   await page.goto("/login");
+  await useEmailLink(page);
   await page.getByLabel("Sähköpostiosoite").fill(email);
   const before = await lastMessageId(email);
   const sent = page.getByRole("heading", { name: "Katso sähköpostisi" });

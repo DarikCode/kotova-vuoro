@@ -55,6 +55,7 @@ Development goes one step at a time, like a team:
 | Slice | What it contains | Status |
 | --- | --- | --- |
 | Foundation | Supabase schema (companies, profiles, memberships, invitations, activity log), invite-only sign-up with email links, roles, real dates, design system, Finnish and English, tests in three layers | Built ([#1](https://github.com/DarikCode/kotova-vuoro/pull/1)) |
+| Extra: password sign-in | Sign in with email and password or an email link; set or change the password in the profile; "forgot password" reset link; at least 8 characters | Built (branch `password-login-and-weeks-ahead`) |
 
 ## Phase 1 — Plan the week
 
@@ -63,6 +64,7 @@ Development goes one step at a time, like a team:
 | 1. Setup data | Areas and travel times, skills, cleaner work details, customers and sites (time windows, door codes, preferred and blocked cleaners) | Built ([#2](https://github.com/DarikCode/kotova-vuoro/pull/2)) |
 | 2. Recurring visits | Agreements (weekly every 1–8 weeks, or nth/last weekday of the month), visits generated four weeks ahead nightly, week plan list | Built ([#3](https://github.com/DarikCode/kotova-vuoro/pull/3)) |
 | 3. Week board | Board of cleaners × days, rules and ranking when assigning, written reasons for soft-rule exceptions, publishing to phones | Built ([#4](https://github.com/DarikCode/kotova-vuoro/pull/4)) |
+| Extra: plan further ahead | "Create visits" fills every week up to the one on screen, up to 12 weeks; the company remembers how far it planned, so nightly top-ups and agreement changes keep those weeks | Built (branch `password-login-and-weeks-ahead`) |
 
 Still open from the plan for this phase:
 

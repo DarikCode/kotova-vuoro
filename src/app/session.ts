@@ -35,6 +35,7 @@ export type Session =
   | { status: "ready"; profile: Profile; memberships: Membership[]; current: Membership };
 
 const COMPANY_KEY = "vuorokone:company";
+export const SET_PASSWORD_PATH = "/set-password";
 const asLang = (v: unknown): Lang => (v === "en" ? "en" : "fi");
 
 let session: Session = supabase ? { status: "loading" } : { status: "unconfigured" };
@@ -110,7 +111,8 @@ if (supabase) {
       return;
     }
     // Supabase advises not to call other Supabase functions inside this callback.
-    if (event === "INITIAL_SESSION" || event === "SIGNED_IN") {
+    // A password-reset link signs the person in with PASSWORD_RECOVERY.
+    if (event === "INITIAL_SESSION" || event === "SIGNED_IN" || event === "PASSWORD_RECOVERY") {
       const { id, email } = s.user;
       setTimeout(() => void load(id, email ?? ""), 0);
     }
@@ -129,6 +131,32 @@ export async function sendSignInLink(email: string): Promise<{ error: unknown }>
     email,
     options: { emailRedirectTo: `${window.location.origin}/auth/callback`, shouldCreateUser: true },
   });
+  return { error };
+}
+
+export async function signInWithPassword(email: string, password: string): Promise<{ error: unknown }> {
+  if (!supabase) return { error: new Error("not configured") };
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  return { error };
+}
+
+/**
+ * Emails a link that signs the person in and opens the page for choosing a
+ * new password. Supabase answers the same whether or not the address has an
+ * account, so nobody can use this to find out who works here.
+ */
+export async function sendPasswordReset(email: string): Promise<{ error: unknown }> {
+  if (!supabase) return { error: new Error("not configured") };
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(SET_PASSWORD_PATH)}`,
+  });
+  return { error };
+}
+
+/** Sets or changes the signed-in person's password. */
+export async function setPassword(password: string): Promise<{ error: unknown }> {
+  if (!supabase) return { error: new Error("not configured") };
+  const { error } = await supabase.auth.updateUser({ password });
   return { error };
 }
 

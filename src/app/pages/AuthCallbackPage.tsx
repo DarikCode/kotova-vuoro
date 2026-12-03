@@ -6,6 +6,12 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/useI18n";
 import { homePath } from "@/lib/roles";
 
+/** Where to go after signing in (?next=/set-password after a reset link); only paths inside the app. */
+function nextPath(): string | null {
+  const next = new URLSearchParams(window.location.search).get("next");
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
 /**
  * Where the sign-in link lands. The Supabase client exchanges the ?code for
  * a session by itself; this page waits for that and moves on, or explains
@@ -27,7 +33,7 @@ export function AuthCallbackPage() {
     return () => window.clearTimeout(timer);
   }, [s.status]);
 
-  if (s.status === "ready") return <Navigate to={homePath(s.current.roles)} replace />;
+  if (s.status === "ready") return <Navigate to={nextPath() ?? homePath(s.current.roles)} replace />;
   if (s.status === "noAccess") return <Navigate to="/" replace />;
   if (!failed) return <FullPageSpinner />;
 

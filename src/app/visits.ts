@@ -388,7 +388,7 @@ export function useMyVisits(companyId: string, from: string, to: string) {
 export function useGenerateVisits(companyId: string) {
   const done = useInvalidate(visitKeys.visits(companyId));
   return useMutation({
-    mutationFn: async (): Promise<number> => (await run(db().rpc("generate_visits", { p_company: companyId, p_weeks: 4 }))) as number,
+    mutationFn: async (weeks: number): Promise<number> => (await run(db().rpc("generate_visits", { p_company: companyId, p_weeks: weeks }))) as number,
     onSuccess: done,
   });
 }

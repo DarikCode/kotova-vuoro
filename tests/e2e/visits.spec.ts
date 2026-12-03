@@ -40,7 +40,7 @@ test("a recurring visit is planned, shows on the week plan and can be ended", as
   await page.getByRole("navigation", { name: "Päävalikko" }).getByRole("link", { name: "Viikkosuunnitelma" }).click();
   await expect(page.getByRole("heading", { name: /^Viikko \d+$/, level: 1 })).toBeVisible();
   await page.getByRole("radio", { name: "Lista" }).click();
-  await page.getByRole("button", { name: "Luo käynnit" }).click();
+  await page.getByRole("button", { name: "Luo käynnit", exact: true }).click();
   await expect(page.getByText(/uutta käyntiä|ajan tasalla/)).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
   await expectAccessible(page);
@@ -50,6 +50,17 @@ test("a recurring visit is planned, shows on the week plan and can be ended", as
   await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(7);
   await page.getByRole("button", { name: "Tämä viikko" }).click();
   await expect(page).toHaveURL(/\/week\?view=list$/);
+
+  // Planning further ahead: eight weeks from now, "Luo käynnit" fills every
+  // week up to the one on screen.
+  for (let i = 0; i < 8; i++) await page.getByRole("button", { name: "Seuraava viikko" }).click();
+  await page.getByRole("button", { name: "Luo käynnit", exact: true }).click();
+  await expect(page.getByText(/uutta käyntiä viikkoon \d+ asti|ajan tasalla/)).toBeVisible();
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(7);
+  // Twelve weeks is the limit.
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Seuraava viikko" }).click();
+  await expect(page.getByRole("button", { name: "Luo käynnit", exact: true })).toBeDisabled();
+  await page.getByRole("button", { name: "Tämä viikko" }).click();
 
   // Ending the agreement removes its upcoming visits.
   await page.getByRole("link", { name: new RegExp(name) }).first().click();
