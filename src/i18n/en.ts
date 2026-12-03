@@ -542,6 +542,12 @@ export const en: Record<MessageKey, string> = {
 
   "today.inProgress": "In progress",
   "today.done": "Done",
+  "reports.chartTitle": "Hours worked day by day",
+  "reports.chartOfPlanned": "planned so far {planned}",
+  "reports.chartDay": "{date}: worked {worked}, planned {planned}",
+  "reports.chartWorked": "Hours worked, running total",
+  "reports.chartPlanned": "Hours planned, running total",
+  "reports.chartHint": "Point at a day or use the arrow keys.",
   "reports.title": "Hours and reports",
   "reports.period": "Period",
   "reports.from": "From",

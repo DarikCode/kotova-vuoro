@@ -111,6 +111,15 @@ test("hours come from check-ins; a missing time is corrected and the hours downl
   await expect(page.getByRole("table", { name: "Tunnit siivoojittain" })).toBeVisible();
   await expectAccessible(page);
 
+  // The chart: days are read with the arrow keys.
+  const chart = page.getByRole("slider", { name: "Tehdyt tunnit päivä päivältä" });
+  await chart.focus();
+  await chart.press("Home");
+  await expect(chart).toHaveAttribute("aria-valuetext", /^ma \d{1,2}\.\d{1,2}\.: tehty .+, suunniteltu .+$/);
+  await chart.press("ArrowRight");
+  await expect(chart).toHaveAttribute("aria-valuetext", /^ti \d{1,2}\.\d{1,2}\.: /);
+  await chart.press("Escape");
+
   await page.getByRole("button", { name: `Näytä käynnit: ${cleaner}` }).click();
   const visits = page.getByRole("table", { name: `Käynnit: ${cleaner}` });
   const row = visits.getByRole("row").filter({ hasText: name }).first();

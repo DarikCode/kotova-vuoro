@@ -3,6 +3,7 @@ import { Fragment, useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
 import { useMembers } from "@/app/data";
 import { FixTimesSheet } from "@/app/pages/reports/FixTimesSheet";
+import { HoursChart } from "@/app/pages/reports/HoursChart";
 import { useHoursVisits } from "@/app/reports";
 import { useReadySession } from "@/app/session";
 import { showToast } from "@/components/Toast";
@@ -170,6 +171,8 @@ export function ReportsPage() {
         <Stat label={t("reports.statPlanned")} value={visits.data ? formatDuration(sum.plannedMin) : "–"} />
         <Stat label={t("reports.statToFix")} value={visits.data ? String(sum.toFix) : "–"} warn={sum.toFix > 0} />
       </Group>
+
+      {visits.data && validPeriod && rows.length > 0 ? <HoursChart visits={all} from={from} to={to} today={today} now={now} /> : null}
 
       {visits.isPending ? <p className="m-0 text-muted">{t("common.loading")}</p> : null}
 
