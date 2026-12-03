@@ -21,6 +21,8 @@ export const canManagePeople = (roles: readonly Role[]) => has(roles, "owner", "
 export const canEditCompany = (roles: readonly Role[]) => has(roles, "owner", "admin");
 /** Plans the schedule and edits customers and sites. */
 export const canPlan = (roles: readonly Role[]) => has(roles, "owner", "admin", "dispatcher");
+/** Corrects check-in and check-out times before hours go to payroll. */
+export const canFixHours = (roles: readonly Role[]) => has(roles, "owner", "admin", "supervisor");
 export const canReadActivity = (roles: readonly Role[]) => has(roles, "owner", "admin", "supervisor");
 
 /** Which roles this person may hand out. Only owners can make owners. */

@@ -1,11 +1,12 @@
 import { createBrowserRouter } from "react-router";
 import { AuthCallbackPage } from "@/app/pages/AuthCallbackPage";
-import { ComingSoonPage } from "@/app/pages/ComingSoonPage";
 import { WeekPage } from "@/app/pages/week/WeekPage";
 import { MyWeekPage } from "@/app/pages/MyWeekPage";
 import { LoginPage } from "@/app/pages/LoginPage";
 import { MyTodayPage } from "@/app/pages/MyTodayPage";
 import { NotFoundPage } from "@/app/pages/NotFoundPage";
+import { OutboxPage } from "@/app/pages/OutboxPage";
+import { ReportsPage } from "@/app/pages/reports/ReportsPage";
 import { CustomerPage } from "@/app/pages/customers/CustomerPage";
 import { CustomersPage } from "@/app/pages/customers/CustomersPage";
 import { PeoplePage } from "@/app/pages/PeoplePage";
@@ -42,8 +43,8 @@ export const router = createBrowserRouter([
               { path: "people/:userId", element: <PersonPage /> },
               { path: "customers", element: <CustomersPage /> },
               { path: "customers/:customerId", element: <CustomerPage /> },
-              { path: "reports", element: <ComingSoonPage titleKey="nav.reports" phase={3} /> },
-              { path: "outbox", element: <ComingSoonPage titleKey="nav.outbox" phase={3} /> },
+              { path: "reports", element: <ReportsPage /> },
+              { path: "outbox", element: <OutboxPage /> },
               { path: "settings", element: <SettingsPage /> },
               { path: "profile", element: <ProfilePage /> },
             ],

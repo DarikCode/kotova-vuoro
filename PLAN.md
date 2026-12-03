@@ -92,8 +92,8 @@ Still open from the plan for this phase:
 
 - [ ] Supervisor inbox: approve or reject overrides, absences and escalations (plan §13)
 - [ ] Notification rules and quiet hours (plan §14)
-- [ ] Customer notice drafts sent from the dispatcher's own phone or email, with templates (plan §15)
-- [ ] Time records from check-ins, hour reports, CSV export for payroll (plan §16)
+- [x] Customer notice drafts sent from the dispatcher's own phone or email, with templates (plan §15). Built (branch `hours-reports-and-outbox`): the Outbox page; drafts in the customer's language (fi, en, sv) when a change to a published visit is published. Still open: editing the templates in Settings.
+- [x] Time records from check-ins, hour reports, CSV export for payroll (plan §16). Built (branch `hours-reports-and-outbox`): Hours and reports page, corrections with a reason, two CSV files.
 - [ ] Undo for the last action and per-visit history (plan §17)
 - [ ] Settings and maintenance mode (plan §18)
 
