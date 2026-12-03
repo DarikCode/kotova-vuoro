@@ -39,7 +39,8 @@ export function RequireSession() {
   if (s.status === "unconfigured") return <SetupMissingPage />;
   if (s.status === "loading") return <FullPageSpinner />;
   if (s.status === "signedOut") {
-    const next = location.pathname === "/" ? "" : `?next=${encodeURIComponent(location.pathname)}`;
+    const target = `${location.pathname}${location.search}${location.hash}`;
+    const next = target === "/" ? "" : `?next=${encodeURIComponent(target)}`;
     return <Navigate to={`/login${next}`} replace />;
   }
   if (s.status === "noAccess") return <NoAccessPage email={s.email} />;

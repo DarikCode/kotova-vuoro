@@ -59,10 +59,11 @@ Times, durations and counts always use tabular numbers.
 
 - **Office (desktop):** Mac-style sidebar on `sidebar` (#F7F8FB) with the selected item in accent-soft-2; content up to 1200 px. On narrow screens the menu becomes a scrolling row on top.
 - **Phone (cleaners):** single column up to 480 px, large title, frosted tab bar at the bottom (Today, Week, Me).
+- **Sign-in page (the one dark screen):** a dark backdrop (#0B0D14) with three blurred colour glows (violet, magenta, teal) behind one frosted card up to 400 px. White text at 85–100 %, hints at 65 %, errors in #FFB3B3; fields are white at 6 % with a white 15 % border; the main button is the accent blue, the other ways to sign in are outline pills. Everything after sign-in stays light.
 
 ## Don't
 
-- No gradients on surfaces, no glass for decoration, no emoji as icons.
+- No gradients on surfaces, no glass for decoration, no emoji as icons. (The sign-in page is the one exception, above.)
 - No coloured bar down one side of a card.
 - No Kotova logo, photographs or Kotova text without Kotova's written permission.
 - No text below 4.5:1 contrast; `faint` (#8A90A2) is for placeholders and chevrons only.

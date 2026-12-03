@@ -12,6 +12,7 @@ import { CustomersPage } from "@/app/pages/customers/CustomersPage";
 import { PeoplePage } from "@/app/pages/PeoplePage";
 import { PersonPage } from "@/app/pages/PersonPage";
 import { ProfilePage } from "@/app/pages/ProfilePage";
+import { QrApprovePage } from "@/app/pages/QrApprovePage";
 import { SetPasswordPage } from "@/app/pages/SetPasswordPage";
 import { SettingsPage } from "@/app/pages/SettingsPage";
 import { TodayPage } from "@/app/pages/TodayPage";
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <HomeRedirect /> },
           { path: "set-password", element: <SetPasswordPage /> },
+          { path: "qr/:id", element: <QrApprovePage /> },
           {
             element: (
               <OfficeOnly>

@@ -24,6 +24,8 @@ export const ERROR_CODES = [
   "invalid_credentials",
   "weak_password",
   "same_password",
+  "unknown_passkey",
+  "passkey_cancelled",
   "rate_limited",
   "network",
   "unknown",

@@ -452,6 +452,11 @@
     }
   },
 
+  // Server functions. `sign-in` is called before anyone is signed in, so it
+  // checks callers itself instead of requiring a session token.
+  "functions": {
+    "sign-in": { "verify_jwt": false }
+  },
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

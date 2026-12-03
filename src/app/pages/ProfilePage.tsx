@@ -2,6 +2,7 @@ import { LogOut } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useUpdateProfile } from "@/app/data";
 import { PasswordForm } from "@/app/pages/PasswordForm";
+import { SignInMethods } from "@/app/pages/SignInMethods";
 import { signOut, switchCompany, useReadySession } from "@/app/session";
 import { showToast } from "@/components/Toast";
 import { Avatar } from "@/components/ui/avatar";
@@ -78,6 +79,8 @@ export function ProfilePage() {
         <p className="m-0 px-1 text-[13px] text-muted">{t("password.lead", { min: MIN_PASSWORD_LENGTH })}</p>
         <PasswordForm onSaved={() => showToast(t("password.saved"))} />
       </section>
+
+      <SignInMethods userId={s.profile.id} timeZone={s.current.company.timeZone} />
 
       <section aria-labelledby="companies-h" className="flex flex-col gap-2">
         <SectionHeader id="companies-h">{t("profile.company")}</SectionHeader>
