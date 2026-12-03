@@ -10,7 +10,9 @@ Minidemo siivousvuorojen toiminnanohjaukseen · joulukuu 2026
 
 <br>
 
-<img src="docs/presentation/img/office-week.jpg" alt="Toimiston viikkosuunnitelma: siivoojat riveinä, päivät sarakkeina ja jokaisen tunnit suhteessa viikkorajaan" width="72%">&nbsp;&nbsp;<img src="docs/presentation/img/phone-today.jpg" alt="Siivoojan puhelinsovellus: päivän käynnit aikajanalla ja Aloita käynti -nappi" width="22%">
+<img src="docs/demo/sick-day.gif" alt="Sairaspäivä alusta loppuun: Aino ilmoittaa sairastuvansa puhelimella, toimisto näkee käynnin ilman tekijää, valitsee Leenan sopivuuspisteiden perusteella, ja käynti on heti Leenan puhelimessa" width="100%">
+
+<sub>Sairaspäivä alusta loppuun oikeassa sovelluksessa: puhelin → toimisto → korvaajan puhelin.</sub>
 
 </div>
 
@@ -58,8 +60,9 @@ Avaa kaksi ikkunaa, esimerkiksi puhelin ja tietokone tai tavallinen ja yksityine
    - **Tänään**-näkymässä Aino näkyy poissaolevana, ja hänen käyntinsä on ilman tekijää.
    - Paina **Etsi tekijä**. Työkaverit on järjestetty sopivuuspisteiden mukaan, ja jokaisen kohdalla näkyy, mitkä säännöt täyttyvät ja mitkä eivät.
 3. **Valitse sopivin**, esimerkkidatassa yleensä Leena Mäkinen. Toinen tapa: **Tarjoa** käynti enintään kolmelle, jolloin ensimmäinen hyväksyjä saa sen.
-4. Avaa **Viikkosuunnitelma** ja paina **Julkaise**. Siihen asti kenenkään puhelin ei muutu.
-5. **Puhelin, Leena** (`leena@vuorokone.example`).
+   - Tänään-näkymästä tehty valinta menee puhelimeen heti.
+   - Viikkosuunnitelmassa tehdyt muutokset lähtevät vasta, kun painat **Julkaise**.
+4. **Puhelin, Leena** (`leena@vuorokone.example`).
    - Käynti on Leenan **Tänään**-näkymässä.
    - **Aloita käynti** kirjaa sisään ja **Merkitse valmiiksi** ulos.
    - Tunnit näkyvät toimiston **Tunnit ja raportit** -sivulla.
@@ -92,6 +95,17 @@ Vuorokone kattaa molemmat päät:
   - vanhentunut tarjous;
   - julkaisematon muutos;
   - kesäaikasiirtymä.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/presentation/img/office-week.jpg" alt="Viikkosuunnitelma: siivoojat riveinä, päivät sarakkeina ja tunnit suhteessa viikkorajaan"></td>
+<td width="50%"><img src="docs/presentation/img/office-assign.jpg" alt="Käynnin jakaminen: työkaverit sopivuuspisteiden mukaan ja säännöt, jotka kukin täyttää"></td>
+</tr>
+<tr>
+<td><sub><b>Viikkosuunnitelma.</b> Siivoojat riveinä, ja jokaisella tunnit suhteessa viikkorajaan.</sub></td>
+<td><sub><b>Käynnin jakaminen.</b> Sopivimmat ensin, ja jokaisen kohdalla näkyy, mitkä säännöt täyttyvät.</sub></td>
+</tr>
+</table>
 
 ## Tärkeimmät valinnat
 
