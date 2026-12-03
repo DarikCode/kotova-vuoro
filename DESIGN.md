@@ -34,7 +34,7 @@ Rules:
 
 ## Type
 
-Inter only, used like Apple's San Francisco.
+Proxima Nova only, loaded from Adobe Fonts (`src/lib/fonts.ts`, web project ID in `VITE_ADOBE_FONTS_PROJECT`). Adobe Fonts may not be self-hosted, so offline and until it loads the system font shows (San Francisco on Apple, Segoe UI on Windows).
 
 | Style | Size / weight | Use |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ Inter only, used like Apple's San Francisco.
 | Body | 16 phone, 14–15 desktop | Text |
 | Section header | 13 / semibold, muted | Above groups |
 
-Times, durations and counts always use tabular numbers.
+Times, durations and counts always use tabular numbers (the web project must include all OpenType features for this).
 
 ## Shape and depth
 

@@ -1,11 +1,11 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/inter";
 @import "./tokens.css";
 
 /* Tokens exposed as Tailwind utilities (bg-accent, text-muted, ...). */
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Proxima Nova from Adobe Fonts (src/lib/fonts.ts); the system font until it loads. */
+  --font-sans: "proxima-nova", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --color-navy: var(--navy);
   --color-accent: var(--accent);
@@ -66,7 +66,6 @@
     background: var(--ground);
     color: var(--text);
     font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss03";
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
   }

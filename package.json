@@ -24,7 +24,6 @@
     "dev:link": "node scripts/dev-link.mjs"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "5.3.0",
     "@simplewebauthn/browser": "14.0.0",
     "@supabase/supabase-js": "2.120.0",
     "@tanstack/react-query": "5.108.4",

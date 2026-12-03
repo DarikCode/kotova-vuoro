@@ -3,6 +3,8 @@
  * in the browser bundle); row-level security in the database protects data.
  */
 export const SUPABASE_URL: string | undefined = import.meta.env.VITE_SUPABASE_URL || undefined;
+/** Adobe Fonts web project ID for Proxima Nova, e.g. "abc1def". Unset: the system font. */
+export const ADOBE_FONTS_PROJECT: string | undefined = import.meta.env.VITE_ADOBE_FONTS_PROJECT || undefined;
 export const SUPABASE_PUBLISHABLE_KEY: string | undefined = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || undefined;
 
 export const isRemoteMode = (): boolean => Boolean(SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY);
