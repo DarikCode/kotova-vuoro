@@ -639,6 +639,8 @@ export const fi = {
   "login.hidePassword": "Piilota salasana",
   "login.withGoogle": "Kirjaudu Google-tilillä",
   "login.withX": "Kirjaudu X-tilillä",
+  "login.googleSoon": "Google-kirjautuminen tulossa pian. Kirjaudu toistaiseksi sähköpostilla.",
+  "login.xSoon": "X-kirjautuminen tulossa pian. Kirjaudu toistaiseksi sähköpostilla.",
   "login.passkey": "Face ID / Touch ID",
   "login.passkeyBusy": "Odotetaan tunnistautumista…",
   "login.qr": "QR-koodi",

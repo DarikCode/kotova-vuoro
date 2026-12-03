@@ -144,10 +144,14 @@ test.describe("passkeys", () => {
 });
 
 test.describe("Google and X", () => {
-  test("their buttons show only when switched on in Supabase", async ({ page }) => {
+  test("until switched on in Supabase, the buttons only say they are coming", async ({ page }) => {
     await page.goto("/login");
-    await expect(page.getByRole("button", { name: "Kirjaudu sisään" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Kirjaudu Google-tilillä" })).toHaveCount(0);
+    await page.getByRole("button", { name: "Kirjaudu Google-tilillä" }).click();
+    await expect(page.getByRole("alert")).toHaveText(/Google-kirjautuminen tulossa pian/);
+    await page.getByRole("button", { name: "Kirjaudu X-tilillä" }).click();
+    await expect(page.getByRole("alert")).toHaveText(/X-kirjautuminen tulossa pian/);
+    await expect(page).toHaveURL(/\/login/);
+    await expectAccessible(page);
   });
 
   test("a button leaves for the provider and comes back to the app", async ({ page }) => {

@@ -641,6 +641,8 @@ export const en: Record<MessageKey, string> = {
   "login.hidePassword": "Hide password",
   "login.withGoogle": "Sign in with Google",
   "login.withX": "Sign in with X",
+  "login.googleSoon": "Google sign-in is coming soon. For now, sign in with email.",
+  "login.xSoon": "X sign-in is coming soon. For now, sign in with email.",
   "login.passkey": "Face ID / Touch ID",
   "login.passkeyBusy": "Waiting for Face ID or Touch ID…",
   "login.qr": "QR code",

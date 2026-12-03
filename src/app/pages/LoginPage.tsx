@@ -10,6 +10,7 @@ import {
   signInWithPhone,
   signInWithProvider,
   startQrSignIn,
+  OAUTH_PROVIDERS,
   useOAuthProviders,
   type OAuthProvider,
   type QrStart,
@@ -48,7 +49,8 @@ export function LoginPage() {
   const [busy, setBusy] = useState<null | "submit" | "passkey" | "forgot" | OAuthProvider>(null);
   const [errors, setErrors] = useState<{ email?: string; phone?: string; password?: string; form?: string }>({});
   const passkeys = passkeysSupported();
-  const providers = useOAuthProviders().data ?? [];
+  // Google and X always show; until they are switched on in Supabase a click only says they are coming.
+  const enabled = useOAuthProviders().data ?? [];
 
   if (s.status === "ready") return <Navigate to={params.get("next") ?? homePath(s.current.roles)} replace />;
 
@@ -122,6 +124,10 @@ export function LoginPage() {
   }
 
   async function provider(p: OAuthProvider) {
+    if (!enabled.includes(p)) {
+      setErrors({ form: t(p === "google" ? "login.googleSoon" : "login.xSoon") });
+      return;
+    }
     setBusy(p);
     setErrors({});
     try {
@@ -150,7 +156,7 @@ export function LoginPage() {
         >
           {t("lang.switch")}
         </button>
-        <div className="w-full max-w-[440px] rounded-[24px] border border-white/[0.14] bg-[#171a29]/70 px-6 py-7 shadow-[0_30px_80px_rgb(0_0_0/0.5)] backdrop-blur-xl sm:px-10 sm:py-7">
+        <div className="w-full max-w-[440px] rounded-[36px] border border-white/[0.14] bg-[#171a29]/70 px-6 py-7 shadow-[0_30px_80px_rgb(0_0_0/0.5)] backdrop-blur-xl sm:px-10 sm:py-7">
           <div className="mb-6 flex justify-center">
             <Wordmark />
           </div>
@@ -275,6 +281,24 @@ export function LoginPage() {
                 </div>
               ) : null}
 
+              {view === "password" ? (
+                <div className="flex justify-center gap-16 py-1">
+                  {OAUTH_PROVIDERS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      aria-label={t(p === "google" ? "login.withGoogle" : "login.withX")}
+                      title={t(p === "google" ? "login.withGoogle" : "login.withX")}
+                      onClick={() => void provider(p)}
+                      disabled={busy !== null}
+                      className="grid size-12 place-items-center rounded-full transition-colors hover:bg-white/10 disabled:opacity-60"
+                    >
+                      {p === "google" ? <GoogleMark /> : <XMark />}
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+
               <button
                 type="submit"
                 disabled={busy !== null}
@@ -295,23 +319,6 @@ export function LoginPage() {
 
               {view === "password" ? (
                 <div className="flex flex-col gap-2">
-                  {providers.length > 0 ? (
-                    <div className={cn("grid gap-2", providers.length > 1 && "grid-cols-2")}>
-                      {providers.map((p) => (
-                        <button
-                          key={p}
-                          type="button"
-                          className={outline}
-                          aria-label={t(p === "google" ? "login.withGoogle" : "login.withX")}
-                          onClick={() => void provider(p)}
-                          disabled={busy !== null}
-                        >
-                          {p === "google" ? <GoogleMark /> : <XMark />}
-                          {p === "google" ? "Google" : "X"}
-                        </button>
-                      ))}
-                    </div>
-                  ) : null}
                   {passkeys ? (
                     <button type="button" className={outline} onClick={() => void passkey()} disabled={busy !== null}>
                       <ScanFace className="size-5" aria-hidden="true" />
@@ -326,7 +333,7 @@ export function LoginPage() {
               ) : null}
 
               {errors.form ? (
-                <p role="alert" className="m-0 rounded-xl bg-[#ff6b6b]/15 px-3.5 py-2.5 text-sm text-[#ffb3b3]">
+                <p role="alert" className="m-0 rounded-[18px] bg-[#ff6b6b]/15 px-3.5 py-2.5 text-sm text-[#ffb3b3]">
                   {errors.form}
                 </p>
               ) : null}
@@ -340,7 +347,7 @@ export function LoginPage() {
 }
 
 const input =
-  "h-12 w-full rounded-2xl border border-white/[0.16] bg-white/[0.05] px-3.5 text-[16px] text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/45 focus:border-[#7d95ff] focus:shadow-[0_0_0_3px_rgb(125_149_255/0.25)] aria-invalid:border-[#ff8a8a]";
+  "h-12 w-full rounded-[18px] border border-white/[0.16] bg-white/[0.05] px-3.5 text-[16px] text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/45 focus:border-[#7d95ff] focus:shadow-[0_0_0_3px_rgb(125_149_255/0.25)] aria-invalid:border-[#ff8a8a]";
 const outline =
   "flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/25 px-5 py-1.5 text-center text-[16px] leading-tight font-medium text-white no-underline transition-colors hover:bg-white/[0.06] disabled:opacity-60";
 const textButton = "rounded-md px-1 py-1 text-[15px] font-medium text-white/85 hover:text-white disabled:opacity-60";
@@ -490,7 +497,7 @@ function QrPanel({ onBack }: { onBack: () => void }) {
 /** Google's "G", in its own colours, as Google asks for sign-in buttons. */
 function GoogleMark() {
   return (
-    <svg viewBox="0 0 48 48" className="size-5" aria-hidden="true">
+    <svg viewBox="0 0 48 48" className="size-6" aria-hidden="true">
       <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
       <path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z" />
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
@@ -502,7 +509,7 @@ function GoogleMark() {
 /** X's mark, in white on the dark card. */
 function XMark() {
   return (
-    <svg viewBox="0 0 24 24" className="size-[18px] fill-current" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className="size-[22px] fill-current" aria-hidden="true">
       <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
   );
