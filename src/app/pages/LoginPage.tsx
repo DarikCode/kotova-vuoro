@@ -118,18 +118,18 @@ export function LoginPage() {
   return (
     <div className="relative min-h-dvh overflow-hidden bg-[#0a0c18] text-white [color-scheme:dark]">
       <Backdrop />
-      <main className="relative grid min-h-dvh place-items-center px-4 py-6">
+      <main className="relative grid min-h-dvh place-items-center px-4 py-16">
+        <button
+          type="button"
+          onClick={toggleLang}
+          lang={lang === "fi" ? "en" : "fi"}
+          className="absolute top-4 right-4 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-white/85 backdrop-blur-md transition-colors hover:bg-white/15"
+        >
+          {t("lang.switch")}
+        </button>
         <div className="w-full max-w-[440px] rounded-[24px] border border-white/[0.14] bg-[#171a29]/70 px-6 py-7 shadow-[0_30px_80px_rgb(0_0_0/0.5)] backdrop-blur-xl sm:px-10 sm:py-7">
-          <div className="mb-5 flex items-center justify-between">
+          <div className="mb-6 flex justify-center">
             <Wordmark />
-            <button
-              type="button"
-              onClick={toggleLang}
-              lang={lang === "fi" ? "en" : "fi"}
-              className="rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-medium text-white/90 transition-colors hover:bg-white/15"
-            >
-              {t("lang.switch")}
-            </button>
           </div>
 
           {sent ? (
@@ -155,11 +155,8 @@ export function LoginPage() {
           ) : view === "qr" ? (
             <QrPanel onBack={() => go("password")} />
           ) : (
-            <form onSubmit={submit} noValidate className="flex flex-col gap-2.5">
-              <div className="mb-1">
-                <h1 className="m-0 text-[32px] leading-[1.08] font-bold tracking-[-0.025em]">{t("login.title")}</h1>
-                <p className="m-0 mt-2 text-[15px] text-white/70">{view === "link" ? t("login.linkLead") : t("login.lead")}</p>
-              </div>
+            <form onSubmit={submit} noValidate className="flex flex-col gap-3">
+              <h1 className="m-0 mb-2 text-center text-[26px] leading-[1.15] font-bold tracking-[-0.02em] text-balance">{t("login.title")}</h1>
 
               {view === "password" ? (
                 <div role="radiogroup" aria-label={t("login.method")} className="grid grid-cols-2 rounded-full bg-white/[0.07] p-1">
@@ -174,7 +171,7 @@ export function LoginPage() {
                         setErrors({});
                       }}
                       className={cn(
-                        "h-8 rounded-full text-[15px] transition-colors",
+                        "h-10 rounded-full text-[15px] transition-colors",
                         method === m ? "bg-[#0d0f1a] font-semibold text-white shadow-[0_1px_2px_rgb(0_0_0/0.4)]" : "text-white/70 hover:text-white",
                       )}
                     >
@@ -185,7 +182,7 @@ export function LoginPage() {
               ) : null}
 
               {method === "email" || view === "link" ? (
-                <DarkField label={t("login.email")} error={errors.email} hint={t("login.onlyInvited")}>
+                <DarkField label={t("login.email")} error={errors.email}>
                   {(p) => (
                     <input
                       {...p}
@@ -196,13 +193,13 @@ export function LoginPage() {
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nimi@yritys.fi"
+                      placeholder={t("login.email")}
                       className={input}
                     />
                   )}
                 </DarkField>
               ) : (
-                <DarkField label={t("login.phone")} error={errors.phone} hint={t("login.phoneHint")}>
+                <DarkField label={t("login.phone")} error={errors.phone}>
                   {(p) => (
                     <input
                       {...p}
@@ -213,7 +210,7 @@ export function LoginPage() {
                       required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
-                      placeholder="040 123 4567"
+                      placeholder={t("login.phone")}
                       className={input}
                     />
                   )}
@@ -232,6 +229,7 @@ export function LoginPage() {
                           required
                           value={password}
                           onChange={(e) => setPassword(e.target.value)}
+                          placeholder={t("login.password")}
                           className={cn(input, "pr-12")}
                         />
                         <button
@@ -247,7 +245,7 @@ export function LoginPage() {
                     )}
                   </DarkField>
                   <div className="flex justify-end">
-                    <button type="button" className={cn(textButton, "py-0.5 text-[13px]")} onClick={() => void forgot()} disabled={busy !== null}>
+                    <button type="button" className={cn(textButton, "py-0.5 text-[13px] text-white/65")} onClick={() => void forgot()} disabled={busy !== null}>
                       {t("login.forgot")}
                     </button>
                   </div>
@@ -257,7 +255,7 @@ export function LoginPage() {
               <button
                 type="submit"
                 disabled={busy !== null}
-                className="mt-1 h-10 rounded-full bg-[#2848d8] text-[16px] font-semibold text-white shadow-[0_8px_24px_rgb(40_72_216/0.35)] transition-colors hover:bg-[#3355e6] disabled:opacity-60"
+                className="mt-1 h-12 rounded-full bg-[#2848d8] text-[16px] font-semibold text-white shadow-[0_8px_24px_rgb(40_72_216/0.35)] transition-colors hover:bg-[#3355e6] disabled:opacity-60"
               >
                 {view === "link"
                   ? busy === "submit"
@@ -293,10 +291,6 @@ export function LoginPage() {
                 </p>
               ) : null}
 
-              <div className="flex flex-col gap-1.5 text-center text-[13px] text-white/70">
-                {view === "password" ? <p className="m-0">{t("login.firstTime")}</p> : null}
-                <p className="m-0">{t("login.help")}</p>
-              </div>
             </form>
           )}
         </div>
@@ -306,33 +300,31 @@ export function LoginPage() {
 }
 
 const input =
-  "h-10 w-full rounded-xl border border-white/[0.16] bg-white/[0.05] px-3.5 text-[16px] text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/45 focus:border-[#7d95ff] focus:shadow-[0_0_0_3px_rgb(125_149_255/0.25)] aria-invalid:border-[#ff8a8a]";
+  "h-12 w-full rounded-2xl border border-white/[0.16] bg-white/[0.05] px-3.5 text-[16px] text-white outline-none transition-[border-color,box-shadow] placeholder:text-white/45 focus:border-[#7d95ff] focus:shadow-[0_0_0_3px_rgb(125_149_255/0.25)] aria-invalid:border-[#ff8a8a]";
 const outline =
-  "flex min-h-10 w-full items-center justify-center gap-2.5 rounded-full border border-white/25 px-5 py-1.5 text-center text-[16px] leading-tight font-medium text-white no-underline transition-colors hover:bg-white/[0.06] disabled:opacity-60";
+  "flex min-h-12 w-full items-center justify-center gap-2.5 rounded-full border border-white/25 px-5 py-1.5 text-center text-[16px] leading-tight font-medium text-white no-underline transition-colors hover:bg-white/[0.06] disabled:opacity-60";
 const textButton = "rounded-md px-1 py-1 text-[15px] font-medium text-white/85 hover:text-white disabled:opacity-60";
 
 function DarkField({
   label,
-  hint,
   error,
   children,
 }: {
   label: string;
-  hint?: string;
   error?: string;
   children: (props: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => ReactNode;
 }) {
   const id = useId();
   const noteId = `${id}-note`;
-  const note = error || hint;
+  const note = error;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="px-1 text-[13px] font-medium text-white/85">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       {children({ id, ...(note ? { "aria-describedby": noteId } : {}), ...(error ? { "aria-invalid": true } : {}) })}
       {note ? (
-        <p id={noteId} role={error ? "alert" : undefined} className={cn("m-0 px-1 text-[13px]", error ? "text-[#ffb3b3]" : "text-white/65")}>
+        <p id={noteId} role="alert" className="m-0 px-1 text-[13px] text-[#ffb3b3]">
           {note}
         </p>
       ) : null}

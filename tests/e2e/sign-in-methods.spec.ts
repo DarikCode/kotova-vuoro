@@ -132,7 +132,7 @@ test.describe("passkeys", () => {
     await expectAccessible(page);
 
     await signOut(page);
-    await page.getByRole("button", { name: "Tunnistautuminen (Face / Touch ID)" }).click();
+    await page.getByRole("button", { name: "Face ID / Touch ID" }).click();
     await expect(page).toHaveURL(/\/profile$/);
     await expect(page.getByText(OWNER)).toBeVisible();
 
