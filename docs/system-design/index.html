@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design: Vuorokone</title>
+<meta name="description" content="Vuorokone's architecture: the demo on one computer today, and the real app online next.">
+<meta property="og:title" content="System Design: Vuorokone">
+<meta property="og:description" content="The demo on one computer today, the real app online next.">
+<meta property="og:image" content="https://vuorokone.pages.dev/system-design-card.png">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an engineering review, written plainly: what runs today, what the real app adds, and why.
+   IDEA: two architecture sheets side by side in time: the demo on one laptop, the real app online.
+   PICTURE: two hand-drawn SVG diagrams; built parts solid, planned parts dashed amber.
+   COLOUR and TYPE: Vuorokone's own tokens (near-black ground, lit panels, one blue accent); Figtree stands in for Proxima Nova.
+   LAYOUT: tinted top band with the finding, both diagrams, the change table, then the reference model, mapping, flows and trade-offs. */
+:root{color-scheme:dark;
+  --ground:#0c0d10;--bg:#17181d;--fill:#23242b;--line:#2a2b33;--line-soft:#212228;
+  --text:#f2f3f6;--muted:#a1a4af;--faint:#6e717d;
+  --accent:#9db0ff;--accent-solid:#3a57e8;--accent-soft:#1c2240;--accent-soft-2:#242c55;
+  --warning:#f5b14c;--warning-soft:#33250f;--success:#4cc987;--success-soft:#11301f;
+  --sheen:linear-gradient(180deg,rgb(255 255 255/.035),rgb(255 255 255/0) 160px);
+  --group:0 0 0 1px var(--line),0 1px 2px rgb(0 0 0/.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--text);font:16px/1.6 Figtree,"Proxima Nova",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;text-wrap:balance;margin:0 0 .5em;letter-spacing:-.015em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3vw,34px);font-weight:700}
+h3{font-size:18px;font-weight:600;margin:0 0 .35em}
+p{max-width:72ch;margin:0 0 1em;color:var(--muted)}
+.top{background:var(--accent-soft)}
+.top p{font-size:18px;color:#c9d1f2}
+.figs{display:flex;flex-wrap:wrap;gap:14px 44px;margin-top:22px}
+.figs b{display:block;font-size:30px;line-height:1.1;font-weight:700;color:var(--text)}
+.figs span{font-size:14px;color:#c9d1f2}
+nav.scroll{display:flex;gap:8px;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);white-space:nowrap;background:var(--ground)}
+nav a{color:var(--text);text-decoration:none;padding:10px 14px;border-radius:999px;background:var(--fill);font-size:14px;font-weight:500}
+nav a:hover{background:var(--accent-soft-2)}nav a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+.alt{background:#111216}
+figure{margin:0}
+.dia{overflow-x:auto;background:var(--bg);background-image:var(--sheen);box-shadow:var(--group);border-radius:18px;padding:12px}
+.dia svg{display:block;width:100%;min-width:900px;height:auto;color:var(--text)}
+figcaption{color:var(--muted);font-size:14px;margin-top:12px;max-width:85ch}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px;margin-bottom:12px}
+.tag.now{background:var(--success-soft);color:var(--success)}.tag.next{background:var(--warning-soft);color:var(--warning)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--bg);background-image:var(--sheen);box-shadow:var(--group);border-radius:14px;padding:18px 20px}
+.card p{margin:0;font-size:15px}
+.n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent-solid);color:#fff;font-size:13px;font-weight:600;margin-right:8px;vertical-align:2px}
+.tbl{background:var(--bg);box-shadow:var(--group);border-radius:14px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line-soft);vertical-align:top}
+tr:last-child td{border-bottom:0}
+th{font-weight:600;font-size:14px;color:var(--muted);background:var(--fill)}
+td{color:#d6d8de}td:first-child{font-weight:600;color:var(--text);white-space:nowrap}
+td.next{color:var(--warning)}
+ol.flow{padding-left:1.2em;margin:0;color:#d6d8de;font-size:15px}ol.flow li{margin-bottom:.45em}
+code{font-size:.92em;background:var(--fill);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
+.note{background:var(--warning-soft);color:#f3d9ae;border-radius:14px;padding:16px 20px;margin-top:20px;max-width:none}
+.scroll{overflow-x:auto}.scroll a{flex:none}
+html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line-soft)}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:calc(8em + 14px);text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted);font-weight:500}.stack td:empty{display:none}}
+.home{display:inline-block;margin:0 0 18px;font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}.home:hover{color:var(--text)}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band top"><div class="wrap">
+  <a class="home" href="../">← Vuorokone</a>
+  <h1>Vuorokone's architecture: the demo today, the real app next</h1>
+  <p>Vuorokone plans cleaning visits for Kotova Oy and covers sick cleaners' visits the same day. The demo runs entirely on one computer. The real app keeps the same code and database rules, and moves them online with real email, push alerts and backups.</p>
+  <div class="figs">
+    <div><b>1 codebase</b><span>for the demo and the real app</span></div>
+    <div><b>1 source of truth</b><span>PostgreSQL holds every rule</span></div>
+    <div><b>0 €</b><span>running cost, on free tiers</span></div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#demo">Demo app</a><a href="#real">Real app</a><a href="#changes">What changes</a><a href="#reference">The reference model</a><a href="#mapping">Mapping</a><a href="#flows">Key flows</a><a href="#qualities">Qualities and trade-offs</a>
+</nav>
+
+<!-- ======================================================= DEMO -->
+<section class="band" id="demo"><div class="wrap">
+  <span class="tag now">Running today</span>
+  <h2>Demo app: everything on one computer</h2>
+  <figure>
+    <div class="dia">
+    <svg viewBox="0 0 1200 620" role="img" aria-label="Demo architecture: on one computer, a browser loads the app from the Vite dev server and calls a local Supabase stack in Docker: gateway, auth, REST API, sign-in function and storage, all backed by one PostgreSQL database with sample data. Mailpit catches every email; Google and X are not connected.">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a1a4af"/></marker>
+        <marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9db0ff"/></marker>
+      </defs>
+      <g font-family="Figtree, sans-serif" fill="#f2f3f6">
+      <rect x="10" y="30" width="1180" height="575" rx="20" fill="none" stroke="#6e717d" stroke-dasharray="7 6"/>
+      <text x="32" y="56" font-size="13" fill="#a1a4af">Your computer · nothing is online</text>
+
+      <rect x="40" y="240" width="140" height="110" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <circle cx="110" cy="272" r="12" fill="none" stroke="#f2f3f6" stroke-width="2"/><path d="M90 306q20-24 40 0" fill="none" stroke="#f2f3f6" stroke-width="2"/>
+      <text x="110" y="326" text-anchor="middle" font-size="14" font-weight="600">You</text>
+      <text x="110" y="342" text-anchor="middle" font-size="12" fill="#a1a4af">test accounts</text>
+
+      <rect x="40" y="430" width="140" height="90" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="110" y="465" text-anchor="middle" font-size="14" font-weight="600">Tests</text>
+      <text x="110" y="484" text-anchor="middle" font-size="12" fill="#a1a4af">unit · database</text>
+      <text x="110" y="500" text-anchor="middle" font-size="12" fill="#a1a4af">· browser</text>
+
+      <rect x="230" y="220" width="170" height="150" rx="14" fill="#23242b" stroke="#9db0ff" stroke-width="1.5"/>
+      <circle cx="248" cy="236" r="4" fill="#6e717d"/><circle cx="262" cy="236" r="4" fill="#6e717d"/>
+      <text x="315" y="280" text-anchor="middle" font-size="14" font-weight="600">Browser</text>
+      <text x="315" y="300" text-anchor="middle" font-size="12" fill="#a1a4af">localhost:5174</text>
+      <text x="315" y="324" text-anchor="middle" font-size="12" fill="#a1a4af">office and phone</text>
+      <text x="315" y="340" text-anchor="middle" font-size="12" fill="#a1a4af">layouts</text>
+
+      <rect x="230" y="430" width="170" height="90" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="315" y="466" text-anchor="middle" font-size="14" font-weight="600">Vite dev server</text>
+      <text x="315" y="485" text-anchor="middle" font-size="12" fill="#a1a4af">source code, hot reload</text>
+
+      <rect x="440" y="70" width="730" height="520" rx="18" fill="#111216" stroke="#2a2b33" stroke-dasharray="7 6"/>
+      <text x="462" y="94" font-size="13" fill="#a1a4af">Docker · local Supabase</text>
+
+      <rect x="465" y="110" width="95" height="440" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="512" y="330" text-anchor="middle" font-size="14" font-weight="600" transform="rotate(-90 512 330)">Gateway :55321</text>
+
+      <g>
+        <rect x="600" y="110" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="695" y="144" text-anchor="middle" font-size="14" font-weight="600">Auth</text>
+        <text x="695" y="163" text-anchor="middle" font-size="12" fill="#a1a4af">email link · password</text>
+        <rect x="600" y="210" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="695" y="244" text-anchor="middle" font-size="14" font-weight="600">REST API</text>
+        <text x="695" y="263" text-anchor="middle" font-size="12" fill="#a1a4af">runs as the signed-in user</text>
+        <rect x="600" y="310" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="695" y="344" text-anchor="middle" font-size="14" font-weight="600">Sign-in function</text>
+        <text x="695" y="363" text-anchor="middle" font-size="12" fill="#a1a4af">phone · passkeys · QR</text>
+        <rect x="600" y="410" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="695" y="444" text-anchor="middle" font-size="14" font-weight="600">Storage API</text>
+        <text x="695" y="463" text-anchor="middle" font-size="12" fill="#a1a4af">profile photos</text>
+      </g>
+
+      <rect x="830" y="200" width="150" height="225" rx="16" fill="#1c2240" stroke="#3a57e8" stroke-width="2.5"/>
+      <ellipse cx="905" cy="228" rx="28" ry="8" fill="none" stroke="#9db0ff" stroke-width="2"/>
+      <path d="M877 228v22q28 14 56 0v-22" fill="none" stroke="#9db0ff" stroke-width="2"/>
+      <text x="905" y="285" text-anchor="middle" font-size="15" font-weight="600">PostgreSQL</text>
+      <text x="905" y="302" text-anchor="middle" font-size="12" fill="#a1a4af">:55322</text>
+      <text x="905" y="326" text-anchor="middle" font-size="12">same rules as real</text>
+      <text x="905" y="350" text-anchor="middle" font-size="12" fill="#c9d1f2">sample data:</text>
+      <text x="905" y="367" text-anchor="middle" font-size="12" fill="#c9d1f2">20 cleaners</text>
+      <text x="905" y="384" text-anchor="middle" font-size="12" fill="#c9d1f2">16 customers</text>
+      <text x="905" y="401" text-anchor="middle" font-size="12" fill="#c9d1f2">test accounts</text>
+
+      <rect x="830" y="460" width="150" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="905" y="494" text-anchor="middle" font-size="14" font-weight="600">Photo storage</text>
+      <text x="905" y="513" text-anchor="middle" font-size="12" fill="#a1a4af">22 sample photos</text>
+
+      <rect x="1005" y="110" width="145" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="1077" y="144" text-anchor="middle" font-size="14" font-weight="600">Mailpit :55324</text>
+      <text x="1077" y="163" text-anchor="middle" font-size="12" fill="#a1a4af">catches every email</text>
+
+      <rect x="1005" y="220" width="145" height="70" rx="14" fill="none" stroke="#6e717d" stroke-dasharray="5 5"/>
+      <text x="1077" y="250" text-anchor="middle" font-size="14" font-weight="600" fill="#a1a4af">Google · X</text>
+      <text x="1077" y="269" text-anchor="middle" font-size="12" fill="#6e717d">not connected</text>
+
+      <rect x="1005" y="320" width="145" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="1077" y="354" text-anchor="middle" font-size="14" font-weight="600">pg_cron</text>
+      <text x="1077" y="373" text-anchor="middle" font-size="12" fill="#a1a4af">nightly jobs</text>
+
+      <g stroke="#a1a4af" stroke-width="1.6" fill="none" marker-end="url(#a1)">
+        <path d="M180 295H226"/>
+        <path d="M315 430V374"/>
+        <path d="M180 460H208V340H226"/>
+        <path d="M560 150H596"/><path d="M560 250H596"/><path d="M560 350H596"/><path d="M560 450H596"/>
+        <path d="M790 130H1001"/>
+        <path d="M790 475H826"/>
+      </g>
+      <g stroke="#9db0ff" stroke-width="2.2" fill="none" marker-end="url(#b1)">
+        <path d="M400 295H461"/>
+        <path d="M790 175H810V230H826"/>
+        <path d="M790 255H826"/>
+        <path d="M1005 360H984"/>
+      </g>
+      <g font-size="11.5" fill="#a1a4af">
+        <text x="322" y="414">serves app</text>
+        <text x="404" y="285">API calls</text>
+        <text x="900" y="124">sign-in emails</text>
+        <text x="796" y="468">files</text>
+        <text x="186" y="420">drive</text>
+      </g>
+      </g>
+    </svg>
+    </div>
+    <figcaption>The demo is the real code, run locally. The browser loads the app from the Vite dev server and calls a local copy of Supabase in Docker. Blue arrows are the calls that reach PostgreSQL directly; the sign-in function and Storage API also check access there. The database can be reset to the same sample data at any time.</figcaption>
+  </figure>
+</div></section>
+
+<!-- ======================================================= REAL -->
+<section class="band alt" id="real"><div class="wrap">
+  <span class="tag next">Planned</span>
+  <h2>Real app: online for Kotova's teams</h2>
+  <figure>
+    <div class="dia">
+    <svg viewBox="0 0 1200 730" role="img" aria-label="Real app architecture: Kotova staff find the app at its own domain, load it from a static host with a CDN, and it calls hosted Supabase in the EU: gateway, auth with Google and X, REST API, storage and edge functions, all backed by PostgreSQL. Planned additions are transactional email, push alerts through the browser push service, retention clean-up and nightly encrypted backups.">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#a1a4af"/></marker>
+        <marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9db0ff"/></marker>
+        <marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f5b14c"/></marker>
+      </defs>
+      <g font-family="Figtree, sans-serif" fill="#f2f3f6">
+
+      <rect x="30" y="250" width="150" height="110" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <circle cx="84" cy="282" r="11" fill="none" stroke="#f2f3f6" stroke-width="2"/><path d="M66 314q18-22 36 0" fill="none" stroke="#f2f3f6" stroke-width="2"/>
+      <circle cx="126" cy="282" r="11" fill="none" stroke="#f2f3f6" stroke-width="2"/><path d="M108 314q18-22 36 0" fill="none" stroke="#f2f3f6" stroke-width="2"/>
+      <text x="105" y="336" text-anchor="middle" font-size="14" font-weight="600">Kotova staff</text>
+      <text x="105" y="352" text-anchor="middle" font-size="12" fill="#a1a4af">office · cleaners</text>
+
+      <rect x="215" y="90" width="150" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="290" y="124" text-anchor="middle" font-size="14" font-weight="600">Own domain</text>
+      <text x="290" y="143" text-anchor="middle" font-size="12" fill="#a1a4af">DNS · HTTPS</text>
+
+      <rect x="215" y="470" width="150" height="90" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="290" y="504" text-anchor="middle" font-size="14" font-weight="600">Static host + CDN</text>
+      <text x="290" y="523" text-anchor="middle" font-size="12" fill="#a1a4af">built app files</text>
+      <text x="290" y="539" text-anchor="middle" font-size="12" fill="#a1a4af">cached near users</text>
+
+      <rect x="400" y="230" width="175" height="175" rx="14" fill="#23242b" stroke="#9db0ff" stroke-width="1.5"/>
+      <circle cx="418" cy="246" r="4" fill="#6e717d"/><circle cx="432" cy="246" r="4" fill="#6e717d"/>
+      <text x="487" y="290" text-anchor="middle" font-size="14" font-weight="600">Web app</text>
+      <text x="487" y="310" text-anchor="middle" font-size="12" fill="#a1a4af">desktop for the office</text>
+      <text x="487" y="326" text-anchor="middle" font-size="12" fill="#a1a4af">installed on phones</text>
+      <text x="487" y="352" text-anchor="middle" font-size="12" fill="#f5b14c">offline day view</text>
+      <text x="487" y="368" text-anchor="middle" font-size="12" fill="#f5b14c">push alerts</text>
+
+      <rect x="400" y="600" width="175" height="70" rx="14" fill="#33250f" stroke="#f5b14c" stroke-dasharray="6 5"/>
+      <text x="487" y="630" text-anchor="middle" font-size="14" font-weight="600">Browser push service</text>
+      <text x="487" y="649" text-anchor="middle" font-size="12" fill="#f5b14c">planned</text>
+
+      <rect x="595" y="20" width="600" height="690" rx="20" fill="#111216" stroke="#2a2b33" stroke-dasharray="7 6"/>
+      <text x="617" y="46" font-size="13" fill="#a1a4af">Hosted Supabase · EU region</text>
+
+      <rect x="615" y="80" width="100" height="500" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="665" y="330" text-anchor="middle" font-size="14" font-weight="600" transform="rotate(-90 665 330)">API gateway · one HTTPS entry</text>
+
+      <g>
+        <rect x="750" y="80" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="845" y="113" text-anchor="middle" font-size="14" font-weight="600">Auth</text>
+        <text x="845" y="132" text-anchor="middle" font-size="12" fill="#a1a4af">email link · password</text>
+        <text x="845" y="148" text-anchor="middle" font-size="12" fill="#a1a4af">Google · X switched on</text>
+        <rect x="750" y="185" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="845" y="219" text-anchor="middle" font-size="14" font-weight="600">REST API</text>
+        <text x="845" y="238" text-anchor="middle" font-size="12" fill="#a1a4af">runs as the signed-in user</text>
+        <rect x="750" y="290" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="845" y="324" text-anchor="middle" font-size="14" font-weight="600">Storage API</text>
+        <text x="845" y="343" text-anchor="middle" font-size="12" fill="#a1a4af">photos, 1-hour links</text>
+        <rect x="750" y="395" width="190" height="80" rx="14" fill="#23242b" stroke="#2a2b33"/>
+        <text x="845" y="425" text-anchor="middle" font-size="14" font-weight="600">Edge functions</text>
+        <text x="845" y="444" text-anchor="middle" font-size="12" fill="#a1a4af">sign-in</text>
+        <text x="845" y="460" text-anchor="middle" font-size="12" fill="#f5b14c">push sender · planned</text>
+      </g>
+
+      <rect x="990" y="55" width="180" height="70" rx="14" fill="#33250f" stroke="#f5b14c" stroke-dasharray="6 5"/>
+      <text x="1080" y="84" text-anchor="middle" font-size="14" font-weight="600">Transactional email</text>
+      <text x="1080" y="103" text-anchor="middle" font-size="12" fill="#f5b14c">free tier, SMTP · planned</text>
+
+      <rect x="990" y="150" width="180" height="230" rx="16" fill="#1c2240" stroke="#3a57e8" stroke-width="2.5"/>
+      <ellipse cx="1080" cy="176" rx="28" ry="8" fill="none" stroke="#9db0ff" stroke-width="2"/>
+      <path d="M1052 176v20q28 14 56 0v-20" fill="none" stroke="#9db0ff" stroke-width="2"/>
+      <text x="1080" y="232" text-anchor="middle" font-size="15" font-weight="600">PostgreSQL</text>
+      <text x="1080" y="254" text-anchor="middle" font-size="12">row-level security</text>
+      <text x="1080" y="271" text-anchor="middle" font-size="12">assignment rules</text>
+      <text x="1080" y="288" text-anchor="middle" font-size="12">visits · hours · outbox</text>
+      <text x="1080" y="305" text-anchor="middle" font-size="12">change log</text>
+      <text x="1080" y="329" text-anchor="middle" font-size="12" fill="#f5b14c">GDPR export, erase</text>
+      <text x="1080" y="358" text-anchor="middle" font-size="12" fill="#c9d1f2">Kotova's real data</text>
+
+      <rect x="990" y="410" width="180" height="70" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="1080" y="439" text-anchor="middle" font-size="14" font-weight="600">Object storage</text>
+      <text x="1080" y="458" text-anchor="middle" font-size="12" fill="#a1a4af">private photos</text>
+
+      <rect x="990" y="510" width="180" height="75" rx="14" fill="#23242b" stroke="#2a2b33"/>
+      <text x="1080" y="537" text-anchor="middle" font-size="14" font-weight="600">pg_cron</text>
+      <text x="1080" y="555" text-anchor="middle" font-size="12" fill="#a1a4af">visits · clean-up</text>
+      <text x="1080" y="571" text-anchor="middle" font-size="12" fill="#f5b14c">retention · planned</text>
+
+      <rect x="750" y="510" width="190" height="75" rx="14" fill="#33250f" stroke="#f5b14c" stroke-dasharray="6 5"/>
+      <text x="845" y="540" text-anchor="middle" font-size="14" font-weight="600">Encrypted backups</text>
+      <text x="845" y="559" text-anchor="middle" font-size="12" fill="#f5b14c">nightly, EU · planned</text>
+
+      <g stroke="#a1a4af" stroke-width="1.6" fill="none" marker-end="url(#a2)">
+        <path d="M105 250V130H211"/>
+        <path d="M105 360V515H211"/>
+        <path d="M365 515H385V409"/>
+        <path d="M715 120H746"/><path d="M715 225H746"/><path d="M715 330H746"/><path d="M715 435H746"/>
+        <path d="M940 345H965V445H986"/>
+      </g>
+      <g stroke="#9db0ff" stroke-width="2.2" fill="none" marker-end="url(#b2)">
+        <path d="M575 310H611"/>
+        <path d="M940 145H970V170H986"/>
+        <path d="M940 225H986"/>
+        <path d="M1170 547H1188V265H1174"/>
+      </g>
+      <g stroke="#f5b14c" stroke-width="1.8" fill="none" stroke-dasharray="6 4" marker-end="url(#w2)">
+        <path d="M940 100H986"/>
+        <path d="M990 547H944"/>
+        <path d="M750 455H732V635H579"/>
+        <path d="M487 600V409"/>
+      </g>
+      <g font-size="11.5" fill="#a1a4af">
+        <text x="114" y="200">1 look up</text>
+        <text x="114" y="420">2 load</text>
+        <text x="380" y="440" text-anchor="end">3 run</text>
+        <text x="593" y="300" text-anchor="middle">4</text>
+        <text x="944" y="92" fill="#f5b14c">emails</text>
+        <text x="742" y="660" fill="#f5b14c">alerts</text>
+        <text x="1186" y="598" text-anchor="end">runs jobs</text>
+      </g>
+
+      <g font-size="12" fill="#a1a4af">
+        <rect x="30" y="640" width="26" height="16" rx="4" fill="#23242b" stroke="#a1a4af"/><text x="64" y="653">built</text>
+        <rect x="30" y="668" width="26" height="16" rx="4" fill="#33250f" stroke="#f5b14c" stroke-dasharray="4 3"/><text x="64" y="681">planned</text>
+        <line x1="30" y1="704" x2="56" y2="704" stroke="#9db0ff" stroke-width="2.2"/><text x="64" y="708">reaches the database</text>
+      </g>
+      </g>
+    </svg>
+    </div>
+    <figcaption>The same app and database rules, moved online. Solid boxes are built and only need deploying; dashed amber parts are planned in the project roadmap. Customer notices from the outbox are still sent by the office from its own phone or email, because paid SMS is left out of version 1.0.</figcaption>
+  </figure>
+</div></section>
+
+<!-- ======================================================= CHANGES -->
+<section class="band" id="changes"><div class="wrap">
+  <h2>What changes from the demo to the real app</h2>
+  <p>The code and the database rules stay the same. What changes is where each part runs, whose data is in it, and the services around it.</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Part</th><th>Demo today</th><th>Real app</th></tr></thead>
+    <tbody>
+      <tr><td>Users</td><td>Test accounts that share one development password</td><td>Kotova staff, each invited by email; nobody else can make an account</td></tr>
+      <tr><td>Address</td><td><code>localhost:5174</code></td><td>Its own domain over HTTPS</td></tr>
+      <tr><td>Serving the app</td><td>Vite dev server with hot reload</td><td>Built files on a static host with a CDN</td></tr>
+      <tr><td>Backend</td><td>Supabase in Docker on the laptop</td><td>Hosted Supabase Free, in an EU region</td></tr>
+      <tr><td>Data</td><td>Sample data: 20 cleaners, 16 customers, 22 photos; reset at any time</td><td class="next">Kotova's customers and schedule, brought in by CSV import</td></tr>
+      <tr><td>Email</td><td>Mailpit catches every email; nothing leaves the computer</td><td class="next">A free transactional email service as custom SMTP</td></tr>
+      <tr><td>Google and X</td><td>Buttons only</td><td>Switched on in Supabase Auth</td></tr>
+      <tr><td>Sign-in function</td><td>Local edge runtime</td><td>Deployed, accepting passkeys and QR codes only from the app's own addresses</td></tr>
+      <tr><td>Alerts</td><td>Screens refresh every 30–60 seconds</td><td class="next">Web push for offers, published changes and sick reports, with email as fallback</td></tr>
+      <tr><td>Offline</td><td>Needs the connection</td><td class="next">The cleaner's day view works offline</td></tr>
+      <tr><td>Backups</td><td>None needed</td><td class="next">Nightly, encrypted, EU-hosted (place still to choose)</td></tr>
+      <tr><td>Privacy</td><td>Not needed for sample data</td><td class="next">Privacy notice, GDPR export and erase, retention clean-up</td></tr>
+      <tr><td>Cost</td><td>0 €</td><td>0 €, on free tiers with no card on file</td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:12px;font-size:14px">Amber text marks what is planned in the roadmap but not built yet.</p>
+</div></section>
+
+<!-- ======================================================= REFERENCE -->
+<section class="band alt" id="reference"><div class="wrap">
+  <h2>The reference model, explained</h2>
+  <p>The assignment's picture shows a typical web system built to be scalable, reliable and efficient. A request travels from left to right, and slow work is moved aside so the user never waits for it.</p>
+  <div class="grid">
+    <div class="card"><h3><span class="n">1</span>Users</h3><p>People using the system through a browser or app. Everything else exists to answer them quickly and correctly.</p></div>
+    <div class="card"><h3><span class="n">2</span>DNS</h3><p>The internet's phone book: turns a name such as <code>app.example.com</code> into the servers' address, and can send users to the nearest region.</p></div>
+    <div class="card"><h3><span class="n">3</span>Load balancer</h3><p>One front door that spreads requests over many servers, skips servers that are down, and lets servers be added without users noticing.</p></div>
+    <div class="card"><h3><span class="n">4</span>Web servers</h3><p>Handle HTTP: serve pages and files, handle HTTPS, and pass the real work on. Kept stateless so any copy can answer any request.</p></div>
+    <div class="card"><h3><span class="n">5</span>Application servers</h3><p>The business logic: check who you are, apply the rules, read and write data. Also stateless, so they scale by adding copies.</p></div>
+    <div class="card"><h3><span class="n">6</span>Database</h3><p>The lasting record of truth. Usually the hardest part to scale, so the cache and background work protect it.</p></div>
+    <div class="card"><h3><span class="n">7</span>Cache</h3><p>A fast in-memory store, such as Redis, for answers read often. Cuts database load and response time; must be refreshed when data changes.</p></div>
+    <div class="card"><h3><span class="n">8</span>Message queue</h3><p>A to-do list between services. The app server drops a job in and replies at once; the job waits safely until a worker takes it.</p></div>
+    <div class="card"><h3><span class="n">9</span>Worker services</h3><p>Background processes that take jobs from the queue, such as emails, reports or image processing, and can update the cache when done.</p></div>
+    <div class="card"><h3><span class="n">10</span>Object storage</h3><p>Cheap, lasting storage for files such as photos, for example S3. Files stay out of the database and are served by link.</p></div>
+  </div>
+</div></section>
+
+<!-- ======================================================= MAPPING -->
+<section class="band" id="mapping"><div class="wrap">
+  <h2>How the real app maps onto the model</h2>
+  <p>Vuorokone uses a managed backend, Supabase, instead of running its own servers. Most boxes from the model are still there, but some are merged, because one company with about 20 cleaners does not need ten separate services.</p>
+  <div class="tbl"><table class="stack">
+    <thead><tr><th>Model</th><th>In Vuorokone</th><th>Why this way</th></tr></thead>
+    <tbody>
+      <tr><td>Users</td><td>Office staff on the desktop layout; cleaners on the phone layout. One codebase picks the layout by role.</td><td>Cleaners need today and this week; the office needs the planning board.</td></tr>
+      <tr><td>DNS</td><td>The app's domain points to the static host; the API has its own Supabase address.</td><td>The two halves can move or scale on their own.</td></tr>
+      <tr><td>Load balancer</td><td>The Supabase API gateway: one HTTPS entry that checks the API key and routes <code>/auth</code>, <code>/rest</code>, <code>/functions</code> and <code>/storage</code>.</td><td>Run by the platform; no servers to manage.</td></tr>
+      <tr><td>Web servers</td><td>A static host with a CDN serving the built React app. No server rendering.</td><td>Static files are cheap, fast and fit a free plan.</td></tr>
+      <tr><td>Application servers</td><td>The REST API (PostgREST) with database functions, plus edge functions for sign-in and, later, push.</td><td>Rules live next to the data, so no client can skip them.</td></tr>
+      <tr><td>Database</td><td>PostgreSQL with row-level security on every table, built from 10 migrations.</td><td>One source of truth; each person sees only their own company.</td></tr>
+      <tr><td>Cache</td><td>The browser's query cache (TanStack Query) and the CDN. Photo links are reused for 50 minutes.</td><td>No Redis needed at this size; the cache sits where the reads happen.</td></tr>
+      <tr><td>Message queue</td><td>The customer outbox table: a published change drafts one notice per visit, and the office sends it and marks it sent.</td><td>A table-backed queue cannot lose a notice and needs no extra service.</td></tr>
+      <tr><td>Worker services</td><td>pg_cron jobs in the database: create visits nightly at 01:15 and clear old sign-in attempts hourly.</td><td>Simple scheduled work; nothing extra to deploy or watch.</td></tr>
+      <tr><td>Object storage</td><td>A private <code>avatars</code> bucket: JPEG only, 1 MiB per file, opened through signed links.</td><td>Photos stay out of the database, and only colleagues can see them.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<!-- ======================================================= FLOWS -->
+<section class="band alt" id="flows"><div class="wrap">
+  <h2>Three requests, end to end</h2>
+  <div class="grid">
+    <div class="card"><h3>A cleaner reports sick</h3>
+      <ol class="flow">
+        <li>The phone app sends the report to the REST API with the cleaner's token.</li>
+        <li>PostgreSQL saves the absence; row-level security makes sure it is their own.</li>
+        <li>The office's Today screen lists the visits left without a cleaner.</li>
+        <li>A planner picks a replacement, ranked 0–100 by travel, familiarity and free hours.</li>
+        <li>The database refuses missing skills, clashes and absences.</li>
+        <li>On publish, the new cleaner's phone shows the visit and the outbox drafts a customer notice.</li>
+      </ol></div>
+    <div class="card"><h3>A cleaner changes their photo</h3>
+      <ol class="flow">
+        <li>The browser crops the picture to a 512 px JPEG before anything is sent.</li>
+        <li>The Storage API saves it in the person's own folder; a policy refuses any other folder.</li>
+        <li>The profile points at the new file and the old file is removed.</li>
+        <li>Colleagues' apps fetch fresh links for the whole team in one request.</li>
+      </ol></div>
+    <div class="card"><h3>Someone signs in</h3>
+      <ol class="flow">
+        <li>Email link, password, Google or X go to Auth.</li>
+        <li>A database hook refuses anyone without an invitation.</li>
+        <li>Phone number, passkey and QR code go through the sign-in function, which checks them and then makes a normal session.</li>
+        <li>Five wrong tries lock a phone number for 15 minutes.</li>
+      </ol></div>
+  </div>
+</div></section>
+
+<!-- ======================================================= QUALITIES -->
+<section class="band" id="qualities"><div class="wrap">
+  <h2>Scalable, reliable, efficient, and the trade-offs</h2>
+  <div class="grid">
+    <div class="card"><h3>Scalable</h3><p>The app is static files on a CDN, so more users cost almost nothing. The backend is stateless behind the gateway, and team-wide reads are batched into one request. The database is the limit, and can move to a larger plan.</p></div>
+    <div class="card"><h3>Reliable</h3><p>Rules are enforced in the database, so a bug in the app cannot give a visit to someone without the skill or with a clash. The outbox keeps every notice until it is handled. 256 database tests and 23 browser tests, run in Chromium and Firefox, cover the main paths.</p></div>
+    <div class="card"><h3>Efficient</h3><p>Free plans with no card on file. Live screens refresh only while they are open. Photos are shrunk in the browser before upload, so storage and transfer stay small.</p></div>
+    <div class="card"><h3>Secure</h3><p>Row-level security on every table, invitation-only accounts, a private photo bucket with signed links, rate-limited sign-in, and passkeys and QR codes accepted only from the app's own addresses.</p></div>
+    <div class="card"><h3>Trade-off: polling</h3><p>The demo refreshes on a timer: simple and enough for one office. The real app adds push alerts; with many companies, a realtime channel would cut needless requests.</p></div>
+    <div class="card"><h3>Trade-off: no separate queue</h3><p>The outbox table and pg_cron are enough today. Sending messages automatically, or heavy reports, would add a real queue and worker functions.</p></div>
+    <div class="card"><h3>Trade-off: logic in the database</h3><p>Strong guarantees and one place for the rules, but SQL is harder to change than app code. Database tests keep it safe to change.</p></div>
+    <div class="card"><h3>Trade-off: one region</h3><p>Fine for one company in Finland. Many customers would need read replicas, connection pooling, backups in a second place and a shared cache.</p></div>
+  </div>
+  <p class="note">Still to decide with Kotova: whose name the hosting accounts are in, where the nightly backups live, and which email service's free tier to use.</p>
+</div></section>
+
+</body>
+</html>

@@ -3,7 +3,11 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router";
 import { router } from "@/app/router";
+import { ADOBE_FONTS_PROJECT } from "@/lib/config";
+import { loadAdobeFonts } from "@/lib/fonts";
 import "@/styles/index.css";
+
+loadAdobeFonts(ADOBE_FONTS_PROJECT);
 
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing");

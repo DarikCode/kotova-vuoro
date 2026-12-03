@@ -55,6 +55,8 @@ Development goes one step at a time, like a team:
 | Slice | What it contains | Status |
 | --- | --- | --- |
 | Foundation | Supabase schema (companies, profiles, memberships, invitations, activity log), invite-only sign-up with email links, roles, real dates, design system, Finnish and English, tests in three layers | Built ([#1](https://github.com/DarikCode/kotova-vuoro/pull/1)) |
+| Extra: more ways to sign in | Dark sign-in page to Kotova's design. Phone number + password (the number is saved in the profile and seen only by its owner; 5 wrong tries stop a number for 15 minutes); Face ID / Touch ID passkeys added per device in the profile; QR code shown on a computer and approved on a signed-in phone by picking the matching number. Google and X sign-in (buttons appear only for providers switched on in Supabase Auth; only invited addresses get an account, and an X account must share its email). Needs the `sign-in` server function deployed with the `ALLOWED_ORIGINS` secret | Built (branch `login-redesign`) |
+| Extra: password sign-in | Sign in with email and password or an email link; set or change the password in the profile; "forgot password" reset link; at least 8 characters | Built (branch `password-login-and-weeks-ahead`) |
 
 ## Phase 1 — Plan the week
 
@@ -63,6 +65,7 @@ Development goes one step at a time, like a team:
 | 1. Setup data | Areas and travel times, skills, cleaner work details, customers and sites (time windows, door codes, preferred and blocked cleaners) | Built ([#2](https://github.com/DarikCode/kotova-vuoro/pull/2)) |
 | 2. Recurring visits | Agreements (weekly every 1–8 weeks, or nth/last weekday of the month), visits generated four weeks ahead nightly, week plan list | Built ([#3](https://github.com/DarikCode/kotova-vuoro/pull/3)) |
 | 3. Week board | Board of cleaners × days, rules and ranking when assigning, written reasons for soft-rule exceptions, publishing to phones | Built ([#4](https://github.com/DarikCode/kotova-vuoro/pull/4)) |
+| Extra: plan further ahead | "Create visits" fills every week up to the one on screen, up to 12 weeks; the company remembers how far it planned, so nightly top-ups and agreement changes keep those weeks | Built (branch `password-login-and-weeks-ahead`) |
 
 Still open from the plan for this phase:
 
@@ -90,8 +93,8 @@ Still open from the plan for this phase:
 
 - [ ] Supervisor inbox: approve or reject overrides, absences and escalations (plan §13)
 - [ ] Notification rules and quiet hours (plan §14)
-- [ ] Customer notice drafts sent from the dispatcher's own phone or email, with templates (plan §15)
-- [ ] Time records from check-ins, hour reports, CSV export for payroll (plan §16)
+- [x] Customer notice drafts sent from the dispatcher's own phone or email, with templates (plan §15). Built (branch `hours-reports-and-outbox`): the Outbox page; drafts in the customer's language (fi, en, sv) when a change to a published visit is published. Still open: editing the templates in Settings.
+- [x] Time records from check-ins, hour reports, CSV export for payroll (plan §16). Built (branch `hours-reports-and-outbox`): Hours and reports page, corrections with a reason, two CSV files.
 - [ ] Undo for the last action and per-visit history (plan §17)
 - [ ] Settings and maintenance mode (plan §18)
 

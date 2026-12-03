@@ -11,19 +11,23 @@ const TABS: { to: string; icon: LucideIcon; label: MessageKey; end?: boolean }[]
   { to: "/my/profile", icon: UserRound, label: "nav.myProfile" },
 ];
 
-/** The cleaner's phone app: one column, large titles and a frosted tab bar at the bottom. */
+/**
+ * The cleaner's phone app, in the office app's dark palette: one column and
+ * a standard tab bar at the bottom. The open tab takes the accent, the way
+ * a native tab bar does.
+ */
 export function PhoneLayout() {
   const { t } = useI18n();
   return (
     <div className="mx-auto min-h-dvh w-full max-w-[480px] bg-ground">
-      <main id="main" className="px-4 pt-[max(env(safe-area-inset-top),2.5rem)] pb-28">
+      <main id="main" className="px-4 pt-[max(env(safe-area-inset-top),1.5rem)] pb-28">
         <Outlet />
       </main>
       <nav
         aria-label={t("nav.app")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t-[0.5px] border-[rgb(11_16_51/0.16)] bg-[rgb(249_249_251/0.88)] pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur-xl backdrop-saturate-[1.8]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-sidebar/80 pb-[max(env(safe-area-inset-bottom),0.5rem)] backdrop-blur-xl backdrop-saturate-150"
       >
-        <ul className="mx-auto m-0 grid max-w-[480px] list-none grid-cols-3 p-0 pt-1.5">
+        <ul className="mx-auto m-0 grid max-w-[480px] list-none grid-cols-3 p-0">
           {TABS.map(({ to, icon: Icon, label, end }) => (
             <li key={to}>
               <NavLink
@@ -31,13 +35,17 @@ export function PhoneLayout() {
                 end={end ?? false}
                 className={({ isActive }) =>
                   cn(
-                    "flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] no-underline",
-                    isActive ? "font-semibold text-accent" : "font-medium text-muted",
+                    "flex h-[52px] flex-col items-center justify-center gap-[3px] text-[10.5px] font-medium tracking-[0.01em] no-underline transition-colors duration-150",
+                    isActive ? "text-accent" : "text-muted active:text-text",
                   )
                 }
               >
-                <Icon className="size-6" aria-hidden="true" />
-                {t(label)}
+                {({ isActive }) => (
+                  <>
+                    <Icon className="size-[23px]" strokeWidth={isActive ? 2.25 : 1.75} aria-hidden="true" />
+                    {t(label)}
+                  </>
+                )}
               </NavLink>
             </li>
           ))}

@@ -1,3 +1,4 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { Building2, CalendarDays, Check, CheckCircle2, ChevronRight, MapPin, Send, UserX, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -10,7 +11,6 @@ import { useReadySession } from "@/app/session";
 import { useAreas, useCustomers, useSkills, useTravelTimes } from "@/app/setupData";
 import { inWeek, useAbsences, useCleaners, useEndAbsence, useOffers, useWeekVisits, type Offer, type Visit } from "@/app/visits";
 import { showToast } from "@/components/Toast";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Group, LargeTitle, SectionHeader } from "@/components/ui/card";
@@ -175,7 +175,7 @@ export function TodayPage() {
                       key={w.id}
                       className="relative flex items-start gap-3 px-4 py-3 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft"
                     >
-                      <Avatar name={w.name} size={32} />
+                      <PersonAvatar userId={w.id} name={w.name} size={32} />
                       <div className="min-w-0 flex-1">
                         <div className="font-semibold">{w.name}</div>
                         <div className="text-[13px] text-muted tabular">
@@ -195,7 +195,7 @@ export function TodayPage() {
                               )}
                             >
                               {v.checkedOutAt ? <Check className="size-3" aria-hidden="true" /> : null}
-                              {v.checkedInAt && !v.checkedOutAt ? <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" /> : null}
+                              {v.checkedInAt && !v.checkedOutAt ? <span className="size-1.5 rounded-full bg-accent-solid" aria-hidden="true" /> : null}
                               <span className="font-semibold tabular">{formatClock(v.startsAt, company.timeZone)}</span> {v.customerName}
                               {v.checkedOutAt ? <span className="sr-only">{`, ${t("today.done")}`}</span> : v.checkedInAt ? <span className="sr-only">{`, ${t("today.inProgress")}`}</span> : null}
                             </li>
@@ -225,7 +225,7 @@ export function TodayPage() {
                         key={a.id}
                         className="relative flex items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft"
                       >
-                        <Avatar name={name} size={28} />
+                        <PersonAvatar userId={a.userId} name={name} size={28} />
                         <div className="min-w-0 flex-1">
                           <div className="truncate text-[15px] font-medium">{name}</div>
                           <div className="text-[13px] text-muted tabular">
@@ -320,7 +320,7 @@ function SetupChecklist({ steps }: { steps: Step[] }) {
         {steps.map((step) => {
           const body = (
             <>
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", step.done ? "bg-accent text-accent-fg" : "bg-fill text-muted")}>
+              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", step.done ? "bg-accent-solid text-accent-fg" : "bg-fill text-muted")}>
                 {step.done ? <Check className="size-4" strokeWidth={2.6} aria-hidden="true" /> : <step.icon className="size-4" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">

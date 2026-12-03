@@ -1,35 +1,42 @@
 /*
- * Vuorokone design tokens (approved UI design, Dec 2026).
- * Kotova navy at heart, built like a native Apple app: one accent colour,
- * quiet greys, hairlines instead of boxes. Every text/background pair used
- * by the UI meets WCAG AA; tests/unit/tokens.test.ts checks them.
+ * Vuorokone design tokens (dark design, Dec 2026).
+ * Near-black ground, softly lit panels, one blue accent, quiet greys and
+ * hairlines. On dark, one blue can't be both readable text and a button
+ * that carries white text, so colours that do both come in two:
+ * `accent` / `danger` for text and icons, `accent-solid` / `danger-solid`
+ * for filled buttons. Every text/background pair used by the UI meets
+ * WCAG AA; tests/unit/tokens.test.ts checks them.
  */
 :root {
   --navy: #000c54;          /* Kotova navy: the brand mark only */
-  --accent: #1f3fbf;        /* the one action colour */
-  --accent-hover: #1a35a3;
+  --accent: #9db0ff;        /* links, selected items, accent text */
+  --accent-solid: #3a57e8;  /* filled buttons, with white text */
+  --accent-hover: #4663f0;
   --accent-fg: #ffffff;
-  --accent-soft: #ebeffc;   /* tinted buttons, planned visits, selection */
-  --accent-soft-2: #e3e9fc; /* selected sidebar item */
-  --ground: #f2f3f7;        /* grouped background */
-  --sidebar: #f7f8fb;
-  --bg: #ffffff;            /* content surfaces */
-  --fill: #eef0f4;          /* gray buttons, search fields */
-  --fill-strong: #e6e8ee;   /* segmented control track */
-  --line: #e4e6ee;          /* hairlines around groups */
-  --line-soft: #eceef3;     /* separators inside groups */
-  --text: #0b1033;
-  --muted: #5b6175;
-  --faint: #8a90a2;         /* placeholders and chevrons only, never body text */
-  --danger: #d70015;
-  --danger-soft: #ffebec;
-  --danger-line: #f7c2c6;
-  --warning: #a35200;
-  --warning-soft: #fff3e3;
-  --success: #1a7f37;
-  --success-soft: #e8f5eb;
-  --shadow-group: 0 0 0 1px var(--line), 0 1px 2px rgb(11 16 51 / 0.04);
-  --shadow-float: 0 0 0 1px rgb(11 16 51 / 0.06), 0 24px 48px -12px rgb(11 16 51 / 0.18);
-  --shadow-button: 0 1px 2px rgb(31 63 191 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.14);
-  color-scheme: light;
+  --accent-soft: #1c2240;   /* tinted buttons, planned visits, selection */
+  --accent-soft-2: #242c55; /* hover on tinted */
+  --ground: #0c0d10;        /* page background */
+  --sidebar: #08090b;       /* the icon rail */
+  --bg: #17181d;            /* panels */
+  --fill: #23242b;          /* gray buttons, search fields, pills */
+  --fill-strong: #2c2d35;   /* segmented control track, selected rail item */
+  --line: #2a2b33;          /* hairlines around panels */
+  --line-soft: #212228;     /* separators inside panels */
+  --text: #f2f3f6;
+  --muted: #a1a4af;
+  --faint: #6e717d;         /* placeholders and chevrons only, never body text */
+  --danger: #ff8f96;
+  --danger-solid: #d4293a;
+  --danger-soft: #3b171b;
+  --danger-line: #5c2228;
+  --warning: #f5b14c;
+  --warning-soft: #33250f;
+  --success: #4cc987;
+  --success-soft: #11301f;
+  /* Panels are lit from above, like a screen under a soft lamp. */
+  --panel-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0) 160px);
+  --shadow-group: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 48px -12px rgb(0 0 0 / 0.7);
+  --shadow-button: 0 1px 2px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(255 255 255 / 0.16);
+  color-scheme: dark;
 }

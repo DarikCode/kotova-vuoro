@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAccessible, freshEmail, lastMessageId, signIn, signInLink } from "./helpers";
+import { expectAccessible, freshEmail, lastMessageId, signIn, signInLink, useEmailLink } from "./helpers";
 
 // Seeded by supabase/seed.sql: the owner of the local "Kotova Oy" company.
 const OWNER = "owner@vuorokone.example";
@@ -7,6 +7,7 @@ const OWNER = "owner@vuorokone.example";
 test("an uninvited address is told to ask the office for an invitation", async ({ page }) => {
   await page.goto("/login");
   await expectAccessible(page);
+  await useEmailLink(page);
   await page.getByLabel("Sähköpostiosoite").fill(freshEmail("stranger"));
   await page.getByRole("button", { name: "Lähetä kirjautumislinkki" }).click();
   await expect(page.getByText("Tätä osoitetta ei ole kutsuttu Vuorokoneeseen")).toBeVisible();
@@ -62,6 +63,7 @@ test("the owner invites a cleaner, who signs in straight into the phone app", as
 
 test("a used sign-in link does not work twice", async ({ page }) => {
   await page.goto("/login");
+  await useEmailLink(page);
   await page.getByLabel("Sähköpostiosoite").fill(OWNER);
   const before = await lastMessageId(OWNER);
   await page.getByRole("button", { name: "Lähetä kirjautumislinkki" }).click();

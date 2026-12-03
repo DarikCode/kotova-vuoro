@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { daysBetween, mondayOf, nextOccurrences, occurrences, occursOn, scheduleProblems, weekdayOf, type Schedule } from "@/lib/recurrence";
+import { daysBetween, MAX_PLAN_WEEKS, mondayOf, nextOccurrences, occurrences, occursOn, scheduleProblems, weekdayOf, weeksToCover, type Schedule } from "@/lib/recurrence";
 
 const weekly = (weekdays: (1 | 2 | 3 | 4 | 5 | 6 | 7)[], intervalWeeks = 1, startsOn = "2026-12-01", endsOn: string | null = null): Schedule => ({
   recurrence: { kind: "weekly", intervalWeeks, weekdays },
@@ -91,5 +91,35 @@ describe("date texts for the week plan", () => {
     expect(weekdayName(1, "fi", "long")).toBe("maanantai");
     expect(weekdayName(7, "fi", "short")).toBe("su");
     expect(weekdayName(3, "en", "short")).toBe("Wed");
+  });
+
+  it("splits a day into the weekday and number of a calendar tile", async () => {
+    const { dayTile } = await import("@/lib/datetime");
+    expect(dayTile("2026-12-04", "fi")).toEqual({ weekday: "pe", day: 4 });
+    expect(dayTile("2027-01-31", "en")).toEqual({ weekday: "Sun", day: 31 });
+  });
+});
+
+describe("weeksToCover", () => {
+  // Thursday 3 December 2026; its week starts on Monday 30 November.
+  const today = "2026-12-03";
+
+  it("fills at least four weeks for this week, past weeks and the next few", () => {
+    expect(weeksToCover(today, "2026-11-30")).toBe(4);
+    expect(weeksToCover(today, "2026-11-02")).toBe(4);
+    expect(weeksToCover(today, "2026-12-21")).toBe(4);
+  });
+
+  it("reaches the Sunday of a later week", () => {
+    // Week of 28 Dec ends on Sunday 3 Jan: 32 days from today, so five weeks.
+    expect(weeksToCover(today, "2026-12-28")).toBe(5);
+    // Today + 5 * 7 - 1 days is Wednesday 6 Jan, past that Sunday.
+    expect(daysBetween(today, "2027-01-03")).toBeLessThanOrEqual(5 * 7 - 1);
+  });
+
+  it("stops at the twelve-week limit", () => {
+    expect(MAX_PLAN_WEEKS).toBe(12);
+    expect(weeksToCover(today, "2027-02-15")).toBe(12);
+    expect(weeksToCover(today, "2027-02-22")).toBeNull();
   });
 });

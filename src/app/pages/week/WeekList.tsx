@@ -1,7 +1,7 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 import type { Visit } from "@/app/visits";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Group } from "@/components/ui/card";
 import { formatDuration } from "@/i18n";
@@ -57,6 +57,7 @@ export function WeekList({
                       timeZone={timeZone}
                       area={v.areaId ? areaName(v.areaId) : null}
                       cleaner={v.cleanerId ? cleanerName(v.cleanerId) : null}
+                      cleanerId={v.cleanerId}
                     />
                   ))}
                 </ul>
@@ -69,7 +70,19 @@ export function WeekList({
   );
 }
 
-function VisitRow({ visit: v, timeZone, area, cleaner }: { visit: Visit; timeZone: string; area: string | null; cleaner: string | null }) {
+function VisitRow({
+  visit: v,
+  timeZone,
+  area,
+  cleaner,
+  cleanerId,
+}: {
+  visit: Visit;
+  timeZone: string;
+  area: string | null;
+  cleaner: string | null;
+  cleanerId: string | null;
+}) {
   const { t } = useI18n();
   const cancelled = v.status === "cancelled";
   return (
@@ -89,7 +102,7 @@ function VisitRow({ visit: v, timeZone, area, cleaner }: { visit: Visit; timeZon
         {cancelled ? <Chip>{t("week.cancelled")}</Chip> : v.detached ? <Chip>{t("week.moved")}</Chip> : null}
         {cleaner ? (
           <span className="hidden items-center gap-2 text-sm sm:inline-flex">
-            <Avatar name={cleaner} size={24} />
+            <PersonAvatar userId={cleanerId} name={cleaner} size={24} />
             <span className="max-w-[140px] truncate">{cleaner}</span>
           </span>
         ) : cancelled ? null : (

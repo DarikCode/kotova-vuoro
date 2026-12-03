@@ -135,15 +135,17 @@
     // The maximum file size allowed (e.g. "5MB", "500KB").
     "file_size_limit": "50MiB",
 
-    // Uncomment to configure local storage buckets
-    // "buckets": {
-    //   "images": {
-    //     "public": false,
-    //     "file_size_limit": "50MiB",
-    //     "allowed_mime_types": ["image/png", "image/jpeg"],
-    //     "objects_path": "./images"
-    //   }
-    // },
+    // Profile photos (see migrations/*_profile_photos.sql). Locally the bucket
+    // is filled with the demo team's photos from supabase/seed-avatars, laid
+    // out as <user id>/photo.jpg, on `supabase start` and `supabase db reset`.
+    "buckets": {
+      "avatars": {
+        "public": false,
+        "file_size_limit": "1MiB",
+        "allowed_mime_types": ["image/jpeg"],
+        "objects_path": "./seed-avatars"
+      }
+    },
 
     // Allow connections via S3 compatible clients
     "s3_protocol": {
@@ -190,7 +192,7 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:5174/**", "http://127.0.0.1:5174/**", "http://localhost:4174/**", "http://127.0.0.1:4174/**"],
+    "additional_redirect_urls": ["https://vuorokone-app.pages.dev/**", "http://localhost:5174/**", "http://127.0.0.1:5174/**", "http://localhost:4174/**", "http://127.0.0.1:4174/**"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 3600,
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -209,7 +211,7 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 6,
+    "minimum_password_length": 8,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
     "password_requirements": "",
@@ -382,6 +384,30 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Google and X sign-in. Off until the keys exist: put the client ID and
+      // secret in supabase/.env (SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID, ...)
+      // and set "enabled": true. The login page shows a button only for the
+      // providers switched on here (or, hosted, in the dashboard).
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        // Needed for Google sign-in against the local stack.
+        "skip_nonce_check": true,
+        "email_optional": false
+      },
+      "x": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_X_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_X_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        "skip_nonce_check": false,
+        // An X account must share its email address: only invited addresses get in.
+        "email_optional": false
+      },
       "apple": {
         "enabled": false,
         "client_id": "",
@@ -452,6 +478,11 @@
     }
   },
 
+  // Server functions. `sign-in` is called before anyone is signed in, so it
+  // checks callers itself instead of requiring a session token.
+  "functions": {
+    "sign-in": { "verify_jwt": false }
+  },
   "edge_runtime": {
     "enabled": true,
     // Supported request policies: `oneshot`, `per_worker`.

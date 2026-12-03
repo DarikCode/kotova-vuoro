@@ -1,70 +1,189 @@
+<div align="center">
+
 # Vuorokone
 
-Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring visits, cover a sick cleaner's visits in minutes with rule-checked replacements, and keep cleaners' phones and the office in sync. Free to use and free to run.
+**Siivousyrityksen vuorosuunnittelu ja sairaspäivien paikkaus: viikko suunnitellaan yhdellä taululla, ja sairastuneen siivoojan käynnit saavat uuden tekijän minuuteissa. Työaikasäännöt tarkistaa tietokanta.**
 
-- Product plan: see the "Vuorokone for Kotova Oy — Product Plan" document
-- UI design: see the "Vuorokone UI Design" canvas; the rules are in [DESIGN.md](DESIGN.md)
-- Grew out of the demo at DarikCode/kotova-vuorodemo (that repo stays as it is)
+Minidemo siivousvuorojen toiminnanohjaukseen · joulukuu 2026
 
-**Status:** Phase 2 in progress. Phases 0–1 are built (foundation; setup data, recurring visits, week board and publishing). Phase 2 adds the database rule gate, sick reports, the Today coverage panel, the cleaner's week view, offers (first to accept gets the visit) and check-in/out.
+**[Avaa demo](https://vuorokone-app.pages.dev)** · [Esittely](https://vuorokone.pages.dev/presentation/) · [Esittely PDF:nä](https://vuorokone.pages.dev/presentation/vuorokone-esittely.pdf) · [Järjestelmäkuvaus](https://vuorokone.pages.dev/system-design/) · [In English](README.en.md)
 
-The plan, phase by phase, with what is built and what is left: [PLAN.md](PLAN.md).
+<br>
 
-## What works now
+<img src="docs/presentation/img/office-week.jpg" alt="Toimiston viikkosuunnitelma: siivoojat riveinä, päivät sarakkeina ja jokaisen tunnit suhteessa viikkorajaan" width="72%">&nbsp;&nbsp;<img src="docs/presentation/img/phone-today.jpg" alt="Siivoojan puhelinsovellus: päivän käynnit aikajanalla ja Aloita käynti -nappi" width="22%">
 
-- **Sign in with an email link.** No passwords. Only invited addresses can create an account (enforced by an auth hook in the database).
-- **People.** Owners and admins invite people with roles (owner, admin, dispatcher, supervisor, cleaner), change roles and remove members. A company always keeps at least one owner; only owners can make owners.
-- **Company settings.** Name, time zone and default language, areas, skills, the travel-time grid between areas, and a log of recent changes.
-- **Cleaner details.** Home area, skills, weekly and daily hour limits, preferred hours, employment dates.
-- **Customers and sites.** Search, archive and restore; each site has its area, usual duration, start window, required skills, preferred and blocked cleaners, and door codes visible to planners only.
-- **Two apps in one.** Office staff get the desktop app; someone who is only a cleaner lands in the phone app.
-- **Finnish and English**, accessible (WCAG 2.1 AA, checked automatically), real dates in the company's time zone, safe across daylight-saving changes.
+</div>
 
-## Run it locally
+## Palautus lyhyesti
 
-Needs Node.js 22.12+ and Docker.
-
-```bash
-npm install
-npm run db:start      # local Supabase on ports 55321–55324 (separate from the demo's)
-cp .env.example .env.development.local   # then paste the publishable key `db:start` printed
-npm run dev           # http://localhost:5174
-```
-
-Sign in with one of the seeded test addresses (`supabase/seed.sql`):
-
-| Address | Roles |
+| Pyydetty | Missä |
 | --- | --- |
-| owner@vuorokone.example | owner, admin, dispatcher |
-| supervisor@vuorokone.example | supervisor |
-| aino@vuorokone.example | cleaner |
+| Demolinkki | **https://vuorokone-app.pages.dev**: toimii tietokoneella ja puhelimella |
+| Tunnukset (vain demoon) | Alla kohdassa [Demo ja tunnukset](#demo-ja-tunnukset) |
+| Lähdekoodi | Tämä koodivarasto. ZIP: **Code → Download ZIP** |
+| Käynnistysohje | [Käynnistys omalla koneella](#käynnistys-omalla-koneella) |
+| Kuvaus | [Ongelma](#ratkaistu-ongelma) · [Valinnat](#tärkeimmät-valinnat) · [Testaus](#testaus) · [Keskeneräistä](#keskeneräistä-ja-rajoitukset) |
 
-Nothing is really emailed locally: the sign-in link lands in the test inbox at http://127.0.0.1:55324, or print it with `npm run dev:link -- owner@vuorokone.example`. Open the link in the same browser that asked for it.
+## Demo ja tunnukset
 
-## Tests
+Demo pyörii erillisessä demoympäristössä, jossa on vain kuvitteellista tietoa. Siinä on keksitty yritys, 20 siivoojaa, 16 asiakasta ja valmiiksi suunniteltu viikko. Oikeita henkilötietoja, luottamuksellista aineistoa tai yhteyksiä yritysjärjestelmiin ei ole.
+
+**Kirjautuminen:**
+
+1. Avaa https://vuorokone-app.pages.dev.
+2. Pidä **Sähköposti**-välilehti valittuna ja kirjoita osoite ja salasana.
+3. Paina **Kirjaudu sisään**.
+
+Kieli vaihtuu oikean yläkulman napista.
+
+**Salasana kaikille demotunnuksille: `vuoro-demo-2026`**
+
+| Tunnus | Henkilö | Rooli | Avautuu |
+| --- | --- | --- | --- |
+| `owner@vuorokone.example` | Paula Paavola | omistaja, ylläpitäjä, työnjohtaja | toimiston sovellus, kaikki toiminnot |
+| `supervisor@vuorokone.example` | Olli Ojala | esihenkilö | toimiston sovellus |
+| `aino@vuorokone.example` | Aino Lehtinen | siivooja, ma–pe | puhelinsovellus |
+| `leena@vuorokone.example` | Leena Mäkinen | siivooja | puhelinsovellus |
+
+Muut 18 siivoojaa kirjautuvat samalla tavalla, esimerkiksi `mirja@vuorokone.example`, `jussi@vuorokone.example` tai `grace@vuorokone.example`.
+
+Demossa ei lähetetä sähköpostia, joten kirjautumislinkki ei toimi. Käytä salasanaa.
+
+### Kokeile: sairaspäivä alusta loppuun (5 min)
+
+Avaa kaksi ikkunaa, esimerkiksi puhelin ja tietokone tai tavallinen ja yksityinen selainikkuna. Kokeile arkipäivänä, jolloin Ainolla on käyntejä.
+
+1. **Puhelin, Aino** (`aino@vuorokone.example`). **Tänään**-näkymässä ovat päivän käynnit aikajanalla. Paina **Ilmoita sairaaksi**, valitse **Tänään** ja paina **Ilmoita**. Syytä ei kysytä.
+2. **Tietokone, omistaja** (`owner@vuorokone.example`).
+   - **Tänään**-näkymässä Aino näkyy poissaolevana, ja hänen käyntinsä on ilman tekijää.
+   - Paina **Etsi tekijä**. Työkaverit on järjestetty sopivuuspisteiden mukaan, ja jokaisen kohdalla näkyy, mitkä säännöt täyttyvät ja mitkä eivät.
+3. **Valitse sopivin**, esimerkkidatassa yleensä Leena Mäkinen. Toinen tapa: **Tarjoa** käynti enintään kolmelle, jolloin ensimmäinen hyväksyjä saa sen.
+4. Avaa **Viikkosuunnitelma** ja paina **Julkaise**. Siihen asti kenenkään puhelin ei muutu.
+5. **Puhelin, Leena** (`leena@vuorokone.example`).
+   - Käynti on Leenan **Tänään**-näkymässä.
+   - **Aloita käynti** kirjaa sisään ja **Merkitse valmiiksi** ulos.
+   - Tunnit näkyvät toimiston **Tunnit ja raportit** -sivulla.
+
+**Lisää kokeiltavaa:**
+- **Omistajana:**
+  - **Asiakkaat**: kohteet, ovikoodit ja toistuvat käynnit.
+  - **Henkilöt**: roolit, kutsut ja kuvat.
+  - **Lähtevät**: asiakasviestit asiakkaan kielellä.
+  - **Asetukset**: alueet, taidot, matka-ajat ja muutosloki.
+- **Siivoojana:** **Viikko** ja **Minä** (oma kuva, kieli ja salasana).
+
+## Ratkaistu ongelma
+
+Siivousyritys tekee satoja toistuvia käyntejä viikossa, ja lähes joka aamu joku sairastuu. Silloin työnjohtaja soittelee ympäriinsä ja yrittää muistaa samalla, kuka osaa minkäkin kohteen ja kenellä on vielä tunteja jäljellä. Kenenkään lepoaika ei saa myöskään rikkoutua. Virheet näkyvät vasta palkanlaskennassa tai asiakkaan ovella.
+
+Vuorokone kattaa molemmat päät:
+
+- **Perustyönkulku: viikon suunnittelu ja julkaisu.**
+  - Toistuvat käynnit syntyvät asiakassopimuksista automaattisesti joka yö, neljä viikkoa eteenpäin.
+  - Työnjohtaja jakaa käynnit yhdellä taululla. Jokaisen siivoojan tunnit näkyvät suhteessa viikkorajaan.
+  - Valmis viikko julkaistaan siivoojien puhelimiin.
+- **Poikkeustilanne: sairastuminen.**
+  - Siivooja ilmoittaa sairastumisesta puhelimella kahdella napautuksella.
+  - Toimisto näkee avoimet käynnit heti. Järjestelmä ehdottaa sopivimmat korvaajat ja kertoo, mitkä säännöt kukin täyttää.
+  - Käynti siirtyy valitulle tai sille, joka hyväksyy tarjouksen ensimmäisenä.
+- **Muut poikkeukset käsitellään myös:**
+  - sääntörikkeet: pakollinen sääntö estää, joustavan voi ohittaa perustelulla, joka jää lokiin;
+  - kaksi samanaikaista hyväksyjää: vain toinen saa käynnin;
+  - vanhentunut tarjous;
+  - julkaisematon muutos;
+  - kesäaikasiirtymä.
+
+## Tärkeimmät valinnat
+
+| Valinta | Miksi |
+| --- | --- |
+| **Säännöt tietokannassa** (PostgreSQL, rivitason tietoturva, tarkistavat funktiot) | Mikään näkymä tai suora API-kutsu ei voi ohittaa niitä. Jokainen muutos kulkee funktion kautta, joka tarkistaa roolin ja kirjaa lokin. |
+| **Pakolliset ja joustavat säännöt erikseen** | Pakolliset estävät: taito puuttuu, siivooja on estetty kohteesta, työsuhde ei ole voimassa, siivooja on poissa tai käynnit menevät päällekkäin. Joustavat (viikko- ja päiväraja, 11 tunnin lepo) voi ohittaa perustelulla, koska arjessa niin joskus on pakko tehdä. |
+| **Sopivuuspisteet 0–100** | Matka 50, tuttuus kohteesta 25, tuntien tasapaino 25. Työnjohtaja näkee, miksi joku on listan kärjessä, eikä vain sitä, että on. |
+| **Suunnittelu ja julkaisu erillään** | Keskeneräinen suunnitelma ei sotke siivoojien puhelimia. Muutokset menevät eteenpäin kerralla. |
+| **Kaksi sovellusta, yksi koodi** | Toimisto käyttää tietokonetta. Siivooja saa yhden käden puhelinsovelluksen, jonka voi asentaa kotinäytölle. |
+| **Sairastumisen syytä ei kysytä** | Tietosuoja: terveystieto ei kuulu vuorosuunnitteluun. Kysytään vain kesto. |
+| **Kutsupohjainen kirjautuminen** | Tunnuksen voi luoda vain kutsuttu osoite. Tämä on varmistettu tietokannan tarkistuksella. |
+| **Oikeat päivämäärät** | Yrityksen aikavyöhyke, kesäaika ja suomen- ja englanninkielinen käyttöliittymä. Saavutettavuus WCAG 2.1 AA, tarkistetaan automaattisesti. |
+| **Ilmaiset palvelut** | Supabase (tietokanta, kirjautuminen, tiedostot) ja Cloudflare Pages. Käyttö maksaa 0 € kuukaudessa. |
+
+**Teknologiat:**
+- **Käyttöliittymä:** React 19, TypeScript, Vite, Tailwind CSS 4 ja TanStack Query.
+- **Palvelin:** Supabase: PostgreSQL, Auth, Storage, Edge Functions ja pg_cron.
+- **Testit:** Vitest, pgTAP ja Playwright.
+
+Arkkitehtuuri kuvina ja selitettynä: [järjestelmäkuvaus](https://vuorokone.pages.dev/system-design/).
+
+## Testaus
 
 ```bash
-npm run typecheck
-npm run test:coverage   # unit tests (rules engine, dates, roles, texts, colour contrast); 90 % coverage floor
-npm run test:db         # database security tests (pgTAP): company isolation, roles, invitations
-npm run test:e2e        # real browsers: sign-in links, inviting, joining, permissions, accessibility
+npm run typecheck       # TypeScript-tarkistus
+npm run test:coverage   # 1 024 yksikkötestiä: sääntömoottori, sopivuuspisteet, päivämäärät, roolit, tekstit, kontrastit (kattavuusraja 90 %)
+npm run test:db         # 256 tietokantatestiä (pgTAP): yritysten erottelu, roolit, sääntöportti, kuvat
+npm run test:e2e        # 23 selaintestiä Chromiumissa ja Firefoxissa, saavutettavuustarkistukset mukana
 ```
 
-CI runs all of them on every push and pull request.
+GitHub Actions ajaa kaikki testit jokaisesta muutoksesta. Selaintestit käyttävät oikeaa tietokantaa: niissä kirjaudutaan sisään, suunnitellaan ja julkaistaan viikko, ilmoitetaan sairastumisesta ja hyväksytään tarjous.
 
-## How it is built
+## Keskeneräistä ja rajoitukset
 
-React 19 · Vite · TypeScript · Tailwind CSS 4 · TanStack Query · Supabase (Postgres with row-level security, auth, later realtime) · Playwright · Vitest · pgTAP.
+- **Push-ilmoitukset puuttuvat.** Siivooja näkee muutokset, kun avaa sovelluksen. Näkymät päivittyvät myös itsestään minuutin välein.
+- **Esihenkilön hyväksyntäjono puuttuu.** Joustavan säännön ohitus kirjataan lokiin, mutta sitä ei vielä hyväksytetä.
+- **Eskalaatio on tekemättä.** Ulkopuolista sijaista ja käynnin perumista asiakkaalle ilmoittaen ei vielä ole.
+- **Päivänäkymä ei toimi ilman verkkoa.**
+- **Muuta puuttuvaa:**
+  - tietosuojatyökalut (seloste, tietojen vienti ja poisto);
+  - ruotsin kieli;
+  - asiakastietojen tuonti.
+- **Demoympäristön rajoitukset:**
+  - Sähköpostia ei lähetetä, joten kirjautumislinkki ei toimi.
+  - Google- ja X-kirjautuminen ovat pois päältä.
+  - Kaikilla tunnuksilla on yhteinen salasana.
+  - Demon tiedot eivät palaudu itsestään.
 
-- `supabase/migrations/` – the database. Every table has row-level security; every change goes through a function that checks the caller's role and writes the activity log.
-- `src/app/` – screens, layouts, session and data hooks.
-- `src/lib/` – small tested helpers (roles, dates in time zones, errors).
-- `src/engine/` – the demo's rules engine (rest times, weekly limits, skills, travel, ranking, offers), kept with its tests and adapted to real dates in Phase 2.
+Koko suunnitelma vaiheittain: [PLAN.md](PLAN.md).
 
-## Free to run
+## Käynnistys omalla koneella
 
-Everything runs on free tiers with no card on file: Supabase Free for the database and sign-in, static hosting for the app. Before going live, the hosted project needs the same `before_user_created` hook as `supabase/config.jsonc`, and a free transactional email service as custom SMTP (Supabase's built-in email sending is only meant for testing).
+Tarvitset:
+- [Node.js](https://nodejs.org) 22.12 tai uudemman;
+- [Docker Desktopin](https://www.docker.com/products/docker-desktop/) käynnissä.
 
-## License
+```bash
+git clone https://github.com/DarikCode/kotova-vuoro.git
+cd kotova-vuoro
+npm install
+npm run db:start                          # paikallinen Supabase Dockerissa, ensimmäisellä kerralla lataa kuvat
+cp .env.example .env.development.local
+```
 
-MIT
+Avaa `.env.development.local` ja liitä siihen publishable key, jonka `db:start` tulosti. Saman avaimen tulostaa myös `npx supabase@3.4.0 status`. Sitten:
+
+```bash
+npm run dev                               # http://localhost:5174
+```
+
+Kirjaudu samoilla tunnuksilla kuin demossa. Paikallisesti myös kirjautumislinkki toimii: linkki tulee testipostilaatikkoon osoitteessa http://127.0.0.1:55324.
+
+Muut komennot:
+- `npm run db:reset` palauttaa esimerkkidatan.
+- `npm run db:stop` pysäyttää tietokannan.
+
+## Hakemistorakenne
+
+```
+supabase/migrations/   tietokanta: taulut, rivitason tietoturva, sääntöportti, yöajot
+supabase/functions/    kirjautumisfunktio (puhelin, QR, Face ID)
+supabase/seed.sql      kuvitteellinen yritys: 20 siivoojaa, asiakkaat ja suunniteltu viikko
+src/app/               näkymät, toimiston ja puhelimen asettelut, istunto ja datahaut
+src/engine/            sääntömoottori: lepoajat, rajat, taidot, matkat, järjestys
+src/lib/               pienet testatut apufunktiot: sopivuuspisteet, roolit, aikavyöhykkeet
+tests/                 yksikkö- ja selaintestit (tietokantatestit: supabase/tests/)
+docs/                  projektisivu: esittely ja järjestelmäkuvaus
+```
+
+Julkaisu ja ylläpito: [HOSTING.md](HOSTING.md).
+
+## Lisenssi
+
+[MIT](LICENSE). Demon henkilöt ovat keksittyjä. Profiilikuvat ovat Unsplashin kuvia sen lisenssillä: [supabase/seed-avatars.CREDITS.md](supabase/seed-avatars.CREDITS.md).

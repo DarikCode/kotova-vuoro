@@ -335,7 +335,7 @@ export function useEndAbsence(companyId: string) {
 
 /** Sends the week's changes to the cleaners' phones. Resolves to how many visits changed. */
 export function usePublishWeek(companyId: string) {
-  const done = useInvalidate(visitKeys.visits(companyId), ["activity", companyId]);
+  const done = useInvalidate(visitKeys.visits(companyId), ["activity", companyId], ["notices", companyId]);
   return useMutation({
     mutationFn: async (monday: string): Promise<number> => (await run(db().rpc("publish_week", { p_company: companyId, p_monday: monday }))) as number,
     onSuccess: done,
@@ -388,7 +388,7 @@ export function useMyVisits(companyId: string, from: string, to: string) {
 export function useGenerateVisits(companyId: string) {
   const done = useInvalidate(visitKeys.visits(companyId));
   return useMutation({
-    mutationFn: async (): Promise<number> => (await run(db().rpc("generate_visits", { p_company: companyId, p_weeks: 4 }))) as number,
+    mutationFn: async (weeks: number): Promise<number> => (await run(db().rpc("generate_visits", { p_company: companyId, p_weeks: weeks }))) as number,
     onSuccess: done,
   });
 }

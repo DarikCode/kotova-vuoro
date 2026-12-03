@@ -22,8 +22,8 @@ export default defineConfig({
         lang: "fi",
         display: "standalone",
         orientation: "portrait",
-        background_color: "#ffffff",
-        theme_color: "#000c54",
+        background_color: "#0c0d10",
+        theme_color: "#0c0d10",
         icons: [
           { src: "icons/icon-192.png", sizes: "192x192", type: "image/png" },
           { src: "icons/icon-512.png", sizes: "512x512", type: "image/png" },
@@ -31,8 +31,9 @@ export default defineConfig({
         ],
       },
       workbox: {
-        // Fonts: only the Latin subsets the Finnish/English UI actually uses.
-        globPatterns: ["**/*.{js,css,html,svg,png}", "**/*-latin-*.woff2"],
+        // Proxima Nova comes from Adobe Fonts, which may not be stored for
+        // offline use; offline, the app falls back to the system font.
+        globPatterns: ["**/*.{js,css,html,svg,png}"],
         // Sign-in links must reach the app, never a cached page.
         navigateFallbackDenylist: [/^\/auth\//],
       },

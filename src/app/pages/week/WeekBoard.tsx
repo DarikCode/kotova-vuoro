@@ -1,6 +1,6 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { AlertTriangle } from "lucide-react";
 import type { Visit } from "@/app/visits";
-import { Avatar } from "@/components/ui/avatar";
 import { useI18n } from "@/i18n/useI18n";
 import { currentProblems, isAway, type PlanContext } from "@/lib/assign";
 import { addDays, formatClock, weekdayName } from "@/lib/datetime";
@@ -59,7 +59,7 @@ export function WeekBoard({
             </th>
             {days.map((d) => (
               <th key={d} scope="col" className="px-2 py-2.5 text-[13px] font-semibold">
-                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5", d === today ? "bg-accent text-accent-fg" : "text-muted")}>
+                <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2 py-0.5", d === today ? "bg-accent-solid text-accent-fg" : "text-muted")}>
                   <span className="first-letter:uppercase">{weekdayName(weekdayOf(d), lang, "short")}</span>
                   <span className="tabular">{`${Number(d.slice(8))}.${Number(d.slice(5, 7))}.`}</span>
                 </span>
@@ -77,7 +77,7 @@ export function WeekBoard({
                 <th scope="row" className="sticky left-0 z-10 bg-bg px-4 py-2.5 align-top font-normal">
                   {row.cleanerId ? (
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={row.name} size={30} />
+                      <PersonAvatar userId={row.cleanerId} name={row.name} size={30} />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">{row.name}</div>
                         {row.weeklyMaxMin !== null ? (
@@ -153,7 +153,7 @@ function VisitCard({ visit: v, ctx, timeZone, onOpen }: { visit: Visit; ctx: Pla
         ) : null}
         {v.publishPending ? (
           <>
-            <span className="ml-auto size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" title={t("week.pendingMark")} />
+            <span className="ml-auto size-1.5 shrink-0 rounded-full bg-accent-solid" aria-hidden="true" title={t("week.pendingMark")} />
             <span className="sr-only">{`, ${t("week.pendingMark")}`}</span>
           </>
         ) : null}

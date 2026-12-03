@@ -1,6 +1,7 @@
 -- Local development seed (runs on `supabase db reset`, never in production).
 --
--- One company, three open invitations, six fictional cleaners and setup data. Sign in at http://localhost:5174
+-- One company, a team of twenty fictional cleaners with demo photos, the
+-- owner and supervisor invitations, and setup data. Sign in at http://localhost:5174
 -- with one of these addresses; the sign-in link arrives in the local test
 -- inbox at http://127.0.0.1:55324 (nothing is really sent).
 --
@@ -168,9 +169,12 @@ from (values
 ) as v(n, kind, every, days, nth, wd, start_min)
 join public.sites s on s.id = ('60000000-0000-4000-a000-0000000000' || lpad(n::text, 2, '0'))::uuid;
 
--- Six fictional cleaners who already have accounts, so the week board has
--- people to plan with. They can sign in like anyone else (for example
--- mirja@vuorokone.example) to see their published visits on the phone.
+-- A team of twenty fictional cleaners who already have accounts, so the week
+-- board has people to plan with. They can sign in like anyone else (for
+-- example mirja@vuorokone.example) to see their published visits on the
+-- phone. Aino was invited above; she is set up here as a full member too.
+-- Everyone has a demo photo from supabase/seed-avatars (credits in
+-- supabase/seed-avatars.CREDITS.md).
 create temporary table seed_cleaners (n int, name text, email text, home int, weekly int, skills int[]) on commit drop;
 insert into seed_cleaners values
   (1, 'Mirja Virtanen', 'mirja@vuorokone.example', 1, 2250, '{1,4}'),
@@ -178,32 +182,82 @@ insert into seed_cleaners values
   (3, 'Leena Mäkinen', 'leena@vuorokone.example', 3, 1500, '{1,4,5}'),
   (4, 'Sanna Heikkinen', 'sanna@vuorokone.example', 4, 2250, '{3}'),
   (5, 'Timo Laine', 'timo@vuorokone.example', 5, 2250, '{1,2,3}'),
-  (6, 'Hanna Koskinen', 'hanna@vuorokone.example', 6, 1500, '{4,5}');
+  (6, 'Hanna Koskinen', 'hanna@vuorokone.example', 6, 1500, '{4,5}'),
+  (7, 'Emilia Nieminen', 'emilia@vuorokone.example', 2, 2250, '{1,2}'),
+  (8, 'Grace Mensah', 'grace@vuorokone.example', 7, 2250, '{1,3,4}'),
+  (9, 'Johanna Salo', 'johanna@vuorokone.example', 3, 1800, '{2,5}'),
+  (10, 'Fatima Ali', 'fatima@vuorokone.example', 8, 2250, '{1,4}'),
+  (11, 'Riikka Laaksonen', 'riikka@vuorokone.example', 6, 1500, '{3,5}'),
+  (12, 'Amara Okafor', 'amara@vuorokone.example', 4, 2250, '{1,2,4}'),
+  (13, 'Joy Adebayo', 'joy@vuorokone.example', 5, 1800, '{2,3}'),
+  (14, 'Noora Hämäläinen', 'noora@vuorokone.example', 1, 2250, '{1,5}'),
+  (15, 'Linh Nguyen', 'linh@vuorokone.example', 2, 2250, '{3,4}'),
+  (16, 'Daniel Owusu', 'daniel@vuorokone.example', 8, 2250, '{1,2,3}'),
+  (17, 'Mikko Kallio', 'mikko@vuorokone.example', 7, 1800, '{2,4}'),
+  (18, 'Minh Tran', 'minh@vuorokone.example', 5, 2250, '{1,3}'),
+  (19, 'Marco Rossi', 'marco@vuorokone.example', 4, 1500, '{4,5}'),
+  (20, 'Aino Lehtinen', 'aino@vuorokone.example', 3, 2250, '{1,2,3,4,5}');
 
 insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
                         confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
-select '00000000-0000-0000-0000-000000000000', ('20000000-0000-4000-a000-00000000000' || n)::uuid, 'authenticated', 'authenticated',
+select '00000000-0000-0000-0000-000000000000', ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, 'authenticated', 'authenticated',
        email, now(), '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', name), '', '', '', '', now(), now()
 from seed_cleaners;
 insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
-select gen_random_uuid(), ('20000000-0000-4000-a000-00000000000' || n)::uuid, ('20000000-0000-4000-a000-00000000000' || n),
-       'email', jsonb_build_object('sub', '20000000-0000-4000-a000-00000000000' || n, 'email', email, 'email_verified', true), now(), now(), now()
+select gen_random_uuid(), ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0')),
+       'email', jsonb_build_object('sub', '20000000-0000-4000-a000-' || lpad(n::text, 12, '0'), 'email', email, 'email_verified', true), now(), now(), now()
 from seed_cleaners;
 insert into public.profiles (id, email, display_name)
-select ('20000000-0000-4000-a000-00000000000' || n)::uuid, email, name from seed_cleaners;
+select ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, email, name from seed_cleaners;
 insert into public.memberships (company_id, user_id, roles)
-select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid, '{cleaner}' from seed_cleaners;
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, '{cleaner}' from seed_cleaners;
+update public.invitations set accepted_at = now() where email in (select email from seed_cleaners);
 insert into public.worker_profiles (company_id, user_id, home_area_id, weekly_max_min, employment_start)
-select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid,
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid,
        ('30000000-0000-4000-a000-00000000000' || home)::uuid, weekly, '2025-01-01'
 from seed_cleaners;
 insert into public.worker_skills (company_id, user_id, skill_id)
-select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-00000000000' || n)::uuid, ('40000000-0000-4000-a000-00000000000' || k)::uuid
+select '10000000-0000-4000-a000-000000000001', ('20000000-0000-4000-a000-' || lpad(n::text, 12, '0'))::uuid, ('40000000-0000-4000-a000-00000000000' || k)::uuid
 from seed_cleaners, unnest(skills) k;
 
 -- Some customers always have the same cleaner.
-update public.agreements a set default_cleaner_id = ('20000000-0000-4000-a000-00000000000' || v.cleaner)::uuid
-from (values (1, 1), (3, 3), (6, 1), (8, 5), (11, 2), (13, 4)) as v(site, cleaner)
+update public.agreements a set default_cleaner_id = ('20000000-0000-4000-a000-' || lpad(v.cleaner::text, 12, '0'))::uuid
+from (values (1, 1), (3, 3), (6, 1), (8, 5), (11, 2), (13, 4),
+             -- The rest of the team, each with the skills the site needs.
+             (2, 16), (4, 20), (5, 18), (7, 20), (9, 8), (10, 14), (12, 15), (14, 12), (15, 11), (16, 7)) as v(site, cleaner)
 where a.site_id = ('60000000-0000-4000-a000-0000000000' || lpad(v.site::text, 2, '0'))::uuid;
 
 select private.generate_visits('10000000-0000-4000-a000-000000000001', date_trunc('week', current_date)::date, date_trunc('week', current_date)::date + 27);
+
+-- This week and next are already published, as the office would have done,
+-- so the cleaners see their shifts on the phone straight away.
+update public.visits
+set published_cleaner_id = cleaner_id, published_starts_at = starts_at, published_ends_at = ends_at,
+    published_status = status, published_at = now()
+where cleaner_id is not null and on_date < date_trunc('week', current_date)::date + 14;
+
+-- The owner and the supervisor get their accounts here, with fixed ids so
+-- their demo photos can be found; their invitation gives them the company
+-- the first time they sign in. One shared password for every account, so
+-- you can also sign in with email and password: vuoro-demo-2026. Used locally
+-- and on the live demo (see HOSTING.md); never seed a real production project.
+create temporary table seed_office (id uuid, email text) on commit drop;
+insert into seed_office values
+  ('21000000-0000-4000-a000-000000000001', 'owner@vuorokone.example'),
+  ('21000000-0000-4000-a000-000000000002', 'supervisor@vuorokone.example');
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+select '00000000-0000-0000-0000-000000000000', o.id, 'authenticated', 'authenticated', i.email, now(),
+       '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', i.display_name), '', '', '', '', now(), now()
+from seed_office o join public.invitations i on i.email = o.email;
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), o.id, o.id::text, 'email', jsonb_build_object('sub', o.id::text, 'email', o.email, 'email_verified', true), now(), now(), now()
+from seed_office o;
+insert into public.profiles (id, email, display_name)
+select o.id, o.email, i.display_name from seed_office o join public.invitations i on i.email = o.email;
+update auth.users set encrypted_password = extensions.crypt('vuoro-demo-2026', extensions.gen_salt('bf'))
+where email like '%@vuorokone.example';
+
+-- Demo photos: every seeded person has supabase/seed-avatars/<id>/photo.jpg.
+update public.profiles set avatar_path = id::text || '/photo.jpg'
+where email like '%@vuorokone.example';

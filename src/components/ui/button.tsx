@@ -12,12 +12,12 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        filled: "bg-accent text-accent-fg shadow-button hover:bg-accent-hover",
+        filled: "bg-accent-solid text-accent-fg shadow-button hover:bg-accent-hover",
         tinted: "bg-accent-soft text-accent hover:bg-accent-soft-2",
         gray: "bg-fill text-text font-medium hover:bg-fill-strong",
         plain: "bg-transparent text-accent font-medium hover:bg-accent-soft",
-        destructive: "bg-danger text-white shadow-[0_1px_2px_rgb(215_0_21/0.35)] hover:brightness-95",
-        "destructive-tinted": "bg-danger-soft text-danger hover:brightness-[0.97]",
+        destructive: "bg-danger-solid text-white shadow-button hover:brightness-110",
+        "destructive-tinted": "bg-danger-soft text-danger hover:brightness-125",
       },
       size: {
         sm: "h-8 px-3.5 text-[13px] [&_svg:not([class*='size-'])]:size-3.5",

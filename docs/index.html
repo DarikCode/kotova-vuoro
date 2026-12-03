@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vuorokone: plans cleaning visits and covers sick days</title>
+<meta name="description" content="Vuorokone plans a cleaning company's visits, checks every work-time rule in the database, and fills a sick cleaner's visits within minutes. Demo presentation and system design.">
+<meta property="og:title" content="Vuorokone">
+<meta property="og:description" content="Plans cleaning visits and covers sick days. Demo presentation and system design.">
+<meta property="og:image" content="https://vuorokone.pages.dev/presentation/cover.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c0d10">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;
+  --ground:#0c0d10;--panel:#17181d;--fill:#23242b;--line:#2a2b33;--line-soft:#212228;
+  --text:#f2f3f6;--body:#c3c6cf;--muted:#a1a4af;--faint:#6e717d;
+  --accent:#9db0ff;--accent-solid:#3a57e8;--accent-soft:#1c2240}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--text);font:17px/1.6 Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,20px)}
+
+header.top{display:flex;align-items:center;justify-content:space-between;gap:24px;padding-block:22px;border-bottom:1px solid var(--line-soft)}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.mark{width:32px;height:32px;border-radius:9px;background:var(--accent-solid);display:grid;place-items:center}
+.mark svg{width:18px;height:18px;color:#fff}
+header.top nav{display:flex;gap:4px;font-size:15px}
+header.top nav a{text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:9px;white-space:nowrap}
+@media(max-width:520px){header.top nav{display:none}}
+header.top nav a:hover{color:var(--text);background:var(--panel)}
+
+.hero{padding-block:clamp(56px,9vw,112px) clamp(40px,6vw,72px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--accent);margin:0 0 20px}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#4cc987;box-shadow:0 0 0 4px rgb(76 201 135/.15)}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0;max-width:17ch;text-wrap:balance}
+.lede{font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--muted);max-width:60ch;margin:28px 0 0}
+
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin:36px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:12px;background:var(--accent-solid);color:#fff;font-weight:600;font-size:16px;text-decoration:none;transition:background .15s ease}
+.btn::after{content:"→"}
+.btn:hover{background:#4a66f0}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cta span{font-size:14px;color:var(--faint)}
+.works{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;padding-bottom:clamp(56px,8vw,96px)}
+@media(max-width:860px){.works{grid-template-columns:1fr}}
+.work{position:relative;display:flex;flex-direction:column;background:var(--panel);border-radius:20px;box-shadow:0 0 0 1px var(--line);text-decoration:none;overflow:hidden;transition:box-shadow .2s ease,transform .2s ease}
+.work:has(a:hover){box-shadow:0 0 0 1px #3d4060,0 24px 48px -24px rgb(0 0 0/.8);transform:translateY(-2px)}
+.work:has(.main:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.work .main{color:var(--accent);font-weight:600}
+.work .main::after{content:" →"}
+.work .main::before{content:"";position:absolute;inset:0;border-radius:20px}
+.work .main:focus-visible{outline:none}
+.work figure{margin:0;aspect-ratio:16/9;overflow:hidden;background:var(--ground);border-bottom:1px solid var(--line)}
+.work figure img{width:100%;height:100%;object-fit:cover;display:block}
+.work.sd figure{display:grid;place-items:center;padding:20px;background:#101115}
+.work.sd figure img{object-fit:contain}
+.work .body{padding:24px 26px 26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em}
+.work h2{font-size:26px;line-height:1.15;letter-spacing:-.015em;margin:0;font-weight:700}
+.work p{margin:0;color:var(--muted);font-size:16px}
+.go{margin-top:auto;padding-top:14px;display:flex;gap:18px;align-items:center;font-size:15px;font-weight:600;color:var(--accent)}
+.go a{text-decoration:none}
+.go a:not(.main){color:var(--muted);font-weight:500;position:relative;z-index:1}
+.go a:not(.main):hover{color:var(--text)}
+
+section.band{border-top:1px solid var(--line-soft);padding-block:clamp(48px,7vw,88px)}
+.label{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin:0 0 28px}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:860px){.how{grid-template-columns:1fr}}
+.how h3{font-size:19px;margin:0 0 8px;letter-spacing:-.01em}
+.how p{margin:0;color:var(--muted);font-size:16px}
+.how .n{display:block;font-size:14px;font-weight:700;color:var(--accent);margin-bottom:14px;font-variant-numeric:tabular-nums}
+
+.figs{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid var(--line)}
+@media(max-width:860px){.figs{grid-template-columns:1fr 1fr}}
+.fig{padding:28px 24px 28px 0}
+.fig+.fig{border-left:1px solid var(--line);padding-left:24px}
+@media(max-width:860px){.fig:nth-child(3){border-left:0;padding-left:0}.fig:nth-child(n+3){border-top:1px solid var(--line)}}
+.fig b{display:block;font-size:clamp(34px,4vw,48px);line-height:1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.fig span{display:block;margin-top:10px;font-size:15px;color:var(--muted)}
+.stack{margin:28px 0 0;color:var(--muted);font-size:15px}
+.stack b{color:var(--body);font-weight:600}
+
+footer{border-top:1px solid var(--line-soft);padding-block:28px 40px;font-size:14px;color:var(--faint);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>Vuorokone</a>
+  <nav aria-label="Pages"><a href="presentation/">Presentation</a><a href="system-design/">System design</a></nav>
+</header>
+
+<section class="hero">
+  <p class="eyebrow"><i aria-hidden="true"></i>Working demo · December 2026</p>
+  <h1>Cleaning visits planned, sick days covered.</h1>
+  <p class="lede">Vuorokone is a planning app for Kotova Oy, a home-cleaning company. The office plans the week, the database checks every work-time rule, and when a cleaner calls in sick their visits go to the best-placed colleague within minutes.</p>
+  <p class="cta"><a class="btn" href="https://vuorokone-app.pages.dev">Open the live app</a><span>Sample data · test accounts are on the last slide</span></p>
+</section>
+
+<div class="works">
+  <article class="work">
+    <figure><img src="presentation/cover.jpg" alt="The presentation's cover slide: Vuorokone, with the cleaner's phone app beside it" width="1920" height="1080"></figure>
+    <div class="body">
+      <div class="meta"><span>Presentation</span><span>16 slides</span><span>In Finnish</span></div>
+      <h2>Demoversion esittely</h2>
+      <p>The demo from both sides: the office's week board and fit score, the cleaner's phone, and a sick day followed from the first tap to the replacement's phone.</p>
+      <div class="go"><a class="main" href="presentation/">Open the slides</a><a href="presentation/vuorokone-esittely.pdf" download>PDF, 3.7 MB</a></div>
+    </div>
+  </article>
+  <article class="work sd">
+    <figure><img src="system-design-card.png" alt="Part of the demo architecture diagram: browser, gateway, services and one PostgreSQL database" width="1200" height="620"></figure>
+    <div class="body">
+      <div class="meta"><span>System design</span><span>In English</span></div>
+      <h2>The demo today, the real app next</h2>
+      <p>Two architecture diagrams, what changes between them and why, the reference web-system model mapped onto this app, and the key flows.</p>
+      <div class="go"><a class="main" href="system-design/">Read the design</a></div>
+    </div>
+  </article>
+</div>
+</div>
+
+<section class="band"><div class="wrap">
+  <p class="label">How it works</p>
+  <div class="how">
+    <div><span class="n">01</span><h3>Plan the week</h3><p>Recurring visits come from customer agreements every night. The office assigns cleaners on one board and publishes when the week is ready.</p></div>
+    <div><span class="n">02</span><h3>Rules live in the database</h3><p>Skills, blocked cleaners, absences, overlaps, daily rest and weekly limits are checked in PostgreSQL, so no screen can get around them.</p></div>
+    <div><span class="n">03</span><h3>Cover a sick day</h3><p>A cleaner reports sick on the phone. The office sees the open visits at once, ranked by a fit score, and the visit goes to the chosen replacement's phone as soon as it is published.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <p class="label">Tested</p>
+  <div class="figs">
+    <div class="fig"><b>1,024</b><span>unit tests</span></div>
+    <div class="fig"><b>256</b><span>database tests (pgTAP)</span></div>
+    <div class="fig"><b>23</b><span>browser flows, in Chromium and Firefox</span></div>
+    <div class="fig"><b>0 €</b><span>monthly running cost, on free tiers</span></div>
+  </div>
+  <p class="stack"><b>Built with</b> React 19, TypeScript, Vite, Tailwind CSS and TanStack Query, on Supabase: PostgreSQL with row-level security, Auth, Storage, Edge Functions and pg_cron.</p>
+</div></section>
+
+<div class="wrap">
+<footer><span>Vuorokone · demo version</span><span>Sample data only: every name, address and photo in the screenshots is made up or licensed.</span></footer>
+</div>
+</body>
+</html>

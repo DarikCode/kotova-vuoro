@@ -12,7 +12,7 @@ import {
   zonedTime,
 } from "@/lib/datetime";
 import { errorCode } from "@/lib/errors";
-import { initials, looksLikeEmail, normalizeEmail } from "@/lib/people";
+import { initials, looksLikeEmail, MIN_PASSWORD_LENGTH, normalizeEmail, passwordProblem } from "@/lib/people";
 import {
   assignableRoles,
   canEditCompany,
@@ -96,6 +96,10 @@ describe("errors", () => {
     [new TypeError("Failed to fetch"), "network"],
     [{ code: "23505", message: "duplicate key value violates unique constraint" }, "duplicate"],
     [{ code: "23514", message: "violates check constraint" }, "invalid_input"],
+    [{ status: 400, code: "invalid_credentials", message: "Invalid login credentials" }, "invalid_credentials"],
+    [{ status: 400, message: "Invalid login credentials" }, "invalid_credentials"],
+    [{ status: 422, code: "weak_password", message: "Password should be at least 8 characters." }, "weak_password"],
+    [{ status: 422, code: "same_password", message: "New password should be different from the old password." }, "same_password"],
     [{ message: "duplicate key value violates unique constraint" }, "unknown"],
     [null, "unknown"],
     ["oops", "unknown"],
@@ -158,5 +162,20 @@ describe("dates in the company's time zone", () => {
     expect(formatClock(t, HKI)).toBe("07:45");
     expect(formatDateTime(t, HKI, "fi")).toBe("1.12.2026 klo 07:45");
     expect(formatDateTime(t, HKI, "en")).toBe("1 Dec 2026, 07:45");
+  });
+});
+
+describe("passwordProblem", () => {
+  it("asks for at least eight characters", () => {
+    expect(MIN_PASSWORD_LENGTH).toBe(8);
+    expect(passwordProblem("", "")).toBe("short");
+    expect(passwordProblem("1234567", "1234567")).toBe("short");
+  });
+  it("asks for the same password twice", () => {
+    expect(passwordProblem("siivous-2027", "siivous-2028")).toBe("mismatch");
+  });
+  it("accepts a long enough password typed twice", () => {
+    expect(passwordProblem("12345678", "12345678")).toBeNull();
+    expect(passwordProblem("pitkä salasana ääkkösillä", "pitkä salasana ääkkösillä")).toBeNull();
   });
 });

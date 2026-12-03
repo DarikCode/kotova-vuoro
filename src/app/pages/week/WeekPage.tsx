@@ -18,7 +18,7 @@ import { errorText, formatDuration, type Lang } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { addDays, formatDate, isoWeek, localDate } from "@/lib/datetime";
 import { errorCode } from "@/lib/errors";
-import { mondayOf } from "@/lib/recurrence";
+import { MAX_PLAN_WEEKS, mondayOf, weeksToCover } from "@/lib/recurrence";
 import { canPlan } from "@/lib/roles";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +51,8 @@ export function WeekPage() {
   const monday = mondayOf(isDate(requested) ? requested : today);
   const thisMonday = mondayOf(today);
   const weekNo = isoWeek(monday);
+  // "Create visits" fills every week from today up to the one on screen.
+  const weeksToFill = weeksToCover(today, monday);
 
   const visits = useWeekVisits(company.id, monday);
   const cleaners = useCleaners(company.id);
@@ -115,8 +117,10 @@ export function WeekPage() {
   };
 
   function runGenerate() {
-    generate.mutate(undefined, {
-      onSuccess: (count) => showToast(count > 0 ? t("week.generated", { count }) : t("week.generatedNone")),
+    if (weeksToFill === null) return;
+    const lastWeek = isoWeek(addDays(today, weeksToFill * 7 - 1));
+    generate.mutate(weeksToFill, {
+      onSuccess: (count) => showToast(count > 0 ? t("week.generated", { count, week: lastWeek }) : t("week.generatedNone")),
       onError: (e) => showToast(errorText(t, errorCode(e)), "error"),
     });
   }
@@ -162,7 +166,7 @@ export function WeekPage() {
             />
             {planner ? (
               <>
-                <Button variant="gray" onClick={runGenerate} disabled={generate.isPending}>
+                <Button variant="gray" onClick={runGenerate} disabled={generate.isPending || weeksToFill === null}>
                   <CalendarPlus aria-hidden="true" />
                   {t("week.generate")}
                 </Button>
@@ -200,6 +204,16 @@ export function WeekPage() {
             <h2 className="m-0 text-[17px] font-semibold">{t("week.emptyTitle")}</h2>
             <p className="m-0 mt-0.5 text-[15px] text-muted">{t("week.emptyBody")}</p>
           </div>
+          {planner && monday >= thisMonday ? (
+            weeksToFill === null ? (
+              <p className="m-0 text-[15px] text-muted">{t("week.tooFar", { weeks: MAX_PLAN_WEEKS })}</p>
+            ) : (
+              <Button variant="tinted" onClick={runGenerate} disabled={generate.isPending}>
+                <CalendarPlus aria-hidden="true" />
+                {t("week.generateThis", { week: weekNo })}
+              </Button>
+            )
+          ) : null}
           <Link to="/customers" className="text-[15px] font-medium">
             {t("week.emptyAction")}
           </Link>

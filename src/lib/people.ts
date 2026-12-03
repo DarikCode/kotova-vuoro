@@ -15,3 +15,13 @@ export function looksLikeEmail(value: string): boolean {
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
 }
+
+/** Shortest password the app accepts (Supabase is set to the same). */
+export const MIN_PASSWORD_LENGTH = 8;
+
+/** What is wrong with a new password and its confirmation, or null when both are fine. */
+export function passwordProblem(password: string, confirm: string): "short" | "mismatch" | null {
+  if (password.length < MIN_PASSWORD_LENGTH) return "short";
+  if (password !== confirm) return "mismatch";
+  return null;
+}

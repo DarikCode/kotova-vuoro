@@ -1,3 +1,4 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { Copy, Ellipsis, Plus, Trash2, UserCog } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -90,7 +91,7 @@ export function PeoplePage() {
             return (
               <GroupRow key={m.userId}>
                 <Link to={`/people/${m.userId}`} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg text-text no-underline hover:opacity-80">
-                  <Avatar name={m.displayName} size={40} />
+                  <PersonAvatar userId={m.userId} name={m.displayName} size={40} />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-semibold">
                       {m.displayName}

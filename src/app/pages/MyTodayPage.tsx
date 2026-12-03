@@ -1,22 +1,27 @@
-import { CalendarCheck, CheckCircle2, ClipboardList, Info, MapPin, Send, Thermometer } from "lucide-react";
+import { PersonAvatar } from "@/app/PersonAvatar";
+import { CalendarCheck, Check, ChevronRight, ClipboardList, Info, MapPin, Thermometer, Timer } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
+import { MyDay, useVisitTotal } from "@/app/pages/MyDayList";
 import { SickSheet } from "@/app/pages/SickSheet";
 import { useReadySession } from "@/app/session";
 import { useAbsences, useAnswerOffer, useCheckInOut, useMyOffers, useMyVisits, type MyOffer, type MyVisit } from "@/app/visits";
 import { showToast } from "@/components/Toast";
-import { Button } from "@/components/ui/button";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Group, SectionHeader } from "@/components/ui/card";
-import { errorText, formatDuration, type MessageKey } from "@/i18n";
+import { errorText, type MessageKey } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { addDays, formatClock, formatDayLong, formatDayShort, localDate } from "@/lib/datetime";
 import { errorCode } from "@/lib/errors";
 import { minutesLeft } from "@/lib/offers";
 import { cn } from "@/lib/utils";
 
-/** The cleaner's home screen: today's published visits, then the coming days. */
+/**
+ * The cleaner's home screen. Today reads as a timeline: times on the left,
+ * a rail with each visit's state, and the visit to do now opened up with
+ * everything needed at the door. The coming days follow as lists.
+ */
 export function MyTodayPage() {
   const { t, lang } = useI18n();
   const s = useReadySession();
@@ -29,32 +34,36 @@ export function MyTodayPage() {
   const awayUntil = away.length ? away.map((a) => a.endsOn).sort().at(-1)! : null;
   const [sick, setSick] = useState(false);
   const offers = useMyOffers(company.id);
+  const total = useVisitTotal();
   const list = visits.data ?? [];
   const todays = list.filter((v) => localDate(v.startsAt, tz) === today);
   const later = list.filter((v) => localDate(v.startsAt, tz) !== today);
   const laterDays = [...new Set(later.map((v) => localDate(v.startsAt, tz)))];
-  const todayMin = todays.filter((v) => v.status === "planned").reduce((sum, v) => sum + (v.endsAt.getTime() - v.startsAt.getTime()) / 60_000, 0);
+  const planned = todays.filter((v) => v.status === "planned");
+  const done = planned.filter((v) => v.checkedOutAt).length;
+  // The visit under way, or else the first one not done yet, is the open one.
+  const focus = (planned.find((v) => v.checkedInAt && !v.checkedOutAt) ?? planned.find((v) => !v.checkedOutAt))?.id ?? null;
+  const date = formatDayLong(today, lang);
 
   return (
-    <div className="flex flex-col gap-5">
-      <header className="flex items-end gap-3 px-1">
+    <div className="flex flex-col gap-6">
+      <header className="flex items-start gap-3 px-1">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-muted first-letter:uppercase">{formatDayLong(today, lang)}</div>
-          <h1 className="m-0 mt-0.5 text-[34px] leading-[1.1] font-bold tracking-[-0.025em]">{t("my.title")}</h1>
-          {todays.length ? (
-            <div className="mt-1 text-[15px] text-muted tabular">
-              {t("my.dayTotal", { count: todays.filter((v) => v.status === "planned").length, time: formatDuration(todayMin) })}
-            </div>
-          ) : null}
+          <h1 className="m-0 text-[34px] leading-[1.1] font-bold tracking-[-0.025em]">{t("my.title")}</h1>
+          <p className="m-0 mt-1 text-[15px] text-muted tabular">
+            <span className="whitespace-nowrap">{date.charAt(0).toUpperCase() + date.slice(1)}</span>
+            {planned.length ? <span className="whitespace-nowrap">{` · ${total(planned)}`}</span> : null}
+            {done ? <span className="whitespace-nowrap">{` · ${t("my.doneCount", { count: done })}`}</span> : null}
+          </p>
         </div>
-        <Link to="/my/profile" className="rounded-full">
-          <Avatar name={s.profile.displayName} size={40} />
+        <Link to="/my/profile" className="mt-1 rounded-full">
+          <PersonAvatar userId={s.profile.id} name={s.profile.displayName} size={36} />
           <span className="sr-only">{`${t("profile.title")}: ${s.profile.displayName}`}</span>
         </Link>
       </header>
 
       {offers.data?.length ? (
-        <section aria-labelledby="my-offers-h" className="flex flex-col gap-2">
+        <section aria-labelledby="my-offers-h" className="flex flex-col gap-1.5">
           <SectionHeader id="my-offers-h">{t("my.offers")}</SectionHeader>
           <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {offers.data.map((o) => (
@@ -67,7 +76,7 @@ export function MyTodayPage() {
       ) : null}
 
       {awayUntil ? (
-        <div role="status" className="flex items-start gap-3 rounded-[20px] bg-warning-soft px-4 py-3.5">
+        <div role="status" className="flex items-start gap-3 rounded-2xl bg-warning-soft px-4 py-3.5">
           <Thermometer className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden="true" />
           <div>
             <div className="font-semibold text-warning">{t("my.awayBanner", { to: formatDayShort(awayUntil, lang) })}</div>
@@ -79,68 +88,55 @@ export function MyTodayPage() {
       {visits.isPending ? <p className="px-1 text-muted">{t("common.loading")}</p> : null}
 
       {visits.data && list.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-[20px] bg-bg px-6 py-10 text-center shadow-group">
-          <span className="grid size-14 place-items-center rounded-full bg-accent-soft">
-            <CalendarCheck className="size-7 text-accent" aria-hidden="true" />
-          </span>
+        <Group className="flex flex-col items-start gap-2 px-4 py-5">
+          <CalendarCheck className="size-6 text-accent" aria-hidden="true" />
           <div className="text-[17px] font-semibold">{t("my.emptyTitle")}</div>
-          <p className="m-0 max-w-[280px] text-[15px] text-muted">{t("my.emptyBody")}</p>
-        </div>
+          <p className="m-0 text-[15px] text-muted">{t("my.emptyBody")}</p>
+        </Group>
       ) : null}
 
       {visits.data && list.length > 0 ? (
-        <>
-          {todays.length === 0 ? (
-            <div className="rounded-[20px] bg-bg px-4 py-4 text-[15px] text-muted shadow-group">{t("my.noneToday")}</div>
-          ) : (
-            <ul className="m-0 flex list-none flex-col gap-3 p-0">
-              {todays.map((v) => (
-                <li key={v.id}>
-                  <TodayCard visit={v} timeZone={tz} companyId={company.id} />
-                </li>
-              ))}
-            </ul>
-          )}
+        todays.length === 0 ? (
+          <Group className="px-4 py-3.5 text-[15px] text-muted">{t("my.noneToday")}</Group>
+        ) : (
+          <ol aria-label={t("my.title")} className="m-0 list-none p-0">
+            {todays.map((v, i) => (
+              <TimelineItem key={v.id} visit={v} timeZone={tz} companyId={company.id} open={v.id === focus} first={i === 0} last={i === todays.length - 1} />
+            ))}
+          </ol>
+        )
+      ) : null}
 
-          {laterDays.length ? (
-            <section aria-labelledby="my-later-h" className="flex flex-col gap-3">
-              <SectionHeader id="my-later-h">{t("my.upcoming")}</SectionHeader>
-              {laterDays.map((day) => (
-                <div key={day} className="flex flex-col gap-1.5">
-                  <h3 className="m-0 px-1 text-[15px] font-semibold first-letter:uppercase">{formatDayLong(day, lang)}</h3>
-                  <Group>
-                    <ul className="m-0 list-none p-0">
-                      {later
-                        .filter((v) => localDate(v.startsAt, tz) === day)
-                        .map((v) => (
-                          <li
-                            key={v.id}
-                            className="relative flex min-h-14 items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft"
-                          >
-                            <span className={cn("w-12 shrink-0 font-semibold tabular", v.status === "cancelled" && "text-muted line-through")}>
-                              {formatClock(v.startsAt, tz)}
-                            </span>
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate font-medium">{v.customerName}</span>
-                              <span className="block truncate text-[13px] text-muted">{v.address}</span>
-                            </span>
-                            {v.status === "cancelled" ? <Chip>{t("my.cancelled")}</Chip> : null}
-                          </li>
-                        ))}
-                    </ul>
-                  </Group>
-                </div>
-              ))}
-            </section>
-          ) : null}
-        </>
+      {laterDays.length ? (
+        <section aria-labelledby="my-later-h" className="flex flex-col gap-4">
+          <h2 id="my-later-h" className="m-0 px-1 text-[20px] font-bold tracking-[-0.015em]">
+            {t("my.upcoming")}
+          </h2>
+          {laterDays.map((day) => (
+            <MyDay
+              key={day}
+              day={day}
+              today={today}
+              timeZone={tz}
+              headingId={`my-later-${day}`}
+              visits={later.filter((v) => localDate(v.startsAt, tz) === day)}
+            />
+          ))}
+        </section>
       ) : null}
 
       {!awayUntil && absences.data ? (
-        <Button variant="destructive-tinted" size="lg" className="w-full" onClick={() => setSick(true)}>
-          <Thermometer aria-hidden="true" />
-          {t("my.reportSick")}
-        </Button>
+        <Group>
+          <button
+            type="button"
+            onClick={() => setSick(true)}
+            className="flex min-h-[52px] w-full items-center gap-3 px-4 text-left text-[15px] font-medium text-danger transition-colors hover:bg-fill focus-visible:bg-fill focus-visible:outline-none"
+          >
+            <Thermometer className="size-5 shrink-0" aria-hidden="true" />
+            <span className="flex-1">{t("my.reportSick")}</span>
+            <ChevronRight className="size-4 text-faint" aria-hidden="true" />
+          </button>
+        </Group>
       ) : null}
       {sick ? <SickSheet onClose={() => setSick(false)} /> : null}
     </div>
@@ -166,19 +162,16 @@ function OfferCard({ offer: o, timeZone, companyId }: { offer: MyOffer; timeZone
       .then((result) => showToast(t(ANSWER_TEXT[result]!), result === "accepted" || result === "declined" ? "info" : "error"))
       .catch((e: unknown) => showToast(errorText(t, errorCode(e)), "error"));
   return (
-    <article className="flex flex-col gap-3 rounded-[20px] bg-bg p-4 shadow-group ring-[1.5px] ring-accent/30 ring-inset">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-semibold text-muted first-letter:uppercase">{formatDayLong(localDate(o.startsAt, timeZone), lang)}</div>
-          <div className="text-[22px] leading-tight font-bold tracking-[-0.02em] tabular">
-            {formatClock(o.startsAt, timeZone)}–{formatClock(o.endsAt, timeZone)}
-          </div>
-          <h3 className="m-0 mt-1 text-[17px] font-semibold">{o.customerName}</h3>
-          <div className="text-[15px] text-muted">{[o.address, o.areaName].filter(Boolean).join(" · ")}</div>
+    <article className="flex flex-col gap-3 rounded-2xl bg-bg bg-(image:--panel-sheen) p-4 shadow-[0_0_0_1px_var(--color-accent-soft-2),0_1px_2px_rgb(0_0_0/0.4)]">
+      <div>
+        <div className="text-[13px] font-semibold text-muted first-letter:uppercase">
+          {formatDayLong(localDate(o.startsAt, timeZone), lang)} · {formatClock(o.startsAt, timeZone)}–{formatClock(o.endsAt, timeZone)}
         </div>
+        <h3 className="m-0 mt-1 text-[17px] font-semibold">{o.customerName}</h3>
+        <div className="text-[15px] text-muted">{[o.address, o.areaName].filter(Boolean).join(" · ")}</div>
       </div>
-      <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent">
-        <Send className="size-3.5" aria-hidden="true" />
+      <div className="flex items-center gap-1.5 text-[13px] font-medium text-accent tabular">
+        <Timer className="size-4" aria-hidden="true" />
         {t("my.offerAnswerIn", { min: minutesLeft(o.expiresAt, new Date()) })}
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -193,70 +186,134 @@ function OfferCard({ offer: o, timeZone, companyId }: { offer: MyOffer; timeZone
   );
 }
 
-function TodayCard({ visit: v, timeZone, companyId }: { visit: MyVisit; timeZone: string; companyId: string }) {
+/**
+ * One visit on today's timeline. The open one shows the full address,
+ * the tasks, the notes and the big button; the others are one line each,
+ * with a smaller button so any visit can still be started.
+ */
+function TimelineItem({
+  visit: v,
+  timeZone,
+  companyId,
+  open,
+  first,
+  last,
+}: {
+  visit: MyVisit;
+  timeZone: string;
+  companyId: string;
+  open: boolean;
+  first: boolean;
+  last: boolean;
+}) {
   const { t } = useI18n();
   const cancelled = v.status === "cancelled";
   const check = useCheckInOut(companyId);
   const run = (out: boolean) =>
     check.mutate({ visitId: v.id, out }, { onError: (e) => showToast(errorText(t, errorCode(e)), "error") });
+  const state = cancelled ? "cancelled" : v.checkedOutAt ? "done" : v.checkedInAt ? "now" : "todo";
+  // The time column is drawn for the eye; screen readers hear the range inside the card.
+  const range = `${formatClock(v.startsAt, timeZone)}–${formatClock(v.endsAt, timeZone)}`;
+
+  const action = cancelled || v.checkedOutAt ? null : v.checkedInAt ? (
+    <Button size={open ? "lg" : "md"} variant={open ? "filled" : "tinted"} className={open ? "w-full" : undefined} disabled={check.isPending} onClick={() => run(true)}>
+      {t("my.checkOut")}
+    </Button>
+  ) : (
+    <Button size={open ? "lg" : "md"} variant={open ? "filled" : "tinted"} className={open ? "w-full" : undefined} disabled={check.isPending} onClick={() => run(false)}>
+      {t("my.checkIn")}
+    </Button>
+  );
+
+  const status =
+    state === "done" ? (
+      <p className="m-0 flex items-center gap-1.5 text-[14px] font-medium text-success">
+        <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+        <span>{t("my.doneAt", { time: formatClock(v.checkedOutAt!, timeZone) })}</span>
+      </p>
+    ) : state === "now" ? (
+      <p className="m-0 flex items-center gap-2 text-[14px] font-medium text-accent">
+        <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+        <span>{t("my.startedAt", { time: formatClock(v.checkedInAt!, timeZone) })}</span>
+      </p>
+    ) : null;
+
   return (
-    <article className="flex flex-col gap-3 rounded-[20px] bg-bg p-4 shadow-group">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <div className={cn("text-[22px] leading-tight font-bold tracking-[-0.02em] tabular", cancelled && "line-through")}>
-            {formatClock(v.startsAt, timeZone)}–{formatClock(v.endsAt, timeZone)}
-          </div>
-          <h2 className="m-0 mt-1 text-[17px] font-semibold">{v.customerName}</h2>
-        </div>
-        {cancelled ? <Chip>{t("my.cancelled")}</Chip> : null}
+    <li className="grid grid-cols-[46px_22px_minmax(0,1fr)] gap-x-1.5">
+      <div aria-hidden="true" className={cn("pt-3 text-right leading-tight tabular", cancelled && "text-muted line-through")}>
+        <div className="text-[15px] font-semibold">{formatClock(v.startsAt, timeZone)}</div>
+        <div className="text-[13px] text-muted">{formatClock(v.endsAt, timeZone)}</div>
       </div>
-      <div className="flex items-start gap-2 text-[15px]">
-        <MapPin className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-        <span>
-          {v.address}
-          <span className="block text-[13px] text-muted">{[[v.postalCode, v.city].filter(Boolean).join(" "), v.areaName].filter(Boolean).join(" · ")}</span>
+
+      <div aria-hidden="true" className="relative flex justify-center">
+        <span className={cn("absolute left-1/2 w-px -translate-x-1/2 bg-line", first ? "top-[22px]" : "top-0", last ? "h-[22px]" : "bottom-0", first && last && "hidden")} />
+        <span
+          className={cn(
+            "relative mt-[17px] grid size-[11px] place-items-center rounded-full",
+            state === "done" && "size-[15px] mt-[15px] bg-success-soft text-success",
+            state === "now" && "border-[3px] border-ground bg-accent outline outline-1 outline-accent",
+            state === "todo" && "border-2 border-muted bg-ground",
+            state === "cancelled" && "border-2 border-line bg-ground",
+          )}
+        >
+          {state === "done" ? <Check className="size-[10px]" strokeWidth={3.5} /> : null}
         </span>
       </div>
-      {v.checklist ? (
-        <div className="flex items-start gap-2 text-sm">
-          <ClipboardList className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-          <div>
-            <div className="font-semibold">{t("my.checklist")}</div>
-            <p className="m-0 whitespace-pre-line text-muted">{v.checklist}</p>
-          </div>
-        </div>
-      ) : null}
-      {v.siteNotes ? (
-        <div className="flex items-start gap-2 text-sm">
-          <Info className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
-          <div>
-            <div className="font-semibold">{t("my.notes")}</div>
-            <p className="m-0 whitespace-pre-line text-muted">{v.siteNotes}</p>
-          </div>
-        </div>
-      ) : null}
-      {!cancelled ? (
-        v.checkedOutAt ? (
-          <div className="flex items-center gap-2 rounded-xl bg-fill px-3.5 py-3 text-[15px] font-semibold">
-            <CheckCircle2 className="size-5 text-accent" aria-hidden="true" />
-            {t("my.doneAt", { time: formatClock(v.checkedOutAt, timeZone) })}
-          </div>
-        ) : v.checkedInAt ? (
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center gap-2 text-[15px] font-medium">
-              <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
-              {t("my.startedAt", { time: formatClock(v.checkedInAt, timeZone) })}
+
+      <div className={cn("min-w-0", last ? "pb-0" : "pb-5")}>
+        {open ? (
+          <article className="flex flex-col gap-3.5 rounded-2xl bg-bg bg-(image:--panel-sheen) p-4 shadow-group">
+            <div>
+              <h2 className="m-0 text-[19px] leading-tight font-semibold tracking-[-0.01em]">{v.customerName}</h2>
+              <p className="sr-only">{range}</p>
+              <div className="mt-2 flex items-start gap-2 text-[15px]">
+                <MapPin className="mt-[3px] size-4 shrink-0 text-muted" aria-hidden="true" />
+                <span>
+                  {v.address}
+                  <span className="block text-[13px] text-muted">{[[v.postalCode, v.city].filter(Boolean).join(" "), v.areaName].filter(Boolean).join(" · ")}</span>
+                </span>
+              </div>
             </div>
-            <Button size="lg" className="w-full" disabled={check.isPending} onClick={() => run(true)}>
-              {t("my.checkOut")}
-            </Button>
-          </div>
+            {v.checklist || v.siteNotes ? (
+              <div className="flex flex-col gap-3 border-t border-line-soft pt-3.5">
+                {v.checklist ? (
+                  <div className="flex items-start gap-2 text-sm">
+                    <ClipboardList className="mt-0.5 size-4 shrink-0 text-muted" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">{t("my.checklist")}</div>
+                      <p className="m-0 whitespace-pre-line text-muted">{v.checklist}</p>
+                    </div>
+                  </div>
+                ) : null}
+                {v.siteNotes ? (
+                  <div className="flex items-start gap-2 text-sm">
+                    <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+                    <div>
+                      <div className="font-semibold">{t("my.notes")}</div>
+                      <p className="m-0 whitespace-pre-line text-muted">{v.siteNotes}</p>
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
+            {status}
+            {action}
+          </article>
         ) : (
-          <Button size="lg" className="w-full" disabled={check.isPending} onClick={() => run(false)}>
-            {t("my.checkIn")}
-          </Button>
-        )
-      ) : null}
-    </article>
+          <article className="flex flex-col gap-2 pt-2.5">
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <h2 className={cn("m-0 truncate text-[16px] font-semibold", state === "done" || cancelled ? "text-muted" : "text-text")}>{v.customerName}</h2>
+                <p className="sr-only">{range}</p>
+                <p className="m-0 truncate text-[13px] text-muted">{v.address}</p>
+              </div>
+              {cancelled ? <Chip>{t("my.cancelled")}</Chip> : null}
+            </div>
+            {status}
+            {action ? <div>{action}</div> : null}
+          </article>
+        )}
+      </div>
+    </li>
   );
 }
