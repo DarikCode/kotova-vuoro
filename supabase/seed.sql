@@ -239,8 +239,8 @@ where cleaner_id is not null and on_date < date_trunc('week', current_date)::dat
 -- The owner and the supervisor get their accounts here, with fixed ids so
 -- their demo photos can be found; their invitation gives them the company
 -- the first time they sign in. One shared password for every account, so
--- you can also sign in with email and password: vuoro-demo-2026. Local only
--- (the seed never runs in production).
+-- you can also sign in with email and password: vuoro-demo-2026. Used locally
+-- and on the live demo (see HOSTING.md); never seed a real production project.
 create temporary table seed_office (id uuid, email text) on commit drop;
 insert into seed_office values
   ('21000000-0000-4000-a000-000000000001', 'owner@vuorokone.example'),
