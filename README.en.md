@@ -10,7 +10,9 @@ Built for Kotova Oy's cleaning teams · Working demo, December 2026
 
 <br>
 
-<img src="docs/presentation/img/office-week.jpg" alt="The office's week board: cleaners as rows, days as columns, hours against each cleaner's weekly limit" width="72%">&nbsp;&nbsp;<img src="docs/presentation/img/phone-today.jpg" alt="The cleaner's phone app: today's visits on a timeline with a Start visit button" width="22%">
+<img src="docs/demo/sick-day.gif" alt="A sick day from start to finish: Aino reports sick on her phone, the office sees the visit without a cleaner, picks Leena by fit score, and the visit is on Leena's phone at once" width="100%">
+
+<sub>A sick day from start to finish in the real app: phone → office → the replacement's phone.</sub>
 
 </div>
 
@@ -65,9 +67,8 @@ Use two windows, for example a phone and a computer, or a normal and a private b
 
 1. **Phone, as Aino** (`aino@vuorokone.example`). **Today** shows her visits on a timeline. Tap **Report sick**, choose **Today** and tap **Report**. No reason is asked.
 2. **Computer, as the owner** (`owner@vuorokone.example`). **Today** now shows Aino as away and her visit without a cleaner. Press **Find cleaner**: colleagues are ranked by fit score (travel, familiarity, balance), and each shows the rules they pass or break.
-3. Pick the best fit (in the sample data usually Leena Mäkinen), or press **Offer** to send the visit to up to three people; the first to accept gets it.
-4. Open **Week plan** and press **Publish**. Until then, nothing changes on anyone's phone.
-5. **Phone, as Leena** (`leena@vuorokone.example`). The visit is on her **Today**. **Start visit** checks her in, **Mark as done** checks her out, and the hours show up in the office's **Hours and reports**.
+3. Pick the best fit (in the sample data usually Leena Mäkinen), or press **Offer** to send the visit to up to three people; the first to accept gets it. A choice made from **Today** reaches the phone at once; changes made on the **Week plan** go out only when you press **Publish**.
+4. **Phone, as Leena** (`leena@vuorokone.example`). The visit is on her **Today**. **Start visit** checks her in, **Mark as done** checks her out, and the hours show up in the office's **Hours and reports**.
 
 More to try as the owner: **Customers** (sites, door codes, recurring visits), **People** (roles, invitations, photos), **Outbox** (customer notices in the customer's language), **Settings** (areas, skills, travel times, the activity log). As a cleaner: **Week** and **Me** (photo, language, password).
 
