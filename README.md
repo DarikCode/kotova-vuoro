@@ -1,24 +1,70 @@
+<div align="center">
+
 # Vuorokone
 
-Scheduling and sick-day cover for Kotova Oy's cleaning teams: plan recurring visits, cover a sick cleaner's visits in minutes with rule-checked replacements, and keep cleaners' phones and the office in sync. Free to use and free to run.
+**Plans cleaning visits and covers sick days, with every work-time rule checked in the database.**
 
-- Product plan: see the "Vuorokone for Kotova Oy — Product Plan" document
-- UI design: see the "Vuorokone UI Design" canvas; the rules are in [DESIGN.md](DESIGN.md)
-- Grew out of the demo at DarikCode/kotova-vuorodemo (that repo stays as it is)
+Built for Kotova Oy's cleaning teams · Working demo, December 2026
 
-**Status:** Phase 2 in progress. Phases 0–1 are built (foundation; setup data, recurring visits, week board and publishing). Phase 2 adds the database rule gate, sick reports, the Today coverage panel, the cleaner's week view, offers (first to accept gets the visit) and check-in/out.
+[Project site](https://darikcode.github.io/kotova-vuoro/) · [Presentation (Finnish)](https://darikcode.github.io/kotova-vuoro/presentation/) · [System design](https://darikcode.github.io/kotova-vuoro/system-design/) · [PDF](https://darikcode.github.io/kotova-vuoro/presentation/vuorokone-esittely.pdf)
 
-The plan, phase by phase, with what is built and what is left: [PLAN.md](PLAN.md).
+<br>
 
-## What works now
+<img src="docs/presentation/img/office-week.jpg" alt="The office's week board: cleaners as rows, days as columns, hours against each cleaner's weekly limit" width="72%">&nbsp;&nbsp;<img src="docs/presentation/img/phone-today.jpg" alt="The cleaner's phone app: today's visits on a timeline with a Start visit button" width="22%">
 
-- **Sign in with an email link.** No passwords. Only invited addresses can create an account (enforced by an auth hook in the database).
-- **People.** Owners and admins invite people with roles (owner, admin, dispatcher, supervisor, cleaner), change roles and remove members. A company always keeps at least one owner; only owners can make owners.
-- **Company settings.** Name, time zone and default language, areas, skills, the travel-time grid between areas, and a log of recent changes.
-- **Cleaner details.** Home area, skills, weekly and daily hour limits, preferred hours, employment dates.
-- **Customers and sites.** Search, archive and restore; each site has its area, usual duration, start window, required skills, preferred and blocked cleaners, and door codes visible to planners only.
-- **Two apps in one.** Office staff get the desktop app; someone who is only a cleaner lands in the phone app.
-- **Finnish and English**, accessible (WCAG 2.1 AA, checked automatically), real dates in the company's time zone, safe across daylight-saving changes.
+</div>
+
+## What it does
+
+A cleaning company plans hundreds of recurring visits a week, and every morning someone calls in sick. Vuorokone handles both ends:
+
+- **The office plans the week.** Recurring visits are made from customer agreements every night, four weeks ahead. Cleaners are rows on one board, each with their hours against their weekly limit. Nothing reaches a phone until the week is published.
+- **The database checks the rules.** Skills, blocked cleaners, employment dates, absences, overlaps, 11 hours of daily rest and daily and weekly limits are enforced in PostgreSQL, so no screen or API call can get around them.
+- **A sick day is covered in minutes.** A cleaner reports sick on the phone (dates only, never why). The office's Today view shows the open visits at once, with colleagues ranked by a fit score (travel 50, familiarity 25, balance 25). The replacement sees the visit as soon as it is published, or the visit is offered to up to three people and the first to accept gets it.
+- **The cleaner gets a phone app made for one hand.** Today on a timeline, the week ahead, check-in and check-out, and their own profile photo.
+- **The loop closes.** Hours from check-ins, corrections with a reason, CSV files for payroll, and customer notices drafted in the customer's language.
+
+Finnish and English throughout, WCAG 2.1 AA (checked automatically), and real dates in the company's time zone, safe across daylight-saving changes.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/presentation/img/office-assign.jpg" alt="Assigning a visit: colleagues ranked by fit score with the rules each one passes"></td>
+<td width="50%"><img src="docs/presentation/img/flow2-office-today.jpg" alt="The office's Today view: a visit without a cleaner after a sick report"></td>
+</tr>
+<tr>
+<td><sub><b>Assigning a visit.</b> Colleagues ranked by fit score, with the rules each one passes or breaks.</sub></td>
+<td><sub><b>Today.</b> A sick report shows up at once as a visit without a cleaner.</sub></td>
+</tr>
+</table>
+
+## Status
+
+| | |
+| --- | --- |
+| **Works in the demo** | Company, roles, invitations and sign-in · customers, sites and recurring visits · week board, rules, fit score and publishing · sick reports, offers and check-in/out · hours, CSV reports and the customer outbox · profile photos |
+| **Next** | Push notifications with email fallback · supervisor approval inbox · the day view offline · privacy tools (record, export, erase) · Swedish and customer import · going online and staff training |
+
+The plan, phase by phase: [PLAN.md](PLAN.md). The demo runs on fictional sample data only.
+
+## Architecture
+
+<img src="docs/presentation/img/arch-demo.png" alt="Demo architecture: the browser loads the app from Vite and calls a local Supabase stack in Docker, all backed by one PostgreSQL database">
+
+The browser loads a React app and talks to Supabase through one gateway. Every rule lives in PostgreSQL: row-level security on every table, and every change goes through a security-definer function that checks the caller's role and writes the activity log. pg_cron makes the next weeks' visits at 01:15 every night. Locally, Mailpit catches every email.
+
+The [system design page](https://darikcode.github.io/kotova-vuoro/system-design/) has both architectures (the demo today and the real app online), what changes between them, and the key flows.
+
+**Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Supabase (PostgreSQL, Auth, Storage, Edge Functions, pg_cron) · Vitest · pgTAP · Playwright.
+
+```
+supabase/migrations/   the database: tables, row-level security, rule gate, nightly jobs
+supabase/functions/    the sign-in edge function
+supabase/seed.sql      the 20-person demo team, customers and a planned week
+src/app/               screens, the office and phone layouts, session and data hooks
+src/lib/               small tested helpers: fit score, roles, dates in time zones
+src/engine/            the rules engine: rest times, limits, skills, travel, ranking
+docs/                  the project site: presentation and system design
+```
 
 ## Run it locally
 
@@ -26,45 +72,36 @@ Needs Node.js 22.12+ and Docker.
 
 ```bash
 npm install
-npm run db:start      # local Supabase on ports 55321–55324 (separate from the demo's)
-cp .env.example .env.development.local   # then paste the publishable key `db:start` printed
+npm run db:start      # local Supabase on ports 55321–55324
+cp .env.example .env.development.local   # then paste the publishable key db:start printed
 npm run dev           # http://localhost:5174
 ```
 
-Sign in with one of the seeded test addresses (`supabase/seed.sql`):
+Sign in with a seeded test account (see `supabase/seed.sql` for the shared local password):
 
-| Address | Roles |
-| --- | --- |
-| owner@vuorokone.example | owner, admin, dispatcher |
-| supervisor@vuorokone.example | supervisor |
-| aino@vuorokone.example | cleaner |
+| Address | Roles | Lands in |
+| --- | --- | --- |
+| owner@vuorokone.example | owner, admin, dispatcher | office app |
+| supervisor@vuorokone.example | supervisor | office app |
+| aino@vuorokone.example | cleaner | phone app |
 
-Nothing is really emailed locally: the sign-in link lands in the test inbox at http://127.0.0.1:55324, or print it with `npm run dev:link -- owner@vuorokone.example`. Open the link in the same browser that asked for it.
+Sign-in links never leave your computer: they land in the test inbox at http://127.0.0.1:55324, or print one with `npm run dev:link -- owner@vuorokone.example`. `npm run db:reset` puts the sample data back as it was.
 
 ## Tests
 
 ```bash
 npm run typecheck
-npm run test:coverage   # unit tests (rules engine, dates, roles, texts, colour contrast); 90 % coverage floor
-npm run test:db         # database security tests (pgTAP): company isolation, roles, invitations
-npm run test:e2e        # real browsers: sign-in links, inviting, joining, permissions, accessibility
+npm run test:coverage   # 1,024 unit tests: rules engine, fit score, dates, roles, texts, colour contrast
+npm run test:db         # 256 database tests (pgTAP): company isolation, roles, rule gate, photos
+npm run test:e2e        # 23 browser flows in Chromium and Firefox, with accessibility checks
 ```
 
-CI runs all of them on every push and pull request.
-
-## How it is built
-
-React 19 · Vite · TypeScript · Tailwind CSS 4 · TanStack Query · Supabase (Postgres with row-level security, auth, later realtime) · Playwright · Vitest · pgTAP.
-
-- `supabase/migrations/` – the database. Every table has row-level security; every change goes through a function that checks the caller's role and writes the activity log.
-- `src/app/` – screens, layouts, session and data hooks.
-- `src/lib/` – small tested helpers (roles, dates in time zones, errors).
-- `src/engine/` – the demo's rules engine (rest times, weekly limits, skills, travel, ranking, offers), kept with its tests and adapted to real dates in Phase 2.
+CI runs all of them on every push and pull request. The project site deploys to GitHub Pages from `docs/` on every push to `main`.
 
 ## Free to run
 
-Everything runs on free tiers with no card on file: Supabase Free for the database and sign-in, static hosting for the app. Before going live, the hosted project needs the same `before_user_created` hook as `supabase/config.jsonc`, and a free transactional email service as custom SMTP (Supabase's built-in email sending is only meant for testing).
+Everything runs on free tiers with no card on file: Supabase Free for the database, sign-in and storage, and static hosting for the app. Before going live, the hosted project needs the same `before_user_created` hook as `supabase/config.jsonc` and a free transactional email service as custom SMTP.
 
 ## License
 
-MIT
+[MIT](LICENSE). Demo photos are from Unsplash; see [supabase/seed-avatars.CREDITS.md](supabase/seed-avatars.CREDITS.md).
