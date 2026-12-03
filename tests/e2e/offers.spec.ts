@@ -97,9 +97,11 @@ test("a visit is offered to two cleaners; one says no, the other takes it, start
   await expect(yes.getByText("Käynti on nyt sinun.")).toBeVisible();
   const visit = yes.getByRole("article").filter({ hasText: name }).filter({ has: yes.getByRole("button", { name: "Aloita käynti" }) });
   await visit.getByRole("button", { name: "Aloita käynti" }).click();
-  await expect(yes.getByText(/^Aloitettu klo \d{2}:\d{2}$/)).toBeVisible();
-  await yes.getByRole("button", { name: "Merkitse valmiiksi" }).click();
-  await expect(yes.getByText(/^Valmis klo \d{2}:\d{2}$/)).toBeVisible();
+  // Scoped to this visit: earlier runs the same day leave other finished visits.
+  const mine = yes.getByRole("article").filter({ hasText: name });
+  await expect(mine.getByText(/^Aloitettu klo \d{2}:\d{2}$/)).toBeVisible();
+  await mine.getByRole("button", { name: "Merkitse valmiiksi" }).click();
+  await expect(mine.getByText(/^Valmis klo \d{2}:\d{2}$/)).toBeVisible();
   await expectAccessible(yes);
   await yes.context().close();
 

@@ -195,7 +195,7 @@ export function TodayPage() {
                               )}
                             >
                               {v.checkedOutAt ? <Check className="size-3" aria-hidden="true" /> : null}
-                              {v.checkedInAt && !v.checkedOutAt ? <span className="size-1.5 rounded-full bg-accent" aria-hidden="true" /> : null}
+                              {v.checkedInAt && !v.checkedOutAt ? <span className="size-1.5 rounded-full bg-accent-solid" aria-hidden="true" /> : null}
                               <span className="font-semibold tabular">{formatClock(v.startsAt, company.timeZone)}</span> {v.customerName}
                               {v.checkedOutAt ? <span className="sr-only">{`, ${t("today.done")}`}</span> : v.checkedInAt ? <span className="sr-only">{`, ${t("today.inProgress")}`}</span> : null}
                             </li>
@@ -320,7 +320,7 @@ function SetupChecklist({ steps }: { steps: Step[] }) {
         {steps.map((step) => {
           const body = (
             <>
-              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", step.done ? "bg-accent text-accent-fg" : "bg-fill text-muted")}>
+              <span className={cn("grid size-8 shrink-0 place-items-center rounded-full", step.done ? "bg-accent-solid text-accent-fg" : "bg-fill text-muted")}>
                 {step.done ? <Check className="size-4" strokeWidth={2.6} aria-hidden="true" /> : <step.icon className="size-4" aria-hidden="true" />}
               </span>
               <span className="min-w-0 flex-1">

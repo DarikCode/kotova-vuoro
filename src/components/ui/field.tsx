@@ -94,7 +94,7 @@ export function CheckChip({
       <span
         className={cn(
           "inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-sm font-medium transition-colors peer-focus-visible:ring-[3px] peer-focus-visible:ring-accent/40",
-          checked ? "bg-accent text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
+          checked ? "bg-accent-solid text-accent-fg" : "bg-fill text-text hover:bg-fill-strong",
         )}
       >
         {children}
@@ -126,7 +126,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cn(
             "h-8 rounded-lg px-4 text-[13px] transition-[background-color,box-shadow]",
-            o.value === value ? "bg-bg font-semibold shadow-[0_1px_3px_rgb(11_16_51/0.12),0_0_0_0.5px_rgb(11_16_51/0.06)]" : "font-medium",
+            o.value === value ? "bg-bg font-semibold shadow-[0_1px_3px_rgb(0_0_0/0.5),inset_0_1px_0_rgb(255_255_255/0.06)]" : "font-medium",
           )}
         >
           {o.label}

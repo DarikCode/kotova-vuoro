@@ -48,7 +48,7 @@ export function ToastHost() {
           key={toast.id}
           role={toast.tone === "error" ? "alert" : "status"}
           className={cn(
-            "pointer-events-auto flex max-w-md animate-in items-center gap-3 rounded-2xl bg-text py-2.5 pr-2 pl-4 text-sm font-medium text-white shadow-float fade-in slide-in-from-bottom-2",
+            "pointer-events-auto flex max-w-md animate-in items-center gap-3 rounded-2xl bg-fill-strong py-2.5 pr-2 pl-4 text-sm font-medium text-text shadow-float fade-in slide-in-from-bottom-2",
           )}
         >
           {toast.tone === "error" ? (

@@ -244,7 +244,7 @@ function TodayCard({ visit: v, timeZone, companyId }: { visit: MyVisit; timeZone
         ) : v.checkedInAt ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center gap-2 text-[15px] font-medium">
-              <span className="size-2 rounded-full bg-accent" aria-hidden="true" />
+              <span className="size-2 rounded-full bg-accent-solid" aria-hidden="true" />
               {t("my.startedAt", { time: formatClock(v.checkedInAt, timeZone) })}
             </div>
             <Button size="lg" className="w-full" disabled={check.isPending} onClick={() => run(true)}>

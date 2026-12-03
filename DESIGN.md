@@ -1,26 +1,31 @@
 # Design System: Vuorokone
 
-Approved December 2026 in the "Vuorokone UI Design" canvas. Tokens live in `src/styles/tokens.css`; `tests/unit/tokens.test.ts` checks every text and background pair against WCAG AA.
+First approved December 2026 in the "Vuorokone UI Design" canvas; moved to the dark style later that month. Tokens live in `src/styles/tokens.css`; `tests/unit/tokens.test.ts` checks every text and background pair against WCAG AA.
 
 ## North star
 
-**Kotova navy at heart, built like a native Apple app.** One accent colour, quiet greys, white groups on a grey background divided by hairlines, large bold titles. Calm until something is wrong; then red says exactly what.
+**Dark, calm and precise, like a good finance dashboard.** A near-black ground, panels lit softly from above, one blue accent, quiet greys and hairlines. Calm until something is wrong; then red says exactly what. (December 2026: the app moved from the light Apple style to this dark style; the sign-in page set the tone.)
 
 ## Colour
+
+On dark, one blue can't be both readable text and a button carrying white text, so the accent and danger colours come in two: a light one for text and icons, a solid one for filled buttons.
 
 | Token | Value | Use |
 | --- | --- | --- |
 | navy | #000C54 | Kotova brand mark only |
-| accent | #1F3FBF | The one action colour: filled buttons, links, selection |
-| accent-soft | #EBEFFC | Tinted buttons, planned visits, selected items |
-| ground | #F2F3F7 | Grouped background |
-| bg | #FFFFFF | Content groups |
-| fill | #EEF0F4 | Gray buttons, search fields |
-| text | #0B1033 | Body text |
-| muted | #5B6175 | Secondary text, section headers |
-| danger | #D70015 | Sick, uncovered, destructive |
-| warning | #A35200 | Rule exceptions |
-| success | #1A7F37 | Small "covered" marks only |
+| accent | #9DB0FF | Links, selected items, accent text and icons |
+| accent-solid | #3A57E8 | Filled buttons and filled marks, with white text |
+| accent-soft | #1C2240 | Tinted buttons, planned visits, selected items |
+| ground | #0C0D10 | Page background |
+| sidebar | #08090B | The icon rail, the phone tab bar |
+| bg | #17181D | Panels (with a faint light-from-above sheen) |
+| fill | #23242B | Gray buttons, pills, search fields |
+| fill-strong | #2C2D35 | Segmented track, selected rail item, toasts |
+| text | #F2F3F6 | Body text |
+| muted | #A1A4AF | Secondary text, section headers, rail labels |
+| danger / danger-solid | #FF8F96 / #D4293A | Sick, uncovered, destructive (text / filled) |
+| warning | #F5B14C | Rule exceptions |
+| success | #4CC987 | Small "covered" marks only |
 
 Rules:
 - **One filled button per area.** Everything else is tinted, gray or plain.
@@ -33,7 +38,7 @@ Inter only, used like Apple's San Francisco.
 
 | Style | Size / weight | Use |
 | --- | --- | --- |
-| Large title | 34 / bold, −0.025em | Page titles |
+| Large title | 28 / semibold, −0.02em | Page titles |
 | Title | 22 / bold | Dialog titles, profile name |
 | Headline | 17 / semibold | Group and card titles |
 | Body | 16 phone, 14–15 desktop | Text |
@@ -43,7 +48,7 @@ Times, durations and counts always use tabular numbers.
 
 ## Shape and depth
 
-- Groups: 16 px radius, hairline ring (`shadow-group`), no heavy shadows.
+- Panels: 16 px radius, hairline ring (`shadow-group`), lit from above (`--panel-sheen`), no heavy shadows.
 - Buttons and chips: fully rounded (capsules). Desktop buttons 40 px, phone buttons 50 px, touch targets at least 44 px.
 - Only floating things get a real shadow (`shadow-float`): dialogs, menus, the coverage panel, toasts.
 
@@ -57,13 +62,13 @@ Times, durations and counts always use tabular numbers.
 
 ## Layouts
 
-- **Office (desktop):** Mac-style sidebar on `sidebar` (#F7F8FB) with the selected item in accent-soft-2; content up to 1200 px. On narrow screens the menu becomes a scrolling row on top.
-- **Phone (cleaners):** single column up to 480 px, large title, frosted tab bar at the bottom (Today, Week, Me).
-- **Sign-in page (the one dark screen):** a dark backdrop (#0B0D14) with three blurred colour glows (violet, magenta, teal) behind one frosted card up to 400 px. White text at 85–100 %, hints at 65 %, errors in #FFB3B3; fields are white at 6 % with a white 15 % border; the main button is the accent blue, the other ways to sign in are outline pills. Everything after sign-in stays light.
+- **Office (desktop):** a 100 px icon rail on `sidebar` with a small label under each icon (the selected one in a `fill-strong` circle, label white and semibold), and a slim top bar with pills for language and company and the profile avatar. Content up to 1280 px. On narrow screens the rail becomes a scrolling row on top.
+- **Phone (cleaners):** single column up to 480 px, large title, dark frosted tab bar at the bottom (Today, Week, Me).
+- **Sign-in page:** a dark backdrop (#0B0D14) with three blurred colour glows (violet, magenta, teal) behind one frosted card up to 400 px. White text at 85–100 %, hints at 65 %, errors in #FFB3B3; fields are white at 6 % with a white 15 % border; the main button is the accent blue, the other ways to sign in are outline pills.
 
 ## Don't
 
-- No gradients on surfaces, no glass for decoration, no emoji as icons. (The sign-in page is the one exception, above.)
+- No gradients on surfaces beyond the faint panel sheen, no glass for decoration (the sign-in page is the one exception), no emoji as icons.
 - No coloured bar down one side of a card.
 - No Kotova logo, photographs or Kotova text without Kotova's written permission.
-- No text below 4.5:1 contrast; `faint` (#8A90A2) is for placeholders and chevrons only.
+- No text below 4.5:1 contrast; `faint` (#6E717D) is for placeholders and chevrons only.

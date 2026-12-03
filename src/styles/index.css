@@ -9,6 +9,7 @@
 
   --color-navy: var(--navy);
   --color-accent: var(--accent);
+  --color-accent-solid: var(--accent-solid);
   --color-accent-hover: var(--accent-hover);
   --color-accent-fg: var(--accent-fg);
   --color-accent-soft: var(--accent-soft);
@@ -24,6 +25,7 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-danger: var(--danger);
+  --color-danger-solid: var(--danger-solid);
   --color-danger-soft: var(--danger-soft);
   --color-danger-line: var(--danger-line);
   --color-warning: var(--warning);
@@ -34,7 +36,7 @@
   /* shadcn / Animate UI semantic names mapped onto the tokens */
   --color-background: var(--bg);
   --color-foreground: var(--text);
-  --color-primary: var(--accent);
+  --color-primary: var(--accent-solid);
   --color-primary-foreground: var(--accent-fg);
   --color-secondary: var(--fill);
   --color-secondary-foreground: var(--text);
@@ -57,7 +59,7 @@
   }
   html {
     -webkit-text-size-adjust: 100%;
-    scrollbar-color: #c8cdd9 transparent;
+    scrollbar-color: #3a3b44 transparent;
   }
   body {
     margin: 0;
@@ -79,7 +81,7 @@
     outline-offset: 2px;
   }
   ::selection {
-    background: #d4ddfb;
+    background: #2e3a7a;
     color: inherit;
   }
   ::placeholder {

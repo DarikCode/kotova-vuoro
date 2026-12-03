@@ -11,7 +11,7 @@ const TABS: { to: string; icon: LucideIcon; label: MessageKey; end?: boolean }[]
   { to: "/my/profile", icon: UserRound, label: "nav.myProfile" },
 ];
 
-/** The cleaner's phone app: one column, large titles and a frosted tab bar at the bottom. */
+/** The cleaner's phone app: one column, large titles and a dark frosted tab bar at the bottom. */
 export function PhoneLayout() {
   const { t } = useI18n();
   return (
@@ -21,7 +21,7 @@ export function PhoneLayout() {
       </main>
       <nav
         aria-label={t("nav.app")}
-        className="fixed inset-x-0 bottom-0 z-40 border-t-[0.5px] border-[rgb(11_16_51/0.16)] bg-[rgb(249_249_251/0.88)] pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur-xl backdrop-saturate-[1.8]"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-sidebar/85 pb-[max(env(safe-area-inset-bottom),0.75rem)] backdrop-blur-xl backdrop-saturate-[1.4]"
       >
         <ul className="mx-auto m-0 grid max-w-[480px] list-none grid-cols-3 p-0 pt-1.5">
           {TABS.map(({ to, icon: Icon, label, end }) => (
@@ -32,7 +32,7 @@ export function PhoneLayout() {
                 className={({ isActive }) =>
                   cn(
                     "flex min-h-12 flex-col items-center justify-center gap-0.5 text-[11px] no-underline",
-                    isActive ? "font-semibold text-accent" : "font-medium text-muted",
+                    isActive ? "font-semibold text-text" : "font-medium text-muted",
                   )
                 }
               >
