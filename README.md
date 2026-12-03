@@ -6,7 +6,7 @@
 
 Built for Kotova Oy's cleaning teams · Working demo, December 2026
 
-[Project site](https://vuorokone.pages.dev/) · [Presentation (Finnish)](https://vuorokone.pages.dev/presentation/) · [System design](https://vuorokone.pages.dev/system-design/) · [PDF](https://vuorokone.pages.dev/presentation/vuorokone-esittely.pdf)
+**[Open the live app](https://vuorokone-app.pages.dev)** · [Project site](https://vuorokone.pages.dev/) · [Presentation (Finnish)](https://vuorokone.pages.dev/presentation/) · [System design](https://vuorokone.pages.dev/system-design/) · [PDF](https://vuorokone.pages.dev/presentation/vuorokone-esittely.pdf)
 
 <br>
 
@@ -65,6 +65,19 @@ src/lib/               small tested helpers: fit score, roles, dates in time zon
 src/engine/            the rules engine: rest times, limits, skills, travel, ranking
 docs/                  the project site: presentation and system design
 ```
+
+## Live demo
+
+The app runs at **https://vuorokone-app.pages.dev** on fictional sample data: the front end on Cloudflare Pages, the database, sign-in, photos and the sign-in function on the hosted Supabase project. Sign in with one of the test accounts below and the shared password from `supabase/seed.sql`.
+
+To publish a new version of the app, and to move new migrations to the hosted database:
+
+```bash
+npm run build && npx wrangler pages deploy dist --project-name vuorokone-app --branch main
+npx supabase@3.4.0 db push --remote
+```
+
+`.env.production` holds the hosted project's address and publishable key, both public by design.
 
 ## Run it locally
 

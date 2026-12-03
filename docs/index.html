@@ -41,6 +41,12 @@ header.top nav a:hover{color:var(--text);background:var(--panel)}
 h1{font-size:clamp(40px,6.4vw,76px);line-height:1.02;letter-spacing:-.035em;font-weight:800;margin:0;max-width:17ch;text-wrap:balance}
 .lede{font-size:clamp(18px,1.6vw,21px);line-height:1.55;color:var(--muted);max-width:60ch;margin:28px 0 0}
 
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin:36px 0 0}
+.btn{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 22px;border-radius:12px;background:var(--accent-solid);color:#fff;font-weight:600;font-size:16px;text-decoration:none;transition:background .15s ease}
+.btn::after{content:"→"}
+.btn:hover{background:#4a66f0}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.cta span{font-size:14px;color:var(--faint)}
 .works{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;padding-bottom:clamp(56px,8vw,96px)}
 @media(max-width:860px){.works{grid-template-columns:1fr}}
 .work{position:relative;display:flex;flex-direction:column;background:var(--panel);border-radius:20px;box-shadow:0 0 0 1px var(--line);text-decoration:none;overflow:hidden;transition:box-shadow .2s ease,transform .2s ease}
@@ -95,6 +101,7 @@ footer{border-top:1px solid var(--line-soft);padding-block:28px 40px;font-size:1
   <p class="eyebrow"><i aria-hidden="true"></i>Working demo · December 2026</p>
   <h1>Cleaning visits planned, sick days covered.</h1>
   <p class="lede">Vuorokone is a planning app for Kotova Oy, a home-cleaning company. The office plans the week, the database checks every work-time rule, and when a cleaner calls in sick their visits go to the best-placed colleague within minutes.</p>
+  <p class="cta"><a class="btn" href="https://vuorokone-app.pages.dev">Open the live app</a><span>Sample data · test accounts are on the last slide</span></p>
 </section>
 
 <div class="works">
