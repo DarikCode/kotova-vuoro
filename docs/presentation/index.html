@@ -7,7 +7,7 @@
 <meta name="description" content="Vuorokone: siivouskäyntien suunnittelu ja sairaspäivien paikkaus. Demoversion esittely, 16 diaa.">
 <meta property="og:title" content="Vuorokone – demoversion esittely">
 <meta property="og:description" content="Siivouskäyntien suunnittelu ja sairaspäivien paikkaus. Demoversion esittely.">
-<meta property="og:image" content="https://darikcode.github.io/kotova-vuoro/presentation/cover.jpg">
+<meta property="og:image" content="https://vuorokone.pages.dev/presentation/cover.jpg">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0c0d10">
@@ -433,7 +433,7 @@ body.idle .back:not(:focus){opacity:0;pointer-events:none}
     document.title = `${TITLES[cur]} · Vuorokone`;
     if (push) history.replaceState(null, '', `#${cur + 1}`);
     // warm the next slide's pictures
-    slides[cur + 1]?.querySelectorAll('img[loading="lazy"]').forEach((im) => (im.loading = 'eager'));
+    [slides[cur], slides[cur + 1]].forEach((s) => s?.querySelectorAll('img[loading="lazy"]').forEach((im) => (im.loading = 'eager')));
   }
 
   // overview

@@ -6,7 +6,7 @@
 
 Built for Kotova Oy's cleaning teams · Working demo, December 2026
 
-[Project site](https://darikcode.github.io/kotova-vuoro/) · [Presentation (Finnish)](https://darikcode.github.io/kotova-vuoro/presentation/) · [System design](https://darikcode.github.io/kotova-vuoro/system-design/) · [PDF](https://darikcode.github.io/kotova-vuoro/presentation/vuorokone-esittely.pdf)
+[Project site](https://vuorokone.pages.dev/) · [Presentation (Finnish)](https://vuorokone.pages.dev/presentation/) · [System design](https://vuorokone.pages.dev/system-design/) · [PDF](https://vuorokone.pages.dev/presentation/vuorokone-esittely.pdf)
 
 <br>
 
@@ -52,7 +52,7 @@ The plan, phase by phase: [PLAN.md](PLAN.md). The demo runs on fictional sample 
 
 The browser loads a React app and talks to Supabase through one gateway. Every rule lives in PostgreSQL: row-level security on every table, and every change goes through a security-definer function that checks the caller's role and writes the activity log. pg_cron makes the next weeks' visits at 01:15 every night. Locally, Mailpit catches every email.
 
-The [system design page](https://darikcode.github.io/kotova-vuoro/system-design/) has both architectures (the demo today and the real app online), what changes between them, and the key flows.
+The [system design page](https://vuorokone.pages.dev/system-design/) has both architectures (the demo today and the real app online), what changes between them, and the key flows.
 
 **Stack:** React 19 · TypeScript · Vite · Tailwind CSS 4 · TanStack Query · Supabase (PostgreSQL, Auth, Storage, Edge Functions, pg_cron) · Vitest · pgTAP · Playwright.
 
@@ -96,7 +96,15 @@ npm run test:db         # 256 database tests (pgTAP): company isolation, roles, 
 npm run test:e2e        # 23 browser flows in Chromium and Firefox, with accessibility checks
 ```
 
-CI runs all of them on every push and pull request. The project site deploys to GitHub Pages from `docs/` on every push to `main`.
+CI runs all of them on every push and pull request.
+
+## Project site
+
+The site in `docs/` is hosted on Cloudflare Pages at https://vuorokone.pages.dev. To publish a new version:
+
+```bash
+npx wrangler pages deploy docs --project-name vuorokone --branch main
+```
 
 ## Free to run
 
