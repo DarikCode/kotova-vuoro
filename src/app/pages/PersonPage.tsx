@@ -1,3 +1,4 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { ChevronLeft } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useParams } from "react-router";
@@ -5,7 +6,6 @@ import { useMembers } from "@/app/data";
 import { useReadySession } from "@/app/session";
 import { DEFAULT_WORKER, useAreas, useSaveWorkerProfile, useSkills, useWorkerProfile, type WorkerProfile } from "@/app/setupData";
 import { showToast } from "@/components/Toast";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { SectionHeader } from "@/components/ui/card";
@@ -105,7 +105,7 @@ export function PersonPage() {
     <div className="flex max-w-[720px] flex-col gap-6">
       <BackLink />
       <header className="flex items-center gap-4">
-        <Avatar name={member.displayName} size={64} />
+        <PersonAvatar userId={member.userId} name={member.displayName} size={64} />
         <div className="min-w-0">
           <h1 className="m-0 truncate text-[28px] leading-tight font-bold tracking-[-0.025em]">{member.displayName}</h1>
           <div className="truncate text-[15px] text-muted">{member.email}</div>

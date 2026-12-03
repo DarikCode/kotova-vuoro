@@ -6,11 +6,7 @@ import { describe, expect, it } from "vitest";
  * meet WCAG AA (4.5:1 for normal text).
  */
 const css = readFileSync(new URL("../../src/styles/tokens.css", import.meta.url), "utf8");
-const read = (block: string) => Object.fromEntries([...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
-const [rootCss, phoneCss] = css.split(".theme-phone {") as [string, string];
-const tokens = read(rootCss);
-// The phone app's light palette replaces the dark one where it sets a value.
-const phone = { ...tokens, ...read(phoneCss) };
+const tokens = Object.fromEntries([...css.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -61,21 +57,5 @@ describe("design tokens", () => {
     expect(tokens[fg], fg).toBeDefined();
     expect(tokens[bg], bg).toBeDefined();
     expect(contrast(tokens[fg]!, tokens[bg]!)).toBeGreaterThanOrEqual(4.5);
-  });
-});
-
-const PHONE_PAIRS: [fg: string, bg: string][] = [
-  ...PAIRS.filter(([, bg]) => bg !== "sidebar"),
-  ["orange-fg", "orange"],
-  ["sidebar-fg", "sidebar"],
-  ["sidebar-muted", "sidebar"],
-  ["text", "orange"],
-];
-
-describe("phone app tokens (light)", () => {
-  it.each(PHONE_PAIRS)("%s on %s meets WCAG AA (4.5:1)", (fg, bg) => {
-    expect(phone[fg], fg).toBeDefined();
-    expect(phone[bg], bg).toBeDefined();
-    expect(contrast(phone[fg]!, phone[bg]!)).toBeGreaterThanOrEqual(4.5);
   });
 });

@@ -1,8 +1,8 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { BarChart3, Building2, CalendarDays, Check, ChevronDown, Clock, Inbox, Settings, Users } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { switchCompany, useReadySession } from "@/app/session";
-import { Avatar } from "@/components/ui/avatar";
 import type { MessageKey } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { initials } from "@/lib/people";
@@ -124,7 +124,7 @@ export function OfficeLayout() {
               className={({ isActive }) => cn("rounded-full", isActive && "ring-2 ring-accent ring-offset-2 ring-offset-ground")}
             >
               <span className="sr-only">{`${t("profile.title")}: ${s.profile.displayName}`}</span>
-              <Avatar name={s.profile.displayName} size={34} />
+              <PersonAvatar userId={s.profile.id} name={s.profile.displayName} size={34} />
             </NavLink>
           </div>
         </header>

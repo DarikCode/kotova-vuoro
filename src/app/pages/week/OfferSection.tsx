@@ -1,8 +1,8 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { Send } from "lucide-react";
 import { useState } from "react";
 import { useSendOffers, useWithdrawOffers, type Offer } from "@/app/visits";
 import { showToast } from "@/components/Toast";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Group, SectionHeader } from "@/components/ui/card";
@@ -71,7 +71,7 @@ export function OfferSection({
                   key={o.id}
                   className="relative flex items-center gap-3 px-4 py-2.5 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft"
                 >
-                  <Avatar name={name} size={28} />
+                  <PersonAvatar userId={o.cleanerId} name={name} size={28} />
                   <span className="min-w-0 flex-1 truncate text-[15px]">{name}</span>
                   <Chip tone={status === "open" || status === "accepted" ? "accent" : "neutral"}>
                     {status === "open" ? t("offer.statusOpen", { min: minutesLeft(o.expiresAt, now) }) : t(STATUS_KEY[status])}

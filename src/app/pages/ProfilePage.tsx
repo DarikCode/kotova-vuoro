@@ -1,11 +1,12 @@
-import { LogOut } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { PersonAvatar } from "@/app/PersonAvatar";
+import { Camera, LogOut } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useUpdateProfile } from "@/app/data";
+import { useRemovePhoto, useSetPhoto, useTeamPhotos } from "@/app/photos";
 import { PasswordForm } from "@/app/pages/PasswordForm";
 import { SignInMethods } from "@/app/pages/SignInMethods";
 import { signOut, switchCompany, useReadySession } from "@/app/session";
 import { showToast } from "@/components/Toast";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Group, GroupRow, LargeTitle, SectionHeader } from "@/components/ui/card";
@@ -14,6 +15,7 @@ import { errorText, type Lang } from "@/i18n";
 import { useI18n } from "@/i18n/useI18n";
 import { errorCode } from "@/lib/errors";
 import { MIN_PASSWORD_LENGTH } from "@/lib/people";
+import { isPicture } from "@/lib/photo";
 
 export function ProfilePage() {
   const { t, lang, setLang } = useI18n();
@@ -41,12 +43,14 @@ export function ProfilePage() {
       <LargeTitle title={t("profile.title")} />
 
       <div className="flex items-center gap-4 px-1">
-        <Avatar name={s.profile.displayName} size={64} />
+        <PersonAvatar userId={s.profile.id} name={s.profile.displayName} size={72} />
         <div className="min-w-0">
           <div className="truncate text-[22px] font-bold tracking-[-0.02em]">{s.profile.displayName}</div>
           <div className="truncate text-[15px] text-muted">{s.profile.email}</div>
         </div>
       </div>
+
+      <PhotoControls userId={s.profile.id} companyId={s.current.company.id} />
 
       <form onSubmit={save} className="flex flex-col gap-3">
         <Field label={t("profile.name")} error={error}>
@@ -110,6 +114,69 @@ export function ProfilePage() {
         <LogOut aria-hidden="true" />
         {t("auth.signOut")}
       </Button>
+    </div>
+  );
+}
+
+/** Add, change or remove your own photo. */
+function PhotoControls({ userId, companyId }: { userId: string; companyId: string }) {
+  const { t } = useI18n();
+  const photos = useTeamPhotos(companyId);
+  const has = photos.data?.has(userId) ?? false;
+  const setPhoto = useSetPhoto(userId, companyId);
+  const removePhoto = useRemovePhoto(userId, companyId);
+  const input = useRef<HTMLInputElement>(null);
+  const [error, setError] = useState<string | null>(null);
+  const busy = setPhoto.isPending || removePhoto.isPending;
+
+  function chosen(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    const check = isPicture(file);
+    if (check !== "ok") {
+      setError(t(check === "tooBig" ? "profile.photoTooBig" : "profile.photoNotPicture"));
+      return;
+    }
+    setError(null);
+    setPhoto.mutate(file, {
+      onSuccess: () => showToast(t("profile.photoSaved")),
+      onError: () => setError(t("profile.photoFailed")),
+    });
+  }
+
+  return (
+    <div className="-mt-2 flex flex-col gap-2 px-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <input ref={input} type="file" accept="image/*" className="sr-only" tabIndex={-1} aria-hidden="true" onChange={chosen} />
+        <Button variant="tinted" size="sm" disabled={busy} onClick={() => input.current?.click()}>
+          <Camera aria-hidden="true" />
+          {setPhoto.isPending ? t("profile.photoSaving") : t(has ? "profile.changePhoto" : "profile.addPhoto")}
+        </Button>
+        {has ? (
+          <Button
+            variant="plain"
+            size="sm"
+            className="text-muted hover:text-text"
+            disabled={busy}
+            onClick={() =>
+              removePhoto.mutate(undefined, {
+                onSuccess: () => showToast(t("profile.photoRemoved")),
+                onError: () => setError(t("profile.photoFailed")),
+              })
+            }
+          >
+            {t("profile.removePhoto")}
+          </Button>
+        ) : null}
+      </div>
+      {error ? (
+        <p role="alert" className="m-0 text-[13px] text-danger">
+          {error}
+        </p>
+      ) : (
+        <p className="m-0 text-[13px] text-muted">{t("profile.photoHint")}</p>
+      )}
     </div>
   );
 }

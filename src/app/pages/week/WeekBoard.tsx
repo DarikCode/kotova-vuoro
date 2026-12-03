@@ -1,6 +1,6 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { AlertTriangle } from "lucide-react";
 import type { Visit } from "@/app/visits";
-import { Avatar } from "@/components/ui/avatar";
 import { useI18n } from "@/i18n/useI18n";
 import { currentProblems, isAway, type PlanContext } from "@/lib/assign";
 import { addDays, formatClock, weekdayName } from "@/lib/datetime";
@@ -77,7 +77,7 @@ export function WeekBoard({
                 <th scope="row" className="sticky left-0 z-10 bg-bg px-4 py-2.5 align-top font-normal">
                   {row.cleanerId ? (
                     <div className="flex items-center gap-2.5">
-                      <Avatar name={row.name} size={30} />
+                      <PersonAvatar userId={row.cleanerId} name={row.name} size={30} />
                       <div className="min-w-0">
                         <div className="truncate text-sm font-semibold">{row.name}</div>
                         {row.weeklyMaxMin !== null ? (

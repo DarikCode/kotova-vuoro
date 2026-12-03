@@ -1,3 +1,4 @@
+import { PersonAvatar } from "@/app/PersonAvatar";
 import { AlertTriangle, Ban, ChevronDown } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { toPlanVisit, problemText, type ProblemLookups } from "@/app/pages/week/plan";
@@ -12,7 +13,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/animate-ui/components/radix/dialog";
-import { Avatar } from "@/components/ui/avatar";
 import { Chip } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Group, SectionHeader } from "@/components/ui/card";
@@ -139,7 +139,7 @@ export function AssignSheet({
               <div className="flex items-center gap-3">
                 {currentName ? (
                   <>
-                    <Avatar name={currentName} size={32} />
+                    <PersonAvatar userId={current} name={currentName} size={32} />
                     <span className="flex-1 font-semibold">{currentName}</span>
                     {!cancelled ? (
                       <Button variant="gray" size="sm" onClick={remove} disabled={busy}>
@@ -169,7 +169,7 @@ export function AssignSheet({
                   <Group>
                     <ul className="m-0 list-none p-0">
                       {ranking.eligible.map((c) => (
-                        <CandidateRow key={c.cleanerId} name={name.get(c.cleanerId) ?? ""} detail={details(c)} score={c.score}>
+                        <CandidateRow key={c.cleanerId} userId={c.cleanerId} name={name.get(c.cleanerId) ?? ""} detail={details(c)} score={c.score}>
                           <Button variant="tinted" size="sm" disabled={busy} onClick={() => give(c.cleanerId, null)} aria-label={t("assign.give", { name: name.get(c.cleanerId) ?? "" })}>
                             {t("assign.choose")}
                           </Button>
@@ -198,6 +198,7 @@ export function AssignSheet({
                       {ranking.overridable.map((c) => (
                         <CandidateRow
                           key={c.cleanerId}
+                          userId={c.cleanerId}
                           name={name.get(c.cleanerId) ?? ""}
                           detail={details(c)}
                           score={c.score}
@@ -260,7 +261,7 @@ export function AssignSheet({
                   <ul className="m-0 list-none border-t border-line-soft p-0">
                     {ranking.excluded.map((c) => (
                       <li key={c.cleanerId} className="flex items-start gap-3 px-4 py-2.5">
-                        <Avatar name={name.get(c.cleanerId) ?? ""} size={28} />
+                        <PersonAvatar userId={c.cleanerId} name={name.get(c.cleanerId) ?? ""} size={28} />
                         <div className="min-w-0 flex-1">
                           <div className="text-[15px] font-medium">{name.get(c.cleanerId)}</div>
                           <ProblemList problems={c.problems.filter((p) => p.hard)} lookups={lookups} />
@@ -293,12 +294,14 @@ export function AssignSheet({
 }
 
 function CandidateRow({
+  userId,
   name,
   detail,
   score,
   extra,
   children,
 }: {
+  userId: string;
   name: string;
   detail: string;
   score: number;
@@ -308,7 +311,7 @@ function CandidateRow({
   const { t } = useI18n();
   return (
     <li className="relative flex items-start gap-3 px-4 py-3 [&+&]:before:absolute [&+&]:before:top-0 [&+&]:before:right-0 [&+&]:before:left-4 [&+&]:before:h-px [&+&]:before:bg-line-soft">
-      <Avatar name={name} size={32} />
+      <PersonAvatar userId={userId} name={name} size={32} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <span className="truncate font-semibold">{name}</span>
