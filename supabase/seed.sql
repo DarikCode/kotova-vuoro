@@ -207,3 +207,18 @@ from (values (1, 1), (3, 3), (6, 1), (8, 5), (11, 2), (13, 4)) as v(site, cleane
 where a.site_id = ('60000000-0000-4000-a000-0000000000' || lpad(v.site::text, 2, '0'))::uuid;
 
 select private.generate_visits('10000000-0000-4000-a000-000000000001', date_trunc('week', current_date)::date, date_trunc('week', current_date)::date + 27);
+
+-- One shared password for every account above, so you can also sign in with
+-- email and password: vuoro-demo-2026. Local only (the seed never runs in
+-- production). The three invited people get their accounts here as well; the
+-- invitation gives them their company the first time they sign in.
+insert into auth.users (instance_id, id, aud, role, email, email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+                        confirmation_token, recovery_token, email_change_token_new, email_change, created_at, updated_at)
+select '00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated', i.email, now(),
+       '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', i.display_name), '', '', '', '', now(), now()
+from public.invitations i;
+insert into auth.identities (id, user_id, provider_id, provider, identity_data, last_sign_in_at, created_at, updated_at)
+select gen_random_uuid(), u.id, u.id::text, 'email', jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true), now(), now(), now()
+from auth.users u join public.invitations i on i.email = u.email;
+update auth.users set encrypted_password = extensions.crypt('vuoro-demo-2026', extensions.gen_salt('bf'))
+where email like '%@vuorokone.example';

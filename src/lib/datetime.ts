@@ -148,3 +148,10 @@ export function weekdayName(weekday: number, lang: Lang, width: "short" | "long"
   const date = new Date(Date.UTC(2026, 10, 29 + weekday, 12));
   return new Intl.DateTimeFormat(lang === "fi" ? "fi-FI" : "en-GB", { timeZone: "UTC", weekday: width }).format(date);
 }
+
+/** The pieces of a calendar tile: { weekday: "pe", day: 4 } / { weekday: "Fri", day: 4 }. */
+export function dayTile(dateIso: string, lang: Lang): { weekday: string; day: number } {
+  const [y, m, d] = parseDate(dateIso);
+  const weekday = new Intl.DateTimeFormat(lang === "fi" ? "fi-FI" : "en-GB", { timeZone: "UTC", weekday: "short" }).format(new Date(Date.UTC(y, m - 1, d, 12)));
+  return { weekday, day: d };
+}

@@ -32,6 +32,10 @@
   --color-warning-soft: var(--warning-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+  --color-orange: var(--orange);
+  --color-orange-fg: var(--orange-fg);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-muted: var(--sidebar-muted);
 
   /* shadcn / Animate UI semantic names mapped onto the tokens */
   --color-background: var(--bg);

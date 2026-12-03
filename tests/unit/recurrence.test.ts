@@ -92,6 +92,12 @@ describe("date texts for the week plan", () => {
     expect(weekdayName(7, "fi", "short")).toBe("su");
     expect(weekdayName(3, "en", "short")).toBe("Wed");
   });
+
+  it("splits a day into the weekday and number of a calendar tile", async () => {
+    const { dayTile } = await import("@/lib/datetime");
+    expect(dayTile("2026-12-04", "fi")).toEqual({ weekday: "pe", day: 4 });
+    expect(dayTile("2027-01-31", "en")).toEqual({ weekday: "Sun", day: 31 });
+  });
 });
 
 describe("weeksToCover", () => {

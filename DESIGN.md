@@ -17,7 +17,7 @@ On dark, one blue can't be both readable text and a button carrying white text, 
 | accent-solid | #3A57E8 | Filled buttons and filled marks, with white text |
 | accent-soft | #1C2240 | Tinted buttons, planned visits, selected items |
 | ground | #0C0D10 | Page background |
-| sidebar | #08090B | The icon rail, the phone tab bar |
+| sidebar | #08090B | The icon rail (on the phone: the black tab bar) |
 | bg | #17181D | Panels (with a faint light-from-above sheen) |
 | fill | #23242B | Gray buttons, pills, search fields |
 | fill-strong | #2C2D35 | Segmented track, selected rail item, toasts |
@@ -63,7 +63,11 @@ Times, durations and counts always use tabular numbers (the web project must inc
 ## Layouts
 
 - **Office (desktop):** a 100 px icon rail on `sidebar` with a small label under each icon (the selected one in a `fill-strong` circle, label white and semibold), and a slim top bar with pills for language and company and the profile avatar. Content up to 1280 px. On narrow screens the rail becomes a scrolling row on top.
-- **Phone (cleaners):** single column up to 480 px, large title, dark frosted tab bar at the bottom (Today, Week, Me).
+- **Phone (cleaners):** a light theme of its own (`.theme-phone` in tokens.css, put on `<html>` while the phone app is open, so sheets and toasts follow): warm paper ground #F3F1EC, white cards with soft shadows, near-black text, black pill buttons and one bright orange (#FF5B1F, always with near-black text). Orange *text* uses the darker burnt orange #B93C0A.
+  - Tab bar: a floating black pill. The open tab is an orange pill with its name; the others show only their icon (their names stay for screen readers).
+  - Today: the date and company beside the avatar, a two-line headline ("Hei Aino," then the day's hours in orange), this week as seven calendar tiles (today black, dots for visits), then today's visits. The next visit, or the one under way, is the orange card with a black "Alkaa klo" pill and a black start button; the rest are white cards. A black card sums up the day with an orange progress ring.
+  - Coming days and the week page show each day beside a calendar tile, with the visits in one white card (customer, time and address, duration pill). On the week page, tapping a day in the strip jumps to it.
+  - Reporting sick is a quiet white row at the bottom: easy to find, never the main action.
 - **Sign-in page:** a dark backdrop (#0B0D14) with three blurred colour glows (violet, magenta, teal) behind one frosted card up to 400 px. White text at 85–100 %, hints at 65 %, errors in #FFB3B3; fields are white at 6 % with a white 15 % border; the main button is the accent blue, the other ways to sign in are outline pills.
 
 ## Don't
