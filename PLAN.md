@@ -55,7 +55,7 @@ Development goes one step at a time, like a team:
 | Slice | What it contains | Status |
 | --- | --- | --- |
 | Foundation | Supabase schema (companies, profiles, memberships, invitations, activity log), invite-only sign-up with email links, roles, real dates, design system, Finnish and English, tests in three layers | Built ([#1](https://github.com/DarikCode/kotova-vuoro/pull/1)) |
-| Extra: more ways to sign in | Dark sign-in page to Kotova's design. Phone number + password (the number is saved in the profile and seen only by its owner; 5 wrong tries stop a number for 15 minutes); Face ID / Touch ID passkeys added per device in the profile; QR code shown on a computer and approved on a signed-in phone by picking the matching number. Needs the `sign-in` server function deployed with the `ALLOWED_ORIGINS` secret | Built (branch `login-redesign`) |
+| Extra: more ways to sign in | Dark sign-in page to Kotova's design. Phone number + password (the number is saved in the profile and seen only by its owner; 5 wrong tries stop a number for 15 minutes); Face ID / Touch ID passkeys added per device in the profile; QR code shown on a computer and approved on a signed-in phone by picking the matching number. Google and X sign-in (buttons appear only for providers switched on in Supabase Auth; only invited addresses get an account, and an X account must share its email). Needs the `sign-in` server function deployed with the `ALLOWED_ORIGINS` secret | Built (branch `login-redesign`) |
 | Extra: password sign-in | Sign in with email and password or an email link; set or change the password in the profile; "forgot password" reset link; at least 8 characters | Built (branch `password-login-and-weeks-ahead`) |
 
 ## Phase 1 — Plan the week

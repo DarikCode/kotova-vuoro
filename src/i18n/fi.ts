@@ -62,6 +62,8 @@ export const fi = {
 
   "auth.signingIn": "Kirjaudutaan…",
   "auth.linkFailed": "Kirjautumislinkki on vanhentunut tai jo käytetty. Pyydä uusi linkki.",
+  "auth.notInvited": "Tällä tilillä ei ole kutsua Vuorokoneeseen. Pyydä toimistolta kutsu samaan sähköpostiosoitteeseen.",
+  "auth.cancelled": "Kirjautuminen peruttiin.",
   "auth.backToLogin": "Takaisin kirjautumiseen",
   "auth.signOut": "Kirjaudu ulos",
 
@@ -635,6 +637,8 @@ export const fi = {
   "login.invalidPhone": "Tarkista puhelinnumero, esimerkiksi 040 123 4567.",
   "login.showPassword": "Näytä salasana",
   "login.hidePassword": "Piilota salasana",
+  "login.withGoogle": "Kirjaudu Google-tilillä",
+  "login.withX": "Kirjaudu X-tilillä",
   "login.passkey": "Face ID / Touch ID",
   "login.passkeyBusy": "Odotetaan tunnistautumista…",
   "login.qr": "QR-koodi",

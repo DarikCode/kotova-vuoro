@@ -197,3 +197,40 @@ export async function approveQr(id: string, code: string, number: number): Promi
 export async function rejectQr(id: string, code: string): Promise<void> {
   await run(db().rpc("reject_qr_sign_in", { p_id: id, p_code: code }));
 }
+
+// ------------------------------------------------------------------ Google and X
+
+export type OAuthProvider = "google" | "x";
+export const OAUTH_PROVIDERS: OAuthProvider[] = ["google", "x"];
+
+/**
+ * Which of Google and X are switched on in Supabase Auth. Buttons for the
+ * others stay hidden: a click would only reach an error page.
+ */
+export function useOAuthProviders() {
+  return useQuery({
+    queryKey: ["auth-providers"],
+    enabled: Boolean(SUPABASE_URL),
+    staleTime: Infinity,
+    retry: false,
+    queryFn: async (): Promise<OAuthProvider[]> => {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_PUBLISHABLE_KEY ?? "" } });
+      if (!res.ok) return [];
+      const { external } = (await res.json()) as { external?: Record<string, boolean> };
+      return OAUTH_PROVIDERS.filter((p) => external?.[p] === true);
+    },
+  });
+}
+
+/**
+ * Leaves for Google's or X's sign-in page; they send the person back to
+ * /auth/callback. Only invited addresses get an account (the database's
+ * before_user_created check); an existing account with the same confirmed
+ * address is used as it is.
+ */
+export async function signInWithProvider(provider: OAuthProvider, next: string | null): Promise<void> {
+  const back = new URL("/auth/callback", window.location.origin);
+  if (next) back.searchParams.set("next", next);
+  const { error } = await requireSupabase().auth.signInWithOAuth({ provider, options: { redirectTo: back.toString() } });
+  if (error) throw error;
+}

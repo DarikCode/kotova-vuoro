@@ -142,3 +142,40 @@ test.describe("passkeys", () => {
     await expect(methods.getByText("Ei vielä tunnisteita.")).toBeVisible();
   });
 });
+
+test.describe("Google and X", () => {
+  test("their buttons show only when switched on in Supabase", async ({ page }) => {
+    await page.goto("/login");
+    await expect(page.getByRole("button", { name: "Kirjaudu sisään" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Kirjaudu Google-tilillä" })).toHaveCount(0);
+  });
+
+  test("a button leaves for the provider and comes back to the app", async ({ page }) => {
+    // The local stack has no Google or X keys; pretend Supabase has them switched on.
+    await page.route("**/auth/v1/settings", async (route) => {
+      const res = await route.fetch();
+      const body = await res.json();
+      await route.fulfill({ response: res, json: { ...body, external: { ...body.external, google: true, x: true } } });
+    });
+    const leaving = page.waitForRequest((r) => r.url().includes("/auth/v1/authorize"));
+    await page.route("**/auth/v1/authorize**", (route) => route.abort());
+
+    await page.goto("/login?next=%2Fweek");
+    await expect(page.getByRole("button", { name: "Kirjaudu X-tilillä" })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByRole("button", { name: "Kirjaudu Google-tilillä" }).click();
+
+    const url = new URL((await leaving).url());
+    expect(url.searchParams.get("provider")).toBe("google");
+    const back = new URL(url.searchParams.get("redirect_to")!);
+    expect(back.pathname).toBe("/auth/callback");
+    expect(back.searchParams.get("next")).toBe("/week");
+  });
+
+  test("an account without an invitation is told so", async ({ page }) => {
+    await page.goto("/auth/callback?error=server_error&error_description=This+email+address+has+not+been+invited+to+Vuorokone.");
+    await expect(page.getByText("Tällä tilillä ei ole kutsua Vuorokoneeseen.")).toBeVisible();
+    await page.goto("/auth/callback#error=access_denied&error_description=denied");
+    await expect(page.getByText("Kirjautuminen peruttiin.")).toBeVisible();
+  });
+});

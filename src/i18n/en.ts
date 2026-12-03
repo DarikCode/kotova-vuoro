@@ -64,6 +64,8 @@ export const en: Record<MessageKey, string> = {
 
   "auth.signingIn": "Signing in…",
   "auth.linkFailed": "This sign-in link has expired or was already used. Ask for a new one.",
+  "auth.notInvited": "This account has no invitation to Vuorokone. Ask your office to invite the same email address.",
+  "auth.cancelled": "Sign-in was cancelled.",
   "auth.backToLogin": "Back to sign-in",
   "auth.signOut": "Sign out",
 
@@ -637,6 +639,8 @@ export const en: Record<MessageKey, string> = {
   "login.invalidPhone": "Check the phone number, for example 040 123 4567.",
   "login.showPassword": "Show password",
   "login.hidePassword": "Hide password",
+  "login.withGoogle": "Sign in with Google",
+  "login.withX": "Sign in with X",
   "login.passkey": "Face ID / Touch ID",
   "login.passkeyBusy": "Waiting for Face ID or Touch ID…",
   "login.qr": "QR code",

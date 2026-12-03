@@ -53,3 +53,19 @@ export function errorCode(error: unknown): ErrorCode {
   if (/failed to fetch|networkerror|load failed/i.test(message)) return "network";
   return "unknown";
 }
+
+/**
+ * Why a sign-in came back without a session, from the error Supabase or
+ * Google / X put in the address. Null: no error there (yet).
+ */
+export function callbackError(search: string, hash: string): "notInvited" | "cancelled" | "failed" | null {
+  const p = new URLSearchParams(`${search}&${hash.replace(/^#/, "")}`);
+  const error = p.get("error");
+  const description = p.get("error_description") ?? "";
+  if (!error && !description) return null;
+  if (/not been invited/i.test(description)) return "notInvited";
+  // A used or expired email link also comes back as access_denied.
+  if (p.get("error_code") === "otp_expired" || /link/i.test(description)) return "failed";
+  if (error === "access_denied") return "cancelled";
+  return "failed";
+}

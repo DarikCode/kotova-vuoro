@@ -382,6 +382,30 @@
     // `discord`, `facebook`, `github`, `gitlab`, `google`, `keycloak`, `linkedin_oidc`, `notion`, `twitch`,
     // `twitter`, `x`, `slack_oidc`, `spotify`, `workos`, `zoom`.
     "external": {
+      // Google and X sign-in. Off until the keys exist: put the client ID and
+      // secret in supabase/.env (SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID, ...)
+      // and set "enabled": true. The login page shows a button only for the
+      // providers switched on here (or, hosted, in the dashboard).
+      "google": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        // Needed for Google sign-in against the local stack.
+        "skip_nonce_check": true,
+        "email_optional": false
+      },
+      "x": {
+        "enabled": false,
+        "client_id": "env(SUPABASE_AUTH_EXTERNAL_X_CLIENT_ID)",
+        "secret": "env(SUPABASE_AUTH_EXTERNAL_X_SECRET)",
+        "redirect_uri": "",
+        "url": "",
+        "skip_nonce_check": false,
+        // An X account must share its email address: only invited addresses get in.
+        "email_optional": false
+      },
       "apple": {
         "enabled": false,
         "client_id": "",
